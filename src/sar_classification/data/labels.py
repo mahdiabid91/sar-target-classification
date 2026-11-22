@@ -8,7 +8,6 @@ import re
 
 from .manifests import ManifestError, normalize_identifier
 
-
 FUSAR_CLASSES = ("Cargo", "Bulk Carrier", "Fishing", "Tanker")
 _FUSAR_CODES = {"C01S07": 0, "C01S02": 1, "C04S02": 2, "C12S09": 3}
 _FUSAR_FILENAME = re.compile(r"Ship_(C\d{2}S\d{2})N\d+\.tiff")
@@ -23,5 +22,7 @@ def fusar_class_label(identifier: str) -> int:
     basename = normalize_identifier(identifier).rsplit("/", 1)[-1]
     match = _FUSAR_FILENAME.fullmatch(basename)
     if match is None or match[1] not in _FUSAR_CODES:
-        raise ManifestError(f"Unknown or malformed FUSAR sample identifier: {identifier!r}")
+        raise ManifestError(
+            f"Unknown or malformed FUSAR sample identifier: {identifier!r}"
+        )
     return _FUSAR_CODES[match[1]]

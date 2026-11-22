@@ -35,7 +35,9 @@ def normalize_identifier(identifier: str) -> str:
     portable = identifier.replace("\\", "/")
     path = PurePosixPath(portable)
     if path.is_absolute() or ":" in portable or ".." in path.parts or not path.parts:
-        raise ManifestError(f"Expected a relative sample path without '..': {identifier!r}")
+        raise ManifestError(
+            f"Expected a relative sample path without '..': {identifier!r}"
+        )
     return path.as_posix()
 
 
@@ -114,7 +116,9 @@ def validate_splits(
     """
     known = {"train", "validation", "entire_train", "test"}
     if set(partitions) - known or not {"train", "test"} <= set(partitions):
-        raise ManifestError("Expected train/test and optional validation/entire_train partitions")
+        raise ManifestError(
+            "Expected train/test and optional validation/entire_train partitions"
+        )
     if expected_counts is not None and set(partitions) != set(expected_counts):
         raise ManifestError("Partition names do not match the expected generation")
     for name, items in partitions.items():
@@ -122,21 +126,31 @@ def validate_splits(
             raise ManifestError(f"{name}: partition is empty")
         validate_unique(items, partition=name)
 
-    exclusive = {name: items for name, items in partitions.items() if name != "entire_train"}
+    exclusive = {
+        name: items for name, items in partitions.items() if name != "entire_train"
+    }
     overlaps = find_partition_overlaps(exclusive)
     if "entire_train" in partitions:
-        overlaps.update(find_partition_overlaps({
-            "entire_train": partitions["entire_train"], "test": partitions["test"],
-        }))
+        overlaps.update(
+            find_partition_overlaps(
+                {
+                    "entire_train": partitions["entire_train"],
+                    "test": partitions["test"],
+                }
+            )
+        )
     if overlaps:
         raise ManifestError(f"Cross-partition overlaps: {overlaps}")
 
     if "entire_train" in partitions:
         if "validation" not in partitions:
-            raise ManifestError("entire_train requires a validation partition for union checking")
+            raise ManifestError(
+                "entire_train requires a validation partition for union checking"
+            )
         union = {
             normalize_identifier(item)
-            for name in ("train", "validation") for item in partitions[name]
+            for name in ("train", "validation")
+            for item in partitions[name]
         }
         entire = {normalize_identifier(item) for item in partitions["entire_train"]}
         if entire != union:
@@ -149,10 +163,13 @@ def validate_splits(
     if expected_counts is not None:
         mismatches = {
             name: (counts[name], expected)
-            for name, expected in expected_counts.items() if counts[name] != expected
+            for name, expected in expected_counts.items()
+            if counts[name] != expected
         }
         if mismatches:
-            raise ManifestError(f"Sample count mismatch (actual, expected): {mismatches}")
+            raise ManifestError(
+                f"Sample count mismatch (actual, expected): {mismatches}"
+            )
     return counts
 
 
@@ -170,10 +187,16 @@ class HistoricalSplit(str, Enum):
 # older OpenSARShip generations (not interchangeable with the published targets).
 _EXPECTED_COUNTS = {
     HistoricalSplit.OPENSARSHIP_TORCH: {
-        "train": 538, "validation": 135, "entire_train": 673, "test": 169,
+        "train": 538,
+        "validation": 135,
+        "entire_train": 673,
+        "test": 169,
     },
     HistoricalSplit.FUSARSHIP: {
-        "train": 1853, "validation": 465, "entire_train": 2318, "test": 581,
+        "train": 1853,
+        "validation": 465,
+        "entire_train": 2318,
+        "test": 581,
     },
     HistoricalSplit.OPENSARSHIP_MIN70: {"train": 504, "validation": 169, "test": 169},
     HistoricalSplit.OPENSARSHIP_201110: {"train": 1026, "validation": 343, "test": 587},
@@ -191,7 +214,8 @@ class HistoricalManifests:
 
 
 def load_historical_splits(
-    archive_root: str | Path, generation: HistoricalSplit,
+    archive_root: str | Path,
+    generation: HistoricalSplit,
 ) -> HistoricalManifests:
     """Load and validate one generation beneath ``ENSTA_SAR_original_code/``.
 

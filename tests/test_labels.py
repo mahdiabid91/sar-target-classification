@@ -24,9 +24,15 @@ class TestFusarLabels(unittest.TestCase):
 
     def test_unknown_or_malformed_names_are_rejected(self):
         for identifier in (
-            "Ship_C99S99N0001.tiff", "Ship_C01S07.tiff", "Ship_C01S07Ntext.tiff",
-            "C01S07/unknown.tiff", "Ship_C01S07N0001_C04S02.tiff",
-            "Ship_C01S07N0001.tif", "prefixShip_C01S07N0001.tiff", "", "../Ship_C01S07N1.tiff",
+            "Ship_C99S99N0001.tiff",
+            "Ship_C01S07.tiff",
+            "Ship_C01S07Ntext.tiff",
+            "C01S07/unknown.tiff",
+            "Ship_C01S07N0001_C04S02.tiff",
+            "Ship_C01S07N0001.tif",
+            "prefixShip_C01S07N0001.tiff",
+            "",
+            "../Ship_C01S07N1.tiff",
         ):
             with self.subTest(identifier=identifier), self.assertRaises(ManifestError):
                 fusar_class_label(identifier)

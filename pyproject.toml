@@ -12,6 +12,10 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+dev = ["ruff"]
+
+[tool.ruff]
+line-length = 88
 
 [tool.setuptools.packages.find]
 where = ["src"]

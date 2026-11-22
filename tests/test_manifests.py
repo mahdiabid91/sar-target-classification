@@ -42,14 +42,28 @@ class TestManifestParsing(unittest.TestCase):
         self.assertEqual(normalize_identifier(r".\scene//./a.tif"), "scene/a.tif")
 
     def test_case_is_preserved(self):
-        self.assertNotEqual(normalize_identifier("A.tif"), normalize_identifier("a.tif"))
+        self.assertNotEqual(
+            normalize_identifier("A.tif"), normalize_identifier("a.tif")
+        )
 
     def test_malformed_manifests_fail(self):
         for text in (
-            "", " \n", ",", "a.tif,,b.tif", "a.tif,,", ",a.tif",
-            '"a.tif",', "a.tif\nb.tif,", "a\x00.tif,", "a\tb.tif,",
-            "../a.tif,", "scene/../a.tif,", "/data/a.tif,", r"C:\data\a.tif,",
-            r"\\server\share\a.tif,", ".,",
+            "",
+            " \n",
+            ",",
+            "a.tif,,b.tif",
+            "a.tif,,",
+            ",a.tif",
+            '"a.tif",',
+            "a.tif\nb.tif,",
+            "a\x00.tif,",
+            "a\tb.tif,",
+            "../a.tif,",
+            "scene/../a.tif,",
+            "/data/a.tif,",
+            r"C:\data\a.tif,",
+            r"\\server\share\a.tif,",
+            ".,",
         ):
             with self.subTest(text=text), self.assertRaises(ManifestError):
                 parse_manifest(text)
@@ -69,9 +83,11 @@ class TestManifestParsing(unittest.TestCase):
                 read_manifest(path)
 
     def test_missing_file_fails(self):
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as temporary:
-            with self.assertRaises(FileNotFoundError):
-                read_manifest(Path(temporary) / "missing.txt")
+        with (
+            tempfile.TemporaryDirectory(dir=Path(__file__).parent) as temporary,
+            self.assertRaises(FileNotFoundError),
+        ):
+            read_manifest(Path(temporary) / "missing.txt")
 
 
 class TestSplitValidation(unittest.TestCase):
@@ -88,7 +104,8 @@ class TestSplitValidation(unittest.TestCase):
     def test_valid_split_counts_and_no_mutation(self):
         original = self.partitions.copy()
         self.assertEqual(
-            validate_splits(self.partitions, expected_counts=self.counts), self.counts,
+            validate_splits(self.partitions, expected_counts=self.counts),
+            self.counts,
         )
         self.assertEqual(self.partitions, original)
 
@@ -107,16 +124,21 @@ class TestSplitValidation(unittest.TestCase):
 
     def test_reports_normalized_cross_partition_overlaps(self):
         self.assertEqual(
-            find_partition_overlaps({
-                "train": (r"scene\a.tif",), "validation": ("scene/a.tif",),
-                "test": ("scene/b.tif",),
-            }),
+            find_partition_overlaps(
+                {
+                    "train": (r"scene\a.tif",),
+                    "validation": ("scene/a.tif",),
+                    "test": ("scene/b.tif",),
+                }
+            ),
             {("train", "validation"): ("scene/a.tif",)},
         )
 
     def test_every_exclusive_pair_is_checked(self):
         for left, right in (
-            ("train", "validation"), ("train", "test"), ("validation", "test"),
+            ("train", "validation"),
+            ("train", "test"),
+            ("validation", "test"),
         ):
             with self.subTest(pair=(left, right)):
                 parts = self.partitions.copy()
@@ -130,14 +152,22 @@ class TestSplitValidation(unittest.TestCase):
             validate_splits(self.partitions)
 
     def test_union_checks_membership_even_when_counts_match(self):
-        self.partitions["entire_train"] = ("scene/a.tif", "scene/b.tif", "scene/wrong.tif")
+        self.partitions["entire_train"] = (
+            "scene/a.tif",
+            "scene/b.tif",
+            "scene/wrong.tif",
+        )
         with self.assertRaisesRegex(
-            ManifestError, r"missing=\['scene/c.tif'\], unexpected=\['scene/wrong.tif'\]",
+            ManifestError,
+            r"missing=\['scene/c.tif'\], unexpected=\['scene/wrong.tif'\]",
         ):
             validate_splits(self.partitions, expected_counts=self.counts)
 
     def test_union_detects_missing_or_extra_members(self):
-        for entire in (("scene/a.tif",), self.partitions["entire_train"] + ("extra.tif",)):
+        for entire in (
+            ("scene/a.tif",),
+            self.partitions["entire_train"] + ("extra.tif",),
+        ):
             with self.subTest(entire=entire):
                 self.partitions["entire_train"] = entire
                 with self.assertRaisesRegex(ManifestError, "entire_train differs"):
@@ -152,7 +182,11 @@ class TestSplitValidation(unittest.TestCase):
             {"train": ("a.tif",)},
             {**self.partitions, "typo": ("extra.tif",)},
             {**self.partitions, "test": ()},
-            {name: items for name, items in self.partitions.items() if name != "validation"},
+            {
+                name: items
+                for name, items in self.partitions.items()
+                if name != "validation"
+            },
         ):
             with self.subTest(partitions=parts), self.assertRaises(ManifestError):
                 validate_splits(parts)
@@ -160,7 +194,8 @@ class TestSplitValidation(unittest.TestCase):
     def test_expected_partition_names_are_required(self):
         with self.assertRaisesRegex(ManifestError, "expected generation"):
             validate_splits(
-                {"train": ("a.tif",), "test": ("b.tif",)}, expected_counts=self.counts,
+                {"train": ("a.tif",), "test": ("b.tif",)},
+                expected_counts=self.counts,
             )
 
     def test_older_incomplete_generation_can_be_validated(self):
@@ -169,7 +204,9 @@ class TestSplitValidation(unittest.TestCase):
 
 
 class TestHistoricalLoading(unittest.TestCase):
-    def write_generation(self, root, generation, train_count, validation_count, test_count):
+    def write_generation(
+        self, root, generation, train_count, validation_count, test_count
+    ):
         """Create synthetic identifiers, never reconstruct historical sample lists."""
         directory = root / "data" / generation.value
         directory.mkdir(parents=True)
@@ -177,7 +214,9 @@ class TestHistoricalLoading(unittest.TestCase):
         test = tuple(f"test/{i}.tif" for i in range(test_count))
         partitions = {"train": train, "test": test}
         if validation_count is not None:
-            partitions["validation"] = tuple(f"validation/{i}.tif" for i in range(validation_count))
+            partitions["validation"] = tuple(
+                f"validation/{i}.tif" for i in range(validation_count)
+            )
         if generation in (HistoricalSplit.OPENSARSHIP_TORCH, HistoricalSplit.FUSARSHIP):
             partitions["entire_train"] = partitions["validation"] + train
             validation_name = "valid_split.txt"
@@ -200,7 +239,9 @@ class TestHistoricalLoading(unittest.TestCase):
             root = Path(temporary)
             for generation, train, validation, test in cases:
                 with self.subTest(generation=generation):
-                    directory, expected = self.write_generation(root, generation, train, validation, test)
+                    directory, expected = self.write_generation(
+                        root, generation, train, validation, test
+                    )
                     result = load_historical_splits(root, generation)
                     self.assertEqual(result.generation, generation)
                     self.assertEqual(result.directory, directory)
@@ -218,8 +259,12 @@ class TestHistoricalLoading(unittest.TestCase):
     def test_missing_file_never_falls_back_to_another_generation(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as temporary:
             root = Path(temporary)
-            selected, _ = self.write_generation(root, HistoricalSplit.OPENSARSHIP_TORCH, 538, 135, 169)
-            self.write_generation(root, HistoricalSplit.OPENSARSHIP_MIN70, 504, 169, 169)
+            selected, _ = self.write_generation(
+                root, HistoricalSplit.OPENSARSHIP_TORCH, 538, 135, 169
+            )
+            self.write_generation(
+                root, HistoricalSplit.OPENSARSHIP_MIN70, 504, 169, 169
+            )
             (selected / "valid_split.txt").unlink()
             with self.assertRaises(FileNotFoundError):
                 load_historical_splits(root, HistoricalSplit.OPENSARSHIP_TORCH)

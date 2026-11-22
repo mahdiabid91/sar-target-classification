@@ -31,6 +31,19 @@ content or inconsistent membership/counts; missing files raise `FileNotFoundErro
 Counts and membership checks do not prove byte identity: source fingerprints are
 recorded in [the metadata inventory](docs/historical_manifest_inventory.json).
 
+## Development
+
+Install the development tools with `python -m pip install -e ".[dev,test]"`.
+From this directory, run:
+
+```powershell
+python -m ruff check src/ tests/
+python -m ruff format --check src/ tests/
+```
+
+Apply formatting with `python -m ruff format src/ tests/`. Ruff uses an
+88-character line length and otherwise its default settings.
+
 ## Tests
 
 If pytest is already available, run `python -m pytest` from this directory.
