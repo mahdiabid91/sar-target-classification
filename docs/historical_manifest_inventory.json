@@ -1,0 +1,142 @@
+{
+  "recorded_on": "2026-11-22",
+  "archive_root": "ENSTA_SAR_original_code",
+  "generations": [
+    {
+      "generation": "OPENSARSHIP_TORCH",
+      "metadata_directory": "data/OpenSARShip/metadata/BCC_GRD_min70_torch",
+      "counts": {
+        "train": 538,
+        "validation": 135,
+        "entire_train": 673,
+        "test": 169
+      },
+      "manifests": [
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70_torch/entire_train_split.txt",
+          "sample_count": 673,
+          "sha256": "691f79fc60cdbd811c8f36175589e1e8205a2e90617eb44fabc9452b263d237c"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70_torch/test_split.txt",
+          "sample_count": 169,
+          "sha256": "3a839447f7eb17a9c759e1a345a44eec62021fb315eda77d84df6dbf445c3f20"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70_torch/train_split.txt",
+          "sample_count": 538,
+          "sha256": "f531311e4624cddc473634bda6f070cba62754272ed70ee4cc1c43bc30a1db78"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70_torch/valid_split.txt",
+          "sample_count": 135,
+          "sha256": "d3ffebdea4bd478e579fb1fd507105e9e34eab572d2afbe4adca257a773b7ff7"
+        }
+      ]
+    },
+    {
+      "generation": "OPENSARSHIP_MIN70",
+      "metadata_directory": "data/OpenSARShip/metadata/BCC_GRD_min70",
+      "counts": {
+        "train": 504,
+        "validation": 169,
+        "test": 169
+      },
+      "manifests": [
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70/test_split.txt",
+          "sample_count": 169,
+          "sha256": "b4516ee888a774eb2af2170a71c96d9c968cb6b15c5883a8538f3c1d028f9c96"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70/train_split.txt",
+          "sample_count": 504,
+          "sha256": "d9cc5d97c133371f0ad00546aa67433994bd6e320c12193cf599383a62915ce1"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/BCC_GRD_min70/val_split.txt",
+          "sample_count": 169,
+          "sha256": "8f91523effc8430bec4500a6c7c55116803d9e13f6f23d9116fc0631a5a3a2c8"
+        }
+      ]
+    },
+    {
+      "generation": "OPENSARSHIP_201110",
+      "metadata_directory": "data/OpenSARShip/metadata/201110_Cargo_Bulk_Container",
+      "counts": {
+        "train": 1026,
+        "validation": 343,
+        "test": 587
+      },
+      "manifests": [
+        {
+          "path": "data/OpenSARShip/metadata/201110_Cargo_Bulk_Container/test_split.txt",
+          "sample_count": 587,
+          "sha256": "dc90e0f61af67e5714c4bf7bcb695760aa73cf19c6e3ca02684e2b83cd2be635"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/201110_Cargo_Bulk_Container/train_split.txt",
+          "sample_count": 1026,
+          "sha256": "fcb7c27bb0b9b8c723d8be912d7a51c164c35d8c9cfc92691150741d1ac306e4"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/201110_Cargo_Bulk_Container/val_split.txt",
+          "sample_count": 343,
+          "sha256": "c1ee32e62f1695e4b2a818c1db48bcca0e9df6268462cace3e47a14811317f35"
+        }
+      ]
+    },
+    {
+      "generation": "OPENSARSHIP_200923",
+      "metadata_directory": "data/OpenSARShip/metadata/200923_Cargo_Bulk_Container",
+      "counts": {
+        "train": 1369,
+        "test": 587
+      },
+      "manifests": [
+        {
+          "path": "data/OpenSARShip/metadata/200923_Cargo_Bulk_Container/test_split.txt",
+          "sample_count": 587,
+          "sha256": "dc90e0f61af67e5714c4bf7bcb695760aa73cf19c6e3ca02684e2b83cd2be635"
+        },
+        {
+          "path": "data/OpenSARShip/metadata/200923_Cargo_Bulk_Container/train_split.txt",
+          "sample_count": 1369,
+          "sha256": "bf9bf4b1cd4063e7ff699e6326a1f884c25e4271978bb8a5a002713201d1c876"
+        }
+      ]
+    },
+    {
+      "generation": "FUSARSHIP",
+      "metadata_directory": "data/FUSAR-Ship/metadata",
+      "counts": {
+        "train": 1853,
+        "validation": 465,
+        "entire_train": 2318,
+        "test": 581
+      },
+      "manifests": [
+        {
+          "path": "data/FUSAR-Ship/metadata/entire_train_split.txt",
+          "sample_count": 2318,
+          "sha256": "edaa3efc202e475e8a4633a4c2bd300e6e6134edf0f31351a827704210d3a755"
+        },
+        {
+          "path": "data/FUSAR-Ship/metadata/test_split.txt",
+          "sample_count": 581,
+          "sha256": "82d454ade97a366732ad42da9cc1fbf995c242cf5f1af2d8358c2d9ca8d2cc15"
+        },
+        {
+          "path": "data/FUSAR-Ship/metadata/train_split.txt",
+          "sample_count": 1853,
+          "sha256": "e0b53d82b2ef0fd13c2f899b36f86f7e1012334d3826d3fa5e4c978677fb2208"
+        },
+        {
+          "path": "data/FUSAR-Ship/metadata/valid_split.txt",
+          "sample_count": 465,
+          "sha256": "a832dddbfb91abde618fb07937cf4fef539b64e1af4cbdccee43c3ca482d4dce"
+        }
+      ]
+    }
+  ]
+}

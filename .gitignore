@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Keep datasets and generated training artifacts outside version control.
+/data/
+/artifacts/
+/runs/
+*.pt
+*.pth
+*.ckpt
