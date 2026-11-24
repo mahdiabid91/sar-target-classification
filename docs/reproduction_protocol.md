@@ -1,5 +1,10 @@
 # Reproduction protocol
 
+Task 3 update (2026-11-24): the separately stored OpenSARShip dataset is now
+accessible. [XML reconstruction and verification](opensarship_labels.md) records
+successful label reconstruction and supersedes the Task 2 availability limitations
+and proposed next increment below. Earlier observations remain dated audit history.
+
 Reference: Toumi et al., *A Combined CNN-LSTM Network for Ship Classification on
 SAR Images*, Sensors 2024, 24(24), 7954. The supplied paper is
 [`sensors-24-07954-v2.pdf`](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf).

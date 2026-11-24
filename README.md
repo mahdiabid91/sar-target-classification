@@ -3,8 +3,9 @@
 Incremental reproduction of Toumi et al., *A Combined CNN-LSTM Network for Ship
 Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 
-Current scope: historical manifest parsing, split validation and FUSAR class
-labels. Python 3.10+; no runtime dependencies, image loading or model training.
+Current scope: historical manifest parsing, split validation, FUSAR class labels,
+OpenSARShip XML labels and read-only dataset verification.
+Python 3.10+; no runtime dependencies, image loading or model training.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
 
 ## Validate recovered metadata
@@ -31,7 +32,20 @@ content or inconsistent membership/counts; missing files raise `FileNotFoundErro
 Counts and membership checks do not prove byte identity: source fingerprints are
 recorded in [the metadata inventory](docs/historical_manifest_inventory.json).
 
-## Development
+## Verify OpenSARShip data
+
+Set `PYTHONPATH=src` as above, then run with your dataset's location:
+
+```powershell
+python -m sar_classification.data.verify_opensarship --dataset-root "path/to/OpenSARShip" --archive-root "../ENSTA_SAR_original_code"
+```
+
+The command prints JSON and returns 0 only when exact GRD scene identifiers,
+image/XML availability, labels and Table 11 distributions all match. It never
+writes to the dataset. See [XML reconstruction and verification](docs/opensarship_labels.md)
+for matching semantics, explicit errors and the recorded verification results.
+
+## Development tools
 
 Install the development tools with `python -m pip install -e ".[dev,test]"`.
 From this directory, run:

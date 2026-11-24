@@ -1,0 +1,135 @@
+{
+  "dataset_root": "<local OpenSARShip dataset root>",
+  "generation": "OpenSARShip/metadata/BCC_GRD_min70_torch",
+  "ok": true,
+  "issues": [],
+  "partitions": {
+    "train": {
+      "samples": 538,
+      "images_present": 538,
+      "xml_present": 538,
+      "labels": {
+        "Cargo": 99,
+        "Bulk Carrier": 335,
+        "Container Ship": 104
+      },
+      "expected_table_11": {
+        "Cargo": 99,
+        "Bulk Carrier": 335,
+        "Container Ship": 104
+      },
+      "distribution_matches": true,
+      "unresolved_labels": 0,
+      "issue_count": 0
+    },
+    "validation": {
+      "samples": 135,
+      "images_present": 135,
+      "xml_present": 135,
+      "labels": {
+        "Cargo": 25,
+        "Bulk Carrier": 84,
+        "Container Ship": 26
+      },
+      "expected_table_11": {
+        "Cargo": 25,
+        "Bulk Carrier": 84,
+        "Container Ship": 26
+      },
+      "distribution_matches": true,
+      "unresolved_labels": 0,
+      "issue_count": 0
+    },
+    "entire_train": {
+      "samples": 673,
+      "images_present": 673,
+      "xml_present": 673,
+      "labels": {
+        "Cargo": 124,
+        "Bulk Carrier": 419,
+        "Container Ship": 130
+      },
+      "expected_table_11": {
+        "Cargo": 124,
+        "Bulk Carrier": 419,
+        "Container Ship": 130
+      },
+      "distribution_matches": true,
+      "unresolved_labels": 0,
+      "issue_count": 0
+    },
+    "test": {
+      "samples": 169,
+      "images_present": 169,
+      "xml_present": 169,
+      "labels": {
+        "Cargo": 31,
+        "Bulk Carrier": 105,
+        "Container Ship": 33
+      },
+      "expected_table_11": {
+        "Cargo": 31,
+        "Bulk Carrier": 105,
+        "Container Ship": 33
+      },
+      "distribution_matches": true,
+      "unresolved_labels": 0,
+      "issue_count": 0
+    }
+  },
+  "scenes": {
+    "referenced": [
+      "S1A_IW_GRDH_1SDV_20150823T221233_20150823T221258_007396_00A2CA_54D0",
+      "S1A_IW_GRDH_1SDV_20150916T221233_20150916T221258_007746_00AC44_BA63",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5",
+      "S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A",
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1",
+      "S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929",
+      "S1A_IW_GRDH_1SDV_20161018T095407_20161018T095432_013543_015ACD_AB15"
+    ],
+    "available_grd": [
+      "S1A_IW_GRDH_1SDV_20150823T221233_20150823T221258_007396_00A2CA_54D0",
+      "S1A_IW_GRDH_1SDV_20150916T221233_20150916T221258_007746_00AC44_BA63",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5",
+      "S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A",
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1",
+      "S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929",
+      "S1A_IW_GRDH_1SDV_20161018T095407_20161018T095432_013543_015ACD_AB15"
+    ],
+    "missing": [],
+    "unreferenced_grd": [],
+    "exact_match": true,
+    "xml_files_total": 41,
+    "grd_xml_files": 22
+  }
+}
