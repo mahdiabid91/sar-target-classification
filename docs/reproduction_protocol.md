@@ -1,5 +1,11 @@
 # Reproduction protocol
 
+Task 5 reconstructed the final OpenSARShip CNN with 10,020,931 trainable
+parameters. CPU tests confirmed the archived structure, exact synthetic forward
+agreement with a functional transcription, gradients for every parameter, and
+direct compatibility with batches from `OpenSARShipDataset`. Historical checkpoint
+evaluation and independent retraining are pending. See [the CNN specification](cnn_architecture.md).
+
 Task 4 update (2026-11-25): [numerical preprocessing validation](preprocessing.md)
 now establishes exact pixel and label equality against all eight recovered tensors,
 including identifier-mapped train/validation membership in entire training.

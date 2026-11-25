@@ -4,9 +4,9 @@ Incremental reproduction of Toumi et al., *A Combined CNN-LSTM Network for Ship
 Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
-OpenSARShip XML labels, historical image preprocessing, and read-only numerical
-verification. Python 3.10+; runtime dependencies are PyTorch, torchvision, NumPy,
-imageio and tifffile. Model implementation and training remain deferred.
+OpenSARShip XML labels, historical image preprocessing, numerical verification,
+and reconstruction of the historical OpenSARShip CNN. Python 3.10+ with PyTorch,
+torchvision, NumPy, imageio and tifffile.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
 
 ## Validate recovered metadata
@@ -79,6 +79,25 @@ maximum error and RMSE. Historical crop alignment requires an explicit compatibi
 rule that differs from installed torchvision. See [preprocessing methodology,
 fingerprints and results](docs/preprocessing.md) before changing transforms.
 
+## Use the historical CNN
+
+`TraditionalCNN()` defaults to the final OpenSARShip configuration. A batch from
+the one-channel dataset can go directly into the model and cross-entropy loss.
+
+```python
+from torch.nn import CrossEntropyLoss
+from torch.utils.data import DataLoader
+
+from sar_classification.models import TraditionalCNN
+
+images, labels = next(iter(DataLoader(dataset, batch_size=2)))
+logits = TraditionalCNN()(images)  # (2, 3)
+loss = CrossEntropyLoss()(logits, labels)
+```
+
+The model has 10,020,931 trainable parameters. Its structure and forward pass
+have been checked on CPU. See [the architecture and validation notes](docs/cnn_architecture.md).
+
 ## Development tools
 
 Install the development tools with `python -m pip install -e ".[dev,test]"`.
@@ -106,7 +125,7 @@ python -m unittest discover -s tests -v
 All fixtures are synthetic metadata, images or tensors; tests require neither the
 historical archive nor the external dataset or GPU. Temporary fixtures are created
 and removed inside `tests/`. `unittest` discovery covers the original 45 tests;
-run pytest for the complete suite, including preprocessing tests.
+run pytest for the complete suite, including preprocessing and model tests.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.
