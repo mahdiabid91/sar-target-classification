@@ -1,0 +1,16 @@
+FROM nvcr.io/nvidia/pytorch:25.01-py3
+
+COPY requirements-dgx.txt /tmp/requirements-dgx.txt
+RUN set -eu; \
+    version_code='from importlib.metadata import version; print(*(version(n) for n in ("torch", "torchvision", "numpy")))'; \
+    base_versions="$(python -c "$version_code")"; \
+    python -m pip install --no-cache-dir --no-deps --only-binary=:all: \
+        --require-hashes -r /tmp/requirements-dgx.txt; \
+    test "$base_versions" = "$(python -c "$version_code")"; \
+    python -c 'import platform, imageio, numpy, PIL, pytest, tifffile, torch, torchvision; assert platform.machine() == "aarch64"; assert platform.python_version() == "3.12.3"; assert torch.__version__ == "2.6.0a0+ecf3bae40a.nv25.01"; assert torchvision.__version__.split("+")[0] == "0.20.0a0"; assert numpy.__version__ == "1.26.4"; assert pytest.__version__ == "8.1.1"; assert torch.version.cuda == "12.8"'; \
+    python -m ruff --version; \
+    rm /tmp/requirements-dgx.txt
+
+WORKDIR /workspace
+ENV PYTHONPATH=/workspace/src \
+    PYTHONDONTWRITEBYTECODE=1

@@ -1,0 +1,7 @@
+# Install only these wheels. Pillow and pytest come from the NVIDIA base.
+imageio==2.37.0 \
+    --hash=sha256:11efa15b87bc7871b61590326b2d635439acc321cf7f8ce996f812543ce10eed
+tifffile==2024.5.22 \
+    --hash=sha256:e281781c15d7d197d7e12749849c965651413aa905f97a48b0f84bd90a3b4c6f
+ruff==0.17.6 \
+    --hash=sha256:435241c61af5909a022f76219d3d1bf24730dc1bf0acabb5ddf4b569ab3cbb30

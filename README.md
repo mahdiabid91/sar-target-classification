@@ -113,6 +113,20 @@ and writes ordered predictions and class metrics. Use `--max-epochs` for a pilot
 in its own directory. The training protocol includes GPU examples, artifacts,
 counter traces and the recovered 15-run reference. [Training protocol](docs/training_protocol.md)
 
+## Package OpenSARShip for DGX Spark
+
+For DGX Spark setup, use the portable OpenSARShip exporter and the
+dependency-only NVIDIA container recipe. The runbook covers the Windows
+dry run and bundle checks, SCP transfer, ARM64 preprocessing verification and
+synthetic CUDA checks. [DGX setup and commands](docs/dgx_setup.md)
+
+On Windows, preview the export from the repository root with the original
+dataset path in `OSS_SOURCE`.
+
+```powershell
+.venv/Scripts/python.exe -m sar_classification.data.package_opensarship --dataset-root $env:OSS_SOURCE --archive-root ../ENSTA_SAR_original_code --destination artifacts/sar_reproduction --dry-run
+```
+
 ## Development tools
 
 Install the development tools with `python -m pip install -e ".[dev,test]"`.
