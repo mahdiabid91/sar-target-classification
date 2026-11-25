@@ -5,14 +5,14 @@ Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
 OpenSARShip XML labels, historical image preprocessing, numerical verification,
-and reconstruction of the historical OpenSARShip CNN. Python 3.10+ with PyTorch,
+and a configurable training and evaluation pipeline for the historical OpenSARShip CNN.
+The pipeline has been tested on synthetic CPU data. Python 3.10+ with PyTorch,
 torchvision, NumPy, imageio and tifffile.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
 
 ## Validate recovered metadata
 
-From this repository, set `PYTHONPATH` to `src` (PowerShell:
-`$env:PYTHONPATH = (Resolve-Path src).Path`), then use:
+From an editable installation of this repository, use:
 
 ```python
 from pathlib import Path
@@ -35,7 +35,7 @@ recorded in [the metadata inventory](docs/historical_manifest_inventory.json).
 
 ## Verify OpenSARShip data
 
-Set `PYTHONPATH=src` as above, then run with your dataset's location:
+Run with your dataset's location:
 
 ```powershell
 python -m sar_classification.data.verify_opensarship --dataset-root "path/to/OpenSARShip" --archive-root "../ENSTA_SAR_original_code"
@@ -48,7 +48,7 @@ for matching semantics, explicit errors and the recorded verification results.
 
 ## Load images and validate numerical preprocessing
 
-With `PYTHONPATH=src`, use the ordered CPU dataset:
+Use the ordered CPU dataset:
 
 ```python
 from sar_classification.data.dataset import OpenSARShipDataset
@@ -97,6 +97,21 @@ loss = CrossEntropyLoss()(logits, labels)
 
 The model has 10,020,931 trainable parameters. Its structure and forward pass
 have been checked on CPU. See [the architecture and validation notes](docs/cnn_architecture.md).
+
+## Train and evaluate one CNN
+
+Use the version-controlled historical configuration and a fresh output directory.
+The following commands assume an editable installation and read-only input roots.
+
+```powershell
+python -m sar_classification.train --config configs/opensarship_cnn.json --dataset-root "$env:OSS_ROOT" --archive-root "$env:ARCHIVE_ROOT" --output-dir runs/oss-cnn-0042 --seed 42 --device cpu
+python -m sar_classification.evaluate --run-dir runs/oss-cnn-0042 --dataset-root "$env:OSS_ROOT" --archive-root "$env:ARCHIVE_ROOT" --device cpu
+```
+
+Training selects weights by entire-training loss. Evaluation restores those weights
+and writes ordered predictions and class metrics. Use `--max-epochs` for a pilot
+in its own directory. The training protocol includes GPU examples, artifacts,
+counter traces and the recovered 15-run reference. [Training protocol](docs/training_protocol.md)
 
 ## Development tools
 

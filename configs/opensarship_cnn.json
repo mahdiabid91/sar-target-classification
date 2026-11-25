@@ -1,0 +1,35 @@
+{
+  "model": {
+    "architecture": "TraditionalCNN",
+    "in_channels": 1,
+    "conv_channels": [64, 128, 128],
+    "kernel_sizes": [20, 20, 20],
+    "hidden_dims": [256, 128],
+    "num_classes": 3
+  },
+  "protocol": {
+    "partition": "entire_train",
+    "batch_size": 32,
+    "max_epochs": 5000,
+    "shuffle": false,
+    "drop_last": false,
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "betas": [0.9, 0.999],
+    "epsilon": 1e-8,
+    "weight_decay": 0,
+    "amsgrad": false,
+    "lr_factor": 0.2,
+    "lr_patience": 10,
+    "stop_patience": 15,
+    "checkpoint_policy": "training_loss_less_or_equal"
+  },
+  "execution": {
+    "seed": 42,
+    "device": "auto",
+    "workers": 0,
+    "output_dir": "runs/opensarship-cnn",
+    "deterministic": false,
+    "cache_samples": true
+  }
+}

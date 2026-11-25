@@ -1,5 +1,13 @@
 # Reproduction protocol
 
+Task 6 reconstructed the traditional CNN's final training and evaluation
+procedure. A synthetic CPU experiment exercised ordered TIFF/XML loading,
+optimizer updates, training-loss checkpoint selection and evaluation in manifest
+order. All 22 test acquisition scenes also occur in the training data. The
+recovered 15-run results, synthetic checks, pending historical checkpoint
+evaluation and future independent retraining have distinct provenance.
+[Training settings, source evidence and commands](training_protocol.md)
+
 Task 5 reconstructed the final OpenSARShip CNN with 10,020,931 trainable
 parameters. CPU tests confirmed the archived structure, exact synthetic forward
 agreement with a functional transcription, gradients for every parameter, and

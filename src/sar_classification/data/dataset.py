@@ -5,7 +5,11 @@ from pathlib import Path
 import torch
 from torch.utils.data import Dataset
 
-from .manifests import HistoricalSplit, load_historical_splits
+from .manifests import (
+    HistoricalSplit,
+    load_historical_splits,
+    read_opensarship_torch_partition,
+)
 from .opensarship import match_label, read_ship_xml, sample_reference
 from .preprocessing import preprocess_image, validate_channels
 
@@ -15,6 +19,7 @@ class OpenSARShipDataset(Dataset):
 
     No shuffling, augmentation, legacy flattened rows or device transfers occur.
     Each dataset instance caches only parsed XML, not image tensors.
+    With validate_all_splits=False, only the requested manifest is opened.
     """
 
     def __init__(
@@ -23,15 +28,22 @@ class OpenSARShipDataset(Dataset):
         archive_root: str | Path,
         partition: str = "train",
         channels: int = 1,
+        *,
+        validate_all_splits: bool = True,
     ):
         validate_channels(channels)
-        splits = load_historical_splits(archive_root, HistoricalSplit.OPENSARSHIP_TORCH)
-        if partition not in splits.partitions:
-            raise ValueError(f"Unknown partition: {partition}")
+        if validate_all_splits:
+            splits = load_historical_splits(
+                archive_root, HistoricalSplit.OPENSARSHIP_TORCH
+            )
+            if partition not in splits.partitions:
+                raise ValueError(f"Unknown partition: {partition}")
+            self.identifiers = splits.partitions[partition]
+        else:
+            self.identifiers = read_opensarship_torch_partition(archive_root, partition)
         self.root = Path(dataset_root)
         self.channels = channels
         self.partition = partition
-        self.identifiers = splits.partitions[partition]
         self._xml_cache = {}
 
     def __len__(self) -> int:
