@@ -101,15 +101,27 @@ bundle="$HOME/datasets/sar_reproduction"
 )
 ```
 
-## Build from the local NVIDIA image on the DGX
+## Validated DGX environment
 
-The supplied host baseline is DGX OS 7.3.1, Ubuntu 24.04.3 LTS, ARM64,
+The validated host used DGX OS 7.3.1, Ubuntu 24.04.3 LTS, ARM64,
 NVIDIA GB10 (compute capability 12.1), driver 580.126.09 and Docker 28.5.1.
 The driver reports CUDA 13.0 compatibility. The tested base image uses
 Python 3.12.3, NVIDIA PyTorch 2.6.0a0+ecf3bae40a.nv25.01, torchvision 0.20.0a0,
-CUDA 12.8, cuDNN 9.7.0, NumPy 1.26.4 and pytest 8.1.1. The previous GPU check
-covered one 20×20 convolution with padding 10, backward and an Adam update.
+CUDA 12.8, cuDNN 9.7.0, NumPy 1.26.4, Pillow 11.1.0 and pytest 8.1.1.
 [NVIDIA PyTorch 25.01 release notes](https://docs.nvidia.com/deeplearning/frameworks/pytorch-release-notes/rel-25-01.html)
+
+| Verified input | Identifier |
+| --- | --- |
+| Repository revision | `df822b10b93b421dd9ea27b4494af06b7a531145` |
+| `nvcr.io/nvidia/pytorch:25.01-py3` base image ID | `sha256:7f05f46832638f3666d36c224ea8150a9740cfaa33716b245a881a328d321e84` |
+| `sar-classification:dgx-25.01` image ID | `sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77` |
+| Portable inventory SHA-256 | `3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4` |
+| Ordered entire-training identifiers SHA-256 | `e401151210ec03ddb8dba42332cdc8769592502246ca6e4b2214b4c5919c5789` |
+
+The DGX copy passed every transferred SHA-256 check. The existing dependency-only
+image can run newer reviewed source revisions through the checkout mount.
+
+## Build from the local NVIDIA image when provisioning
 
 ImageIO 2.37.0 supports Python 3.9+ and uses the base NumPy and Pillow.
 Tifffile 2024.5.22 was tested upstream with Python 3.12.3 and NumPy 1.26.4.
@@ -120,11 +132,10 @@ three version- and hash-pinned wheels with --no-deps. The build compares
 PyTorch, torchvision and NumPy versions before and after installation.
 [ImageIO requirements](https://raw.githubusercontent.com/imageio/imageio/v2.37.0/setup.py) · [Tifffile compatibility](https://pypi.org/project/tifffile/2024.5.22/) · [Ruff wheels](https://pypi.org/project/ruff/0.17.6/#files)
 
-After review, run this in DGX Bash. The local-image check and classic Docker
-builder use the existing base in the host Docker image store. Record the
-printed base image ID alongside the repository commit. The context is only
-docker/ and is further restricted by its .dockerignore. The build needs
-access to the pinned wheels.
+Provisioning uses the existing base in the host Docker image store and needs
+access to the pinned wheels. Record the printed base image ID alongside the
+repository commit. The build context is limited to `docker/` and its
+`.dockerignore`. Use the existing built image for the CNN campaign.
 
 ```bash
 repo="$HOME/code_repos/sar-target-classification"
@@ -134,7 +145,6 @@ base="nvcr.io/nvidia/pytorch:25.01-py3"
 (
   set -e
   cd "$repo"
-  git pull --ff-only
   git rev-parse HEAD
   test "$(docker image inspect --format '{{.Architecture}}' "$base")" = arm64
   docker image inspect --format 'Base image {{.Id}} ({{.Architecture}})' "$base"
@@ -142,51 +152,60 @@ base="nvcr.io/nvidia/pytorch:25.01-py3"
 )
 ```
 
-## Container mounts and permissions
+## Run commands with the DGX launcher
 
-The container-specific PYTHONPATH=/workspace/src imports the current mounted
-checkout. Windows continues using its editable installation. The bundle is
-read-only. The repository is writable by the host UID and GID because existing
-tests create temporary fixtures in tests/. Reports and experiment outputs
-persist in a host directory. HOME and cache directories are host-owned.
-Use the same DGX Bash session for the following definitions and checks.
+Invoke the launcher through Bash. It finds the repository from the script path
+and imports its source via `PYTHONPATH=/workspace/src`. The container runs as the
+host UID and GID, with networking disabled and two OMP threads. The checkout at
+`/workspace` supports tests that create temporary fixtures. The bundle at
+`/bundle` is read-only, results persist at `/output`, and HOME and caches are
+writable under `/sar-home`.
+
+| Host environment variable | Default |
+| --- | --- |
+| `SAR_DGX_BUNDLE` | `$HOME/datasets/sar_reproduction` |
+| `SAR_DGX_OUTPUT` | `$HOME/sar_experiments` |
+| `SAR_DGX_HOME` | `$HOME/.local/share/sar-dgx-home` |
+| `SAR_DGX_IMAGE` | `sar-classification:dgx-25.01` |
+
+The launcher checks inputs and the local image before creating writable
+directories. It inspects the image ID, runs that exact ID with `--pull never`,
+and passes the ID into the container as `SAR_DGX_IMAGE_ID`. The
+`--entrypoint ""` override keeps the inherited NVIDIA startup banner out of
+JSON stdout. GPU commands run with `--gpus all` and
+`env -u TORCH_ALLOW_TF32_CUBLAS_OVERRIDE`. The base image sets that variable
+to `1`, which the FP32 training safeguards reject. CPU mode sets
+`NVIDIA_VISIBLE_DEVICES=void`.
+
+Run these validation commands in DGX Bash.
 
 ```bash
 repo="$HOME/code_repos/sar-target-classification"
-bundle="$HOME/datasets/sar_reproduction"
-output="$HOME/sar_experiments"
-container_home="$HOME/.local/share/sar-dgx-home"
-image="sar-classification:dgx-25.01"
-mkdir -p "$output" "$container_home/.cache"
-
-sar_args=(
-  --rm -i --network none --user "$(id -u):$(id -g)"
-  --env HOME=/sar-home
-  --env XDG_CACHE_HOME=/sar-home/.cache
-  --env RUFF_CACHE_DIR=/sar-home/.cache/ruff
-  --env OMP_NUM_THREADS=2
-  --mount "type=bind,src=$repo,dst=/workspace"
-  --mount "type=bind,src=$bundle,dst=/bundle,readonly"
-  --mount "type=bind,src=$output,dst=/output"
-  --mount "type=bind,src=$container_home,dst=/sar-home"
-)
-sar_cpu() { docker run "${sar_args[@]}" --env NVIDIA_VISIBLE_DEVICES=void "$image" "$@"; }
-sar_gpu() { docker run "${sar_args[@]}" --gpus all "$image" "$@"; }
-
-(
-  set -e
-  probe=$(sar_cpu sh -ec 'test -w "$HOME"; test -w "$XDG_CACHE_HOME"; mktemp /output/permission-check.XXXXXX')
-  test "$(stat -c '%u:%g' "$output/${probe##*/}")" = "$(id -u):$(id -g)"
-)
+cd "$repo"
+bash -n scripts/dgx_run.sh
+bash scripts/dgx_run.sh cpu sh -ec 'test -w "$HOME" && test -w "$XDG_CACHE_HOME" && test -w /output'
+bash scripts/dgx_run.sh cpu python -c 'import torch; assert not torch.cuda.is_available()'
+bash scripts/dgx_run.sh gpu sh -ec 'test -z "${TORCH_ALLOW_TF32_CUBLAS_OVERRIDE+x}" && printf "%s\n" "$SAR_DGX_IMAGE_ID"'
+bash scripts/dgx_run.sh gpu python -m sar_classification.train --help
 ```
 
 ## ARM64 verification
 
-Check all command exit statuses. The JSON reports retain details for
-any dataset or preprocessing mismatch.
+All 163 tests passed on ARM64 without skips at the validated revision. The
+Windows suite passed 162 tests with one platform-specific skip and 84 passing
+subtests. The XML and class-distribution checks covered 842 distinct patch
+images and labels in 22 referenced GRD scenes. Windows x86-64 and Linux ARM64
+both matched all eight historical reference tensors exactly. All 3,030
+reference image rows and labels matched across 99,287,040 pixel comparisons,
+maximum absolute error and RMSE were zero, and all four identifier-mapped
+membership checks passed.
+
+These setup checks verify the bundle and write reports to the host output
+directory. Run them outside the training campaign.
 
 ```bash
-sar_cpu python - <<'PY'
+output="${SAR_DGX_OUTPUT:-$HOME/sar_experiments}"
+bash scripts/dgx_run.sh cpu python - <<'PY'
 from importlib.metadata import version
 import platform
 import torch
@@ -196,14 +215,15 @@ for name in ("torch", "torchvision", "numpy", "Pillow", "imageio", "tifffile", "
     print(name, version(name))
 print("CUDA build", torch.version.cuda, "cuDNN", torch.backends.cudnn.version())
 PY
-sar_cpu python -m pytest -q -p no:cacheprovider
-sar_cpu python -m ruff check src tests
-sar_cpu python -m ruff format --check src tests
-sar_cpu python -m sar_classification.data.package_opensarship --verify --destination /bundle
-sar_cpu python -m sar_classification.data.verify_opensarship \
+bash scripts/dgx_run.sh cpu python -m pytest -q -p no:cacheprovider
+bash scripts/dgx_run.sh cpu python -m ruff check src tests
+bash scripts/dgx_run.sh cpu python -m ruff format --check src tests
+bash scripts/dgx_run.sh cpu python -m sar_classification.data.package_opensarship \
+  --verify --destination /bundle
+bash scripts/dgx_run.sh cpu python -m sar_classification.data.verify_opensarship \
   --dataset-root /bundle/OpenSARShip --archive-root /bundle/historical_archive \
   > "$output/opensarship-xml.json"
-sar_cpu python -m sar_classification.data.verify_preprocessing \
+bash scripts/dgx_run.sh cpu python -m sar_classification.data.verify_preprocessing \
   --dataset-root /bundle/OpenSARShip --archive-root /bundle/historical_archive \
   > "$output/opensarship-preprocessing.json"
 ```
@@ -217,6 +237,11 @@ requires diagnosis with restricted loading intact.
 
 ## Synthetic full-CNN CUDA verification
 
+The 10,020,931-parameter CNN completed synthetic forward, backward and Adam
+updates on CUDA in deterministic and non-deterministic modes. Two independent
+deterministic steps produced exactly equal logits and updated model tensors.
+All three synthetic losses were `1.0677504539489746`.
+
 The execution configurator chooses between the newer float32 precision flags
 and the older TF32 flags. Upstream PyTorch 2.6 supports the Adam foreach and
 fused keywords used by the project. The engine also tolerates older DataLoaders
@@ -225,7 +250,7 @@ convolution backward, pooling, deterministic kernels and finite Adam updates.
 [Upstream Adam 2.6 source](https://github.com/pytorch/pytorch/blob/v2.6.0/torch/optim/adam.py)
 
 ```bash
-sar_gpu python - <<'PY'
+bash scripts/dgx_run.sh gpu python - <<'PY'
 from dataclasses import replace
 
 import torch
@@ -276,20 +301,37 @@ step(False)
 PY
 ```
 
-## Future training-only pilot
+## Real-data pilot and repeatability
 
-After review and successful DGX verification, run the historical configuration
-with a 10-epoch cap in a fresh output directory. The command reads the
-entire-training partition.
+Two independent 10-epoch runs used seed 42, separate containers and Python
+processes, and the same validated DGX environment. Execution used `cuda:0`,
+`torch.float32`, deterministic algorithms, deterministic cuDNN with
+benchmarking disabled, and `CUBLAS_WORKSPACE_CONFIG=:4096:8`. It used two CPU
+threads, zero data-loading workers and the sample cache. AMP, TF32 and model
+compilation were disabled. All 673 entire-training samples were processed
+each epoch.
 
-```bash
-sar_gpu python -m sar_classification.train \
-  --config configs/opensarship_cnn.json \
-  --dataset-root /bundle/OpenSARShip --archive-root /bundle/historical_archive \
-  --output-dir /output/oss-cnn-dgx-pilot-0042 --device cuda:0 --workers 0 \
-  --seed 42 --deterministic --max-epochs 10
-```
+| Run | Completed epochs | Best epoch | Best training loss | Final training loss | Best training accuracy | Final training accuracy | Stop | Training seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `oss-cnn-dgx-pilot-0042` | 10 | 7 | 0.653708537135489 | 0.6589677793597927 | 72.9569091796875% | 72.65972900390625% | `max_epochs` | 15.082549517974257 |
+| `oss-cnn-dgx-pilot-0042-repeat` | 10 | 7 | 0.653708537135489 | 0.6589677793597927 | 72.9569091796875% | 72.65972900390625% | `max_epochs` | 15.24921986903064 |
 
-Task 7.1 verified the bundle on Windows. Transfer, image build, ARM64
-preprocessing equality, full-model CUDA and deterministic execution await
-DGX validation.
+Training histories agreed exactly after excluding `epoch_seconds` and
+`training_seconds`. Summaries agreed exactly after excluding
+`training_seconds`. Both runs retained epoch 7 and incremented the
+stagnation count in epochs 8–10. The pilots ended before either controller
+threshold. Historical loss-history replay matched the stopping epoch in all
+15 archived runs, and unit tests exercise learning-rate reduction and early
+stopping.
+
+Both `best_model.pt` files were loaded with
+`torch.load(..., map_location="cpu", weights_only=True)`. All 12 parameter
+tensors had the expected names, shapes and dtypes. All 10,020,931 values were
+finite and agreed exactly with `torch.equal`. Serialized file byte equality
+remains unverified.
+
+This establishes exact numerical repeatability for two 10-epoch runs on the
+same hardware and software. Full-duration repeatability and portability
+across GPU architectures or PyTorch versions remain unverified. Held-out
+test evaluation is pending. Both pilots are excluded from the
+[15-run training campaign](cnn_campaign.md).

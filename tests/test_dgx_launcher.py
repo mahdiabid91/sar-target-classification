@@ -1,0 +1,126 @@
+"""Verify the launcher with a stub Docker CLI and a synthetic bundle layout."""
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "dgx_run.sh"
+IMAGE_ID = "sha256:" + "a" * 64
+
+
+def test_launcher_has_lf_line_endings():
+    assert b"\r" not in SCRIPT.read_bytes()
+
+
+@pytest.fixture
+def launcher(tmp_path):
+    bash = shutil.which("bash")
+    git = shutil.which("git")
+    if os.name == "nt" and git:
+        git_bash = Path(git).resolve().parents[1] / "bin" / "bash.exe"
+        if git_bash.is_file():
+            bash = str(git_bash)
+    if bash is None:
+        pytest.skip("Bash is unavailable")
+
+    tools = tmp_path / "stub tools"
+    tools.mkdir()
+    mock = tools / "docker"
+    mock.write_bytes(
+        b"#!/usr/bin/env bash\n"
+        b"if [[ $1 == image && $2 == inspect && $3 == --format && $4 == '{{.Id}}' ]]; then\n"
+        b"  [[ $5 == custom:test && ${STUB_IMAGE_MISSING:-0} == 0 ]] || exit 1\n"
+        b'  printf "%s\\n" "$STUB_IMAGE_ID"\n'
+        b"elif [[ $1 == run ]]; then\n"
+        b'  printf "%s\\n" "$@"\n'
+        b"  exit 19\n"
+        b"else\n"
+        b"  exit 99\n"
+        b"fi\n"
+    )
+    mock.chmod(0o755)
+    bundle = tmp_path / "bundle with spaces"
+    (bundle / "OpenSARShip").mkdir(parents=True)
+    (bundle / "historical_archive").mkdir()
+    (bundle / "inventory.json").write_text("{}")
+    output, cache_home = tmp_path / "output with spaces", tmp_path / "container home"
+
+    env = {
+        **os.environ,
+        "PATH": str(tools) + os.pathsep + os.environ["PATH"],
+        "SAR_DGX_BUNDLE": bundle.name,
+        "SAR_DGX_OUTPUT": output.name,
+        "SAR_DGX_HOME": cache_home.name,
+        "SAR_DGX_IMAGE": "custom:test",
+        "STUB_IMAGE_ID": IMAGE_ID,
+    }
+
+    def run(*args, **overrides):
+        return subprocess.run(
+            [bash, "--noprofile", "--norc", SCRIPT.as_posix(), *args],
+            cwd=tmp_path,
+            check=False,
+            env={**env, **overrides},
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+
+    return run, output, cache_home
+
+
+@pytest.mark.parametrize("mode", ["cpu", "gpu"])
+def test_launcher_preserves_arguments_image_and_exit_code(launcher, mode):
+    run, output, cache_home = launcher
+    command = ["python", "-m", "example", "argument with spaces", "", "literal*"]
+    result = run(mode, *command)
+    assert result.returncode == 19, result.stderr
+    args = result.stdout.splitlines()
+    assert args[0] == "run"
+    for option, value in (
+        ("--network", "none"),
+        ("--pull", "never"),
+        ("--entrypoint", ""),
+        ("--workdir", "/workspace"),
+    ):
+        assert args[args.index(option) + 1] == value
+    assert "--rm" in args and "OMP_NUM_THREADS=2" in args
+    assert f"SAR_DGX_IMAGE_ID={IMAGE_ID}" in args
+    assert any("bundle with spaces,dst=/bundle,readonly" in arg for arg in args)
+    assert any("output with spaces,dst=/output" in arg for arg in args)
+    if mode == "gpu":
+        assert args[args.index("--gpus") + 1] == "all"
+        assert args[args.index(IMAGE_ID) + 1 :] == [
+            "env",
+            "-u",
+            "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE",
+            *command,
+        ]
+    else:
+        assert "--gpus" not in args and "NVIDIA_VISIBLE_DEVICES=void" in args
+        assert args[args.index(IMAGE_ID) + 1 :] == command
+    assert output.is_dir() and (cache_home / ".cache/ruff").is_dir()
+
+
+def test_launcher_missing_inputs_or_image_create_no_directories(launcher, tmp_path):
+    run, output, cache_home = launcher
+    missing = tmp_path / "missing"
+    result = run("cpu", "python", SAR_DGX_BUNDLE=missing.as_posix())
+    assert result.returncode == 1 and "input directory is missing" in result.stderr
+    assert not missing.exists()
+    result = run("gpu", "python", STUB_IMAGE_MISSING="1")
+    assert (
+        result.returncode == 1
+        and "Could not resolve a local Docker image" in result.stderr
+    )
+    assert not output.exists() and not cache_home.exists()
+
+
+@pytest.mark.parametrize("args", [(), ("gpu",), ("other", "python")])
+def test_launcher_usage_errors(launcher, args):
+    run, _, _ = launcher
+    result = run(*args)
+    assert result.returncode == 2 and "Usage:" in result.stderr

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "training_config": "opensarship_cnn.json",
+  "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56],
+  "max_epochs": 5000,
+  "device": "cuda:0",
+  "workers": 0,
+  "deterministic": true,
+  "cache_samples": true,
+  "sequential": true,
+  "fresh_initialization": true,
+  "training_only": true
+}

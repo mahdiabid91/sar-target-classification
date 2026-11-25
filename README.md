@@ -6,8 +6,9 @@ Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
 OpenSARShip XML labels, historical image preprocessing, numerical verification,
 and a configurable training and evaluation pipeline for the historical OpenSARShip CNN.
-The pipeline has been tested on synthetic CPU data. Python 3.10+ with PyTorch,
-torchvision, NumPy, imageio and tifffile.
+The pipeline passed synthetic CPU and DGX CUDA checks. Two independent 10-epoch
+DGX training pilots agreed exactly in their numerical histories and all model
+parameter tensors. Python 3.10+ with PyTorch, torchvision, NumPy, imageio and tifffile.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
 
 ## Validate recovered metadata
@@ -116,15 +117,37 @@ counter traces and the recovered 15-run reference. [Training protocol](docs/trai
 ## Package OpenSARShip for DGX Spark
 
 For DGX Spark setup, use the portable OpenSARShip exporter and the
-dependency-only NVIDIA container recipe. The runbook covers the Windows
-dry run and bundle checks, SCP transfer, ARM64 preprocessing verification and
-synthetic CUDA checks. [DGX setup and commands](docs/dgx_setup.md)
+dependency-only NVIDIA container. The DGX runbook covers the bundle checks and
+SCP transfer, exact ARM64 and Windows preprocessing parity, synthetic CUDA
+validation and pilot repeatability. [DGX setup and commands](docs/dgx_setup.md)
 
 On Windows, preview the export from the repository root with the original
 dataset path in `OSS_SOURCE`.
 
 ```powershell
 .venv/Scripts/python.exe -m sar_classification.data.package_opensarship --dataset-root $env:OSS_SOURCE --archive-root ../ENSTA_SAR_original_code --destination artifacts/sar_reproduction --dry-run
+```
+
+## Preview the 15-run CNN campaign
+
+The campaign runs seeds 42–56 sequentially in separate Python processes with
+the existing historical training configuration. It freezes provenance, backs
+each successful run with validated artifacts and retains failed attempts for
+explicit retry. The two 10-epoch pilots are outside the campaign. Full-duration
+training and held-out evaluation are pending. [CNN campaign runbook](docs/cnn_campaign.md)
+
+```powershell
+.venv/Scripts/python.exe -m sar_classification.campaign --config configs/opensarship_cnn_campaign.json --bundle-root artifacts/sar_reproduction --output-dir runs/opensarship-cnn-campaign --dry-run
+```
+
+On the DGX, the launcher uses the existing local Docker image and mounts the
+verified bundle and persistent output directory. Use Bash for either mode.
+
+```bash
+bash scripts/dgx_run.sh cpu python -m pytest -q -p no:cacheprovider
+bash scripts/dgx_run.sh gpu python -m sar_classification.campaign \
+  --config configs/opensarship_cnn_campaign.json --bundle-root /bundle \
+  --output-dir /output/opensarship-cnn-campaign --dry-run
 ```
 
 ## Development tools
@@ -151,10 +174,10 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 python -m unittest discover -s tests -v
 ```
 
-All fixtures are synthetic metadata, images or tensors; tests require neither the
-historical archive nor the external dataset or GPU. Temporary fixtures are created
-and removed inside `tests/`. `unittest` discovery covers the original 45 tests;
-run pytest for the complete suite, including preprocessing and model tests.
+All fixtures use synthetic metadata, images or tensors. The tests can run on CPU
+without the historical archive, external dataset or Docker. `unittest` discovery
+covers the original 45 tests. Run pytest for the complete suite, including
+preprocessing and model tests.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.
