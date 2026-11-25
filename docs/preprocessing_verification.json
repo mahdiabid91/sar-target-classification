@@ -1,0 +1,313 @@
+{
+  "generation": "OpenSARShip/metadata/BCC_GRD_min70_torch",
+  "scope": "full",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.4",
+    "imageio": "2.38.2",
+    "tifffile": "2026.11.16"
+  },
+  "python": "3.13.5",
+  "references": [
+    {
+      "samples_compared": 538,
+      "pixels_compared": 8814592,
+      "exact_label_agreement": true,
+      "matching_labels": 538,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 538,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 8814592,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "train_data_tensor_1D.pt",
+      "sha256": "b1dd663ad86ed2a42be9bba6b14b986601f0b6dcaf2a064a92e893f5c7c4a6d8",
+      "partition": "train",
+      "channels": 1,
+      "expected_shape": [
+        538,
+        16385
+      ],
+      "actual_shape": [
+        538,
+        16385
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 135,
+      "pixels_compared": 2211840,
+      "exact_label_agreement": true,
+      "matching_labels": 135,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 135,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 2211840,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "valid_data_tensor_1D.pt",
+      "sha256": "000057eb061b03d5b2ca6b1c8eb2213b458af1ad9df8563f51e8289814db567d",
+      "partition": "validation",
+      "channels": 1,
+      "expected_shape": [
+        135,
+        16385
+      ],
+      "actual_shape": [
+        135,
+        16385
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 673,
+      "pixels_compared": 11026432,
+      "exact_label_agreement": true,
+      "matching_labels": 673,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 673,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 11026432,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "entire_train_data_tensor_1D.pt",
+      "sha256": "5cb5d90a7f8d2e61d2da747821046977b5567d5e3c00fd41ac7c3f66140fd15c",
+      "partition": "entire_train",
+      "channels": 1,
+      "expected_shape": [
+        673,
+        16385
+      ],
+      "actual_shape": [
+        673,
+        16385
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 169,
+      "pixels_compared": 2768896,
+      "exact_label_agreement": true,
+      "matching_labels": 169,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 169,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 2768896,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "test_data_tensor_1D.pt",
+      "sha256": "dfb0e7a5b3038dd01c8063a7c272a35e1eafae439b3bef70ab93364bc59bb726",
+      "partition": "test",
+      "channels": 1,
+      "expected_shape": [
+        169,
+        16385
+      ],
+      "actual_shape": [
+        169,
+        16385
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 538,
+      "pixels_compared": 26443776,
+      "exact_label_agreement": true,
+      "matching_labels": 538,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 538,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 26443776,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "train_data_tensor_3D.pt",
+      "sha256": "d61a56e55875e8e03d1ac186d82df31b22e239ee11d4a0ec703941a888dad703",
+      "partition": "train",
+      "channels": 3,
+      "expected_shape": [
+        538,
+        49153
+      ],
+      "actual_shape": [
+        538,
+        49153
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 135,
+      "pixels_compared": 6635520,
+      "exact_label_agreement": true,
+      "matching_labels": 135,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 135,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 6635520,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "valid_data_tensor_3D.pt",
+      "sha256": "f78e71c27e9e382432b363f3a2ed06ce3d74a903bd52c00b3d64fa4a6a665861",
+      "partition": "validation",
+      "channels": 3,
+      "expected_shape": [
+        135,
+        49153
+      ],
+      "actual_shape": [
+        135,
+        49153
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 673,
+      "pixels_compared": 33079296,
+      "exact_label_agreement": true,
+      "matching_labels": 673,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 673,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 33079296,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "entire_train_data_tensor_3D.pt",
+      "sha256": "0d5172488976801d2a435f1349b644f7da753d5f37f405a9bd17f62a628b15a5",
+      "partition": "entire_train",
+      "channels": 3,
+      "expected_shape": [
+        673,
+        49153
+      ],
+      "actual_shape": [
+        673,
+        49153
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    },
+    {
+      "samples_compared": 169,
+      "pixels_compared": 8306688,
+      "exact_label_agreement": true,
+      "matching_labels": 169,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 169,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 8306688,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "filename": "test_data_tensor_3D.pt",
+      "sha256": "543bf40c632a32a7c8898c800745154fd87d69c45c718ed925c2039db55fda6c",
+      "partition": "test",
+      "channels": 3,
+      "expected_shape": [
+        169,
+        49153
+      ],
+      "actual_shape": [
+        169,
+        49153
+      ],
+      "expected_dtype": "torch.float32",
+      "actual_dtype": "torch.float32"
+    }
+  ],
+  "membership_checks": [
+    {
+      "samples_compared": 538,
+      "pixels_compared": 8814592,
+      "exact_label_agreement": true,
+      "matching_labels": 538,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 538,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 8814592,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "partition": "train",
+      "channels": 1
+    },
+    {
+      "samples_compared": 135,
+      "pixels_compared": 2211840,
+      "exact_label_agreement": true,
+      "matching_labels": 135,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 135,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 2211840,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "partition": "validation",
+      "channels": 1
+    },
+    {
+      "samples_compared": 538,
+      "pixels_compared": 26443776,
+      "exact_label_agreement": true,
+      "matching_labels": 538,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 538,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 26443776,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "partition": "train",
+      "channels": 3
+    },
+    {
+      "samples_compared": 135,
+      "pixels_compared": 6635520,
+      "exact_label_agreement": true,
+      "matching_labels": 135,
+      "exact_pixel_equality": true,
+      "exact_image_rows": 135,
+      "exact_image_row_proportion": 1.0,
+      "exact_pixels": 6635520,
+      "maximum_absolute_error": 0.0,
+      "root_mean_squared_error": 0.0,
+      "pixel_mismatch_identifiers": [],
+      "label_mismatch_identifiers": [],
+      "partition": "validation",
+      "channels": 3
+    }
+  ],
+  "ok": true,
+  "preprocessing": {
+    "decoder": "imageio.v2.imread(format='TIFF')",
+    "validated_decoded_dtype": "float32",
+    "validated_decoded_layout": "HWC, two channels",
+    "selected_channel_index": 1,
+    "crop_offsets": "int((dimension - 128 + 1) * 0.5)"
+  },
+  "archived_manifests_verified_unchanged": 16
+}

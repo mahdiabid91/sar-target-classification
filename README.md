@@ -4,8 +4,9 @@ Incremental reproduction of Toumi et al., *A Combined CNN-LSTM Network for Ship
 Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
-OpenSARShip XML labels and read-only dataset verification.
-Python 3.10+; no runtime dependencies, image loading or model training.
+OpenSARShip XML labels, historical image preprocessing, and read-only numerical
+verification. Python 3.10+; runtime dependencies are PyTorch, torchvision, NumPy,
+imageio and tifffile. Model implementation and training remain deferred.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
 
 ## Validate recovered metadata
@@ -45,6 +46,39 @@ image/XML availability, labels and Table 11 distributions all match. It never
 writes to the dataset. See [XML reconstruction and verification](docs/opensarship_labels.md)
 for matching semantics, explicit errors and the recorded verification results.
 
+## Load images and validate numerical preprocessing
+
+With `PYTHONPATH=src`, use the ordered CPU dataset:
+
+```python
+from sar_classification.data.dataset import OpenSARShipDataset
+
+dataset = OpenSARShipDataset(
+    dataset_root="path/to/OpenSARShip",
+    archive_root="../ENSTA_SAR_original_code",
+    partition="train",
+    channels=1,  # or 3
+)
+image, label = dataset[0]  # float32 (C, 128, 128), Python int
+```
+
+For numerical comparison with the eight trusted plain reference tensors:
+
+```powershell
+python -m sar_classification.data.verify_preprocessing --dataset-root "path/to/OpenSARShip" --archive-root "../ENSTA_SAR_original_code" --limit 3
+python -m sar_classification.data.verify_preprocessing --dataset-root "path/to/OpenSARShip" --archive-root "../ENSTA_SAR_original_code"
+```
+
+These read-only commands print JSON and exit nonzero on mismatches or invalid
+inputs. Loading uses `weights_only=True`, with no unrestricted fallback. The
+legacy flattened pixel-plus-label representation exists only in the comparator.
+Output reports omit absolute dataset/archive roots.
+
+All eight full comparisons are exact: every label and pixel agrees, with zero
+maximum error and RMSE. Historical crop alignment requires an explicit compatibility
+rule that differs from installed torchvision. See [preprocessing methodology,
+fingerprints and results](docs/preprocessing.md) before changing transforms.
+
 ## Development tools
 
 Install the development tools with `python -m pip install -e ".[dev,test]"`.
@@ -69,8 +103,10 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 python -m unittest discover -s tests -v
 ```
 
-All fixtures are synthetic metadata; tests require neither the historical archive
-nor SAR images. Temporary fixtures are created and removed inside `tests/`.
+All fixtures are synthetic metadata, images or tensors; tests require neither the
+historical archive nor the external dataset or GPU. Temporary fixtures are created
+and removed inside `tests/`. `unittest` discovery covers the original 45 tests;
+run pytest for the complete suite, including preprocessing tests.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.

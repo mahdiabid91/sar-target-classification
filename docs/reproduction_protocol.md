@@ -1,5 +1,11 @@
 # Reproduction protocol
 
+Task 4 update (2026-11-25): [numerical preprocessing validation](preprocessing.md)
+now establishes exact pixel and label equality against all eight recovered tensors,
+including identifier-mapped train/validation membership in entire training.
+Task 3.1 historical metrics and representative run identities are also summarized
+there. Checkpoint evaluation and independent retraining remain separate, pending work.
+
 Task 3 update (2026-11-24): the separately stored OpenSARShip dataset is now
 accessible. [XML reconstruction and verification](opensarship_labels.md) records
 successful label reconstruction and supersedes the Task 2 availability limitations
