@@ -16,7 +16,11 @@ import torch
 from torch import nn
 
 from sar_classification import evaluate, train
-from sar_classification._campaign_artifacts import _validate_history, validate_artifacts
+from sar_classification._campaign_artifacts import (
+    _validate_history,
+    fingerprint,
+    validate_artifacts,
+)
 from sar_classification.data.dataset import OpenSARShipDataset
 from sar_classification.data.manifests import HistoricalSplit
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
@@ -44,7 +48,7 @@ def cpu_threads():
     torch.set_num_threads(previous)
 
 
-def create_partition(workspace, partition, size):
+def create_partition(workspace, partition, size, *, labels=None):
     root = workspace / "images"
     patches = root / partition / "Patch_Cal"
     patches.mkdir(parents=True)
@@ -62,7 +66,7 @@ def create_partition(workspace, partition, size):
         templates.append(stream.getvalue())
     identifiers, records = [], []
     for i in reversed(range(size)):
-        label = i % 3
+        label = i % 3 if labels is None else labels[i]
         name = f"Cargo_x{i}_y0.tif"
         identifiers.append(f"{partition}\\Patch_Cal\\{name}")
         (patches / name).write_bytes(templates[label])
@@ -203,7 +207,7 @@ def test_synthetic_training_and_evaluation(workspace):
     )
 
 
-def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypatch):
+def test_synthetic_hybrid_training_and_evaluation(workspace, monkeypatch):
     dataset_size, batch_size, processed = 673, 32, 672
     data = json_file(CONFIG.with_name("opensarship_cnn_lstm.json"))
     data["model"].update(
@@ -272,6 +276,7 @@ def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypa
 
     monkeypatch.setattr(experiment, "train_recurrent_epoch", observe_epoch)
     monkeypatch.setattr(experiment, "LossControl", ObservedControl)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     train.main(
         [
             "--config",
@@ -284,7 +289,7 @@ def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypa
             "--max-epochs",
             "2",
             "--device",
-            "cpu",
+            "auto",
             "--workers",
             "0",
             "--deterministic",
@@ -296,6 +301,7 @@ def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypa
     assert config.model.architecture == "HybridCNNLSTM"
     assert config.protocol.max_epochs == 2 and config.protocol.batch_size == batch_size
     assert config.execution.seed == 73 and config.execution.deterministic
+    assert config.execution.device == "auto"
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(73)
         fresh = config.model.build()
@@ -380,17 +386,175 @@ def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypa
                 dataset_size=dataset_size,
             )
 
-    monkeypatch.setattr(
-        experiment, "restore_checkpoint", lambda *_: pytest.fail("checkpoint read")
-    )
-    monkeypatch.setattr(
-        experiment, "_dataset", lambda *_: pytest.fail("test dataset read")
-    )
-    with pytest.raises(
-        NotImplementedError, match="held-out evaluation is pending Task 8.2b"
-    ):
-        evaluate.main(["--run-dir", str(run), *roots])
     assert not (run / "evaluation").exists()
+    _check_hybrid_evaluation(
+        workspace, monkeypatch, run, roots, fresh, summary, validated
+    )
+
+
+def _check_hybrid_evaluation(
+    workspace, monkeypatch, run, roots, restored, summary, validated
+):
+    labels_by_index = [0] * 31 + [1] * 105 + [2] * 33
+    identifiers = create_partition(workspace, "test", 169, labels=labels_by_index)
+    targets = labels_by_index[::-1]
+    dataset = OpenSARShipDataset(
+        workspace / "images",
+        workspace / "archive",
+        partition="test",
+        validate_all_splits=False,
+    )
+    images, _ = materialize(dataset).tensors
+    real_sizes = [32] * 5 + [9]
+    observed = []
+    recurrent = experiment.evaluate_recurrent
+
+    def observe(model, loader, criterion, device):
+        assert device == torch.device("cpu")
+        torch.testing.assert_close(
+            model.state_dict(), restored.state_dict(), rtol=0, atol=0
+        )
+
+        def capture(_model, inputs, outputs):
+            batch, incoming = inputs
+            logits, outgoing = outputs
+            assert torch.is_inference_mode_enabled()
+            i = len(observed)
+            n = real_sizes[i]
+            assert batch.shape == (32, 1, 128, 128) and batch.dtype == torch.float32
+            assert torch.equal(batch[:n], images[i * 32 : i * 32 + n])
+            assert torch.count_nonzero(batch[n:]) == 0
+            if i == 0:
+                assert all(
+                    t.shape == (1, 32, 5) and torch.count_nonzero(t) == 0
+                    for t in incoming
+                )
+            else:
+                torch.testing.assert_close(incoming, observed[-1][1], rtol=0, atol=0)
+            observed.append((logits[:n], outgoing))
+
+        with model.register_forward_hook(capture):
+            return recurrent(model, loader, criterion, device)
+
+    monkeypatch.setattr(experiment, "evaluate_recurrent", observe)
+    args = ["--run-dir", str(run), *roots, "--workers", "0"]
+    evaluate.main(args)
+    assert len(observed) == 6
+    out = run / "evaluation"
+    predictions = csv_file(out / "predictions.csv")
+    report = json_file(out / "evaluation.json")
+    assert list(predictions[0]) == ["identifier", "target", "prediction"]
+    assert [row["identifier"] for row in predictions] == identifiers
+    assert [int(row["target"]) for row in predictions] == targets
+    predicted = torch.cat([logits.argmax(1) for logits, _ in observed]).tolist()
+    assert [int(row["prediction"]) for row in predictions] == predicted
+
+    confusion = np.zeros((3, 3), dtype=int)
+    np.add.at(confusion, (targets, predicted), 1)
+    correct = int(np.trace(confusion))
+    assert report["samples"] == len(predictions) == 169 and report["correct"] == correct
+    assert report["accuracy_pct"] == 100 * correct / 169
+    assert report["class_order"] == list(OPENSARSHIP_CLASSES)
+    assert report["confusion_matrix"] == confusion.tolist()
+    for i, label in enumerate(OPENSARSHIP_CLASSES):
+        tp, actual, called = (
+            int(confusion[i, i]),
+            int(confusion[i].sum()),
+            int(confusion[:, i].sum()),
+        )
+        assert actual == (31, 105, 33)[i]
+        assert report["per_class"][label] == {
+            "support": actual,
+            "correct": tp,
+            "recall": tp / actual,
+            "precision": tp / called if called else None,
+            "f1": 2 * tp / (actual + called),
+        }
+    weighted_loss = sum(
+        nn.functional.cross_entropy(
+            logits, torch.tensor(targets[i * 32 : i * 32 + n])
+        ).item()
+        * n
+        for i, ((logits, _), n) in enumerate(zip(observed, real_sizes, strict=True))
+    )
+    assert report["test_cross_entropy"] == weighted_loss / 169
+    assert report["status"] == "completed" and report["checkpoint"] == "best_model.pt"
+    assert report["best_epoch"] == summary["best_epoch"]
+    assert report["best_training_loss"] == summary["best_loss"]
+    assert report["execution"] == {
+        **json_file(run / "config.json")["execution"],
+        "device": "cpu",
+    }
+    assert (
+        report["environment"]["device"] == "cpu"
+        and report["environment"]["dtype"] == "torch.float32"
+    )
+    assert report["input"] == {
+        "dataset_root": str((workspace / "images").resolve()),
+        "archive_root": str((workspace / "archive").resolve()),
+        "partition": "test",
+        "samples": 169,
+        "ordered_identifiers_sha256": hashlib.sha256(
+            "\n".join(identifiers).encode()
+        ).hexdigest(),
+    }
+
+    hashes = validated["artifact_sha256"]
+    assert len(hashes) == 5 and hashes == {
+        name: fingerprint(run / name) for name in hashes
+    }
+    eval_hashes = {path.name: fingerprint(path) for path in out.iterdir()}
+    assert set(eval_hashes) == {"evaluation.json", "predictions.csv"}
+    with pytest.raises(FileExistsError, match="Evaluation directory already exists"):
+        evaluate.main(args)
+    assert eval_hashes == {path.name: fingerprint(path) for path in out.iterdir()}
+    assert hashes == {name: fingerprint(run / name) for name in hashes}
+    assert len(observed) == 6
+
+
+@pytest.mark.parametrize(
+    "config_name,overrides,expected_device,expected_workers",
+    [
+        ("opensarship_cnn_lstm.json", [], "cpu", 2),
+        (
+            "opensarship_cnn_lstm.json",
+            ["--device", "cuda:1", "--workers", "0"],
+            "cuda:1",
+            0,
+        ),
+        ("opensarship_cnn.json", [], "cuda:0", 2),
+        ("opensarship_cnn.json", ["--device", "cpu", "--workers", "1"], "cpu", 1),
+    ],
+)
+def test_evaluation_device_and_worker_requests(
+    workspace, monkeypatch, config_name, overrides, expected_device, expected_workers
+):
+    config = json_file(CONFIG.with_name(config_name))
+    config["execution"].update(device="cuda:0", workers=2)
+    run = workspace / "run"
+    run.mkdir()
+    (run / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    (run / "summary.json").write_text('{"status": "completed"}', encoding="utf-8")
+
+    def check_settings(settings):
+        assert (
+            settings.device == expected_device and settings.workers == expected_workers
+        )
+        raise RuntimeError("Captured evaluation settings before device resolution")
+
+    monkeypatch.setattr(experiment, "configure_execution", check_settings)
+    with pytest.raises(RuntimeError, match="Captured evaluation settings"):
+        evaluate.main(
+            [
+                "--run-dir",
+                str(run),
+                "--dataset-root",
+                str(workspace / "images"),
+                "--archive-root",
+                str(workspace / "archive"),
+                *overrides,
+            ]
+        )
 
 
 def test_failure_status_and_input_protection(workspace):

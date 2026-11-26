@@ -1,4 +1,4 @@
-"""Fit one fresh OpenSARShip model and evaluate the traditional CNN separately."""
+"""Fit one fresh OpenSARShip model and evaluate its selected checkpoint separately."""
 
 import csv
 import json
@@ -15,7 +15,7 @@ from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 from .checkpoint import new_directory, restore_checkpoint, save_checkpoint, write_json
 from .config import load_config
 from .control import LossControl
-from .engine import evaluate, train_epoch, train_recurrent_epoch
+from .engine import evaluate, evaluate_recurrent, train_epoch, train_recurrent_epoch
 from .metrics import classification_metrics
 from .runtime import (
     configure_execution,
@@ -177,10 +177,9 @@ def evaluate_experiment(run, dataset_root, archive_root, *, device=None, workers
     if summary["status"] != "completed":
         raise ValueError("Evaluation requires a completed training run")
     config = load_config(run / "config.json")
-    if config.model.architecture == "HybridCNNLSTM":
-        raise NotImplementedError(
-            "HybridCNNLSTM held-out evaluation is pending Task 8.2b"
-        )
+    recurrent = config.model.architecture == "HybridCNNLSTM"
+    if recurrent and device is None:
+        device = "cpu"
     overrides = {
         k: v for k, v in {"device": device, "workers": workers}.items() if v is not None
     }
@@ -193,7 +192,8 @@ def evaluate_experiment(run, dataset_root, archive_root, *, device=None, workers
     out = run / "evaluation"
     if out.exists():
         raise FileExistsError(f"Evaluation directory already exists: {out}")
-    result = evaluate(
+    evaluate_model = evaluate_recurrent if recurrent else evaluate
+    result = evaluate_model(
         model, make_loader(dataset, config), nn.CrossEntropyLoss(), selected_device
     )
     out = new_directory(out, dataset_root, archive_root)

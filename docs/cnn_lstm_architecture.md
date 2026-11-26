@@ -3,9 +3,10 @@
 `HybridCNNLSTM()` reconstructs the final OpenSARShip `hybrid_CNN_LSTM` with
 **6,168,579 trainable parameters**. Task 8.1 verifies the architecture, forward
 and backward computations, and parameter checkpoints. Task 8.2a implements
-and verifies the final recurrent training loop on synthetic inputs. Held-out
-evaluation, DGX validation, real-data training and reproduction of the
-published accuracy are pending. [Training protocol](cnn_lstm_training_protocol.md)
+and verifies the final recurrent training loop on synthetic inputs. Task 8.2b
+does the same for held-out evaluation. DGX validation, real-data training and
+evaluation, and reproduction of the published accuracy are pending.
+[Training protocol](cnn_lstm_training_protocol.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md)
 
 ## Source evidence
 
@@ -206,7 +207,7 @@ measured shape and finiteness only. [Synthetic test suite](../tests/test_cnn_lst
 Published figures are from Table 14. The reproduced CNN number is the median
 of 15 fresh runs. [Published results](https://www.mdpi.com/1424-8220/24/24/7954) · [CNN architecture](cnn_architecture.md) · [CNN reproduction results](cnn_reproduction_results.md)
 
-## Task 8.2 handoff
+## Training and evaluation
 
 Task 8.2a added architecture-specific configuration, explicit recurrent
 training dispatch, parameter checkpoint integration and protocol-aware history
@@ -214,8 +215,7 @@ validation. The loop resets state every epoch and carries detached state by
 batch position. It processes 672 of 673 images and uses the full dataset size
 for loss and the processed count for accuracy. [Final training protocol and validation](cnn_lstm_training_protocol.md)
 
-Task 8.2b still needs the CPU held-out evaluation pass. It will start with
-fresh zero state, carry it through the ordered test batches, and pad the last
+Task 8.2b implements the CPU held-out evaluation pass. It starts with
+fresh zero state, carries it through the ordered test batches, and pads the last
 nine images with 23 float32 zeros. The results and loss use the logits and
-labels of all 169 real rows. The existing evaluator rejects hybrid runs until
-this procedure is implemented. [Task 8.2b handoff](cnn_lstm_training_protocol.md#task-82b-handoff)
+labels of all 169 real rows. [Held-out evaluation and validation](cnn_lstm_evaluation_protocol.md)

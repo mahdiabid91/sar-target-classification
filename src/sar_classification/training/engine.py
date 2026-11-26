@@ -130,28 +130,60 @@ def train_recurrent_epoch(model, loader, criterion, optimizer, device) -> EpochM
     return totals.finish(processed, loss_denominator=dataset_size, training=True)
 
 
-@torch.inference_mode()
-def evaluate(model, loader, criterion, device) -> Evaluation:
-    """Evaluate every dataset row in order with a scalar batch-mean criterion."""
-    if isinstance(model, HybridCNNLSTM):
-        raise NotImplementedError(
-            "HybridCNNLSTM held-out evaluation is pending Task 8.2b"
-        )
-    _require_batch_mean(criterion)
-    if not _retains_ordered_samples(loader):
-        raise ValueError("Evaluation requires a sequential loader retaining every row")
-    model.eval()
+def _evaluate_batches(labeled_outputs, criterion, samples):
     totals = _Totals()
     targets, predictions = [], []
-    for batch, (images, labels) in enumerate(loader, 1):
-        labels = labels.to(device)
-        output = model(images.to(device))
+    for batch, (labels, output) in enumerate(labeled_outputs, 1):
         value = _check_loss(criterion(output, labels), batch, "evaluation")
         predicted = output.argmax(1)
         totals.add(value, predicted, labels)
         targets.extend(labels.tolist())
         predictions.extend(predicted.tolist())
-    samples = len(loader.dataset)
     return Evaluation(
         totals.finish(samples, loss_denominator=samples), targets, predictions
+    )
+
+
+@torch.inference_mode()
+def evaluate(model, loader, criterion, device) -> Evaluation:
+    """Evaluate every dataset row in order with a scalar batch-mean criterion."""
+    if isinstance(model, HybridCNNLSTM):
+        raise TypeError("HybridCNNLSTM evaluation requires evaluate_recurrent")
+    _require_batch_mean(criterion)
+    if not _retains_ordered_samples(loader):
+        raise ValueError("Evaluation requires a sequential loader retaining every row")
+    model.eval()
+    batches = (
+        (labels.to(device), model(images.to(device))) for images, labels in loader
+    )
+    return _evaluate_batches(batches, criterion, len(loader.dataset))
+
+
+def _recurrent_test_batches(model, loader, device):
+    batch_size = loader.batch_sampler.batch_size
+    state = model.init_state(batch_size)
+    for images, labels in loader:
+        images = images.to(device)
+        real_count = images.size(0)
+        if real_count < batch_size:
+            padding = images.new_zeros((batch_size - real_count, *images.shape[1:]))
+            images = torch.cat((images, padding), dim=0)
+        logits, state = model(images, state)
+        yield labels.to(device), logits[:real_count]
+
+
+@torch.inference_mode()
+def evaluate_recurrent(model, loader, criterion, device) -> Evaluation:
+    """Evaluate ordered rows with carried state, padding a short final batch."""
+    if not isinstance(model, HybridCNNLSTM):
+        raise TypeError("Recurrent evaluation requires HybridCNNLSTM")
+    _require_batch_mean(criterion)
+    if not _retains_ordered_samples(loader):
+        raise ValueError("Evaluation requires a sequential loader retaining every row")
+    samples = len(loader.dataset)
+    if not samples:
+        raise ValueError("Recurrent evaluation requires a nonempty test dataset")
+    model.eval()
+    return _evaluate_batches(
+        _recurrent_test_batches(model, loader, device), criterion, samples
     )

@@ -1,5 +1,11 @@
 # Reproduction protocol
 
+Task 8.2b implemented historical CNN-LSTM held-out evaluation. The CPU pass
+starts with fresh zero state, carries it across ordered batches, appends 23
+zero images to the final nine inputs, and scores all 169 real rows. Synthetic
+reference, CLI and offline-analysis checks verified the implementation.
+[CNN-LSTM evaluation protocol](cnn_lstm_evaluation_protocol.md)
+
 Task 8.2a implemented the historical CNN-LSTM final training loop. The model
 resets its recurrent state each epoch, carries detached state between full
 batches, and processes 672 of the 673 ordered images. Training loss divides
@@ -187,8 +193,7 @@ snapshot before any future experiment.
 
 ## Next increment
 
-Task 8.2b will reconstruct held-out CNN-LSTM evaluation. The CPU test pass
-starts with fresh zero state, carries it across ordered batches, pads the
-last nine images with 23 zeros, and scores all 169 real images. DGX
-validation, real-data training, and reproduction of the published 70.41%
-CNN-LSTM accuracy are pending. [Task 8.2b handoff](cnn_lstm_training_protocol.md#task-82b-handoff)
+Task 8.3 will verify the full CNN-LSTM on DGX and run a repeatable pilot on
+the entire-training partition. Real held-out evaluation follows checkpoint
+selection for the full campaign. Reproduction of the published 70.41%
+CNN-LSTM accuracy is pending. [Task 8.3 handoff](cnn_lstm_evaluation_protocol.md#task-83-handoff)

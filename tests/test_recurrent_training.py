@@ -276,7 +276,5 @@ def test_engines_reject_the_wrong_architecture_before_using_the_loader():
         train_epoch(model, None, None, None, CPU)
     with pytest.raises(TypeError, match="requires HybridCNNLSTM"):
         train_recurrent_epoch(cnn, None, None, None, CPU)
-    with pytest.raises(
-        NotImplementedError, match="held-out evaluation is pending Task 8.2b"
-    ):
+    with pytest.raises(TypeError, match="evaluation requires evaluate_recurrent"):
         evaluate(model, None, None, CPU)

@@ -12,7 +12,10 @@ def main(argv=None):
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--dataset-root", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
-    parser.add_argument("--device", help="Override the recorded device request")
+    parser.add_argument(
+        "--device",
+        help="Evaluation device (default: CPU for CNN-LSTM, recorded device for CNN)",
+    )
     parser.add_argument(
         "--workers", type=int, help="Override the recorded worker count"
     )

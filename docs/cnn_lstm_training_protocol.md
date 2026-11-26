@@ -2,9 +2,10 @@
 
 Task 8.2a implements the final OpenSARShip CNN-LSTM training procedure and
 validates it on Windows CPU with synthetic tensors and generated TIFF/XML
-inputs. Task 8.2b covers held-out evaluation. DGX validation, real-data
-CNN-LSTM training, and reproduction of the published 70.41% accuracy are
-pending. [Model architecture](cnn_lstm_architecture.md)
+inputs. Task 8.2b implemented and validated held-out evaluation on synthetic
+inputs. DGX validation, real-data CNN-LSTM training and evaluation, and
+reproduction of the published 70.41% accuracy are pending.
+[Model architecture](cnn_lstm_architecture.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md)
 
 ## Historical source and settings
 
@@ -124,8 +125,9 @@ size and dataset size. They replay control decisions using the recorded
 training loss. The batch-level loss numerator is checked by synthetic tests.
 `summary.json` identifies the latest minimum epoch and `best_model.pt` holds
 the selected CPU parameter `state_dict`. Restoration uses `weights_only=True`
-and strict key, shape and dtype checks. The hybrid evaluator rejects the run
-before restoring the checkpoint or accessing test inputs.
+and strict key, shape and dtype checks. The hybrid evaluator restores the
+selected parameters and creates fresh states on the evaluation device.
+[Evaluation CLI and artifacts](cnn_lstm_evaluation_protocol.md#cli-and-artifacts)
 
 ## Validation
 
@@ -157,7 +159,7 @@ Read-only offline analysis of the completed traditional CNN backup verified
 epochs. Median test accuracy was 69.8224852071006%, mean accuracy was
 70.57199211045365%, and the representative seed was 56. [CNN reproduction results](cnn_reproduction_results.md)
 
-## Task 8.2b handoff
+## Held-out evaluation
 
 The archived test loader retains all 169 ordered rows (lines 1037–1052).
 For each checkpoint, the runner loads the model on CPU, initializes a fresh
@@ -170,13 +172,9 @@ mean cross-entropy, argmax and per-class counts. The representative-run loss
 is the sum of batch means weighted by the real batch sizes divided by 169.
 Overall accuracy divides total correct by all 169 real labels. [Runner, lines 1240–1286 and 1294–1356](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py)
 
-Task 8.2b can reuse the recorded model factory, parameter restoration,
-sequential loader, evaluation metric aggregation and the existing ordered
-prediction CSV and report schema. The hybrid evaluator needs its own state
-initialization, batch propagation, padding and logit slicing before invoking
-those shared metrics. Use inference mode for the evaluation pass and verify
-the same ordered identifiers, labels and counts in the report and predictions.
-The generic training campaign and history validation accept the hybrid model.
-A real campaign still needs a dedicated campaign configuration, frozen
-execution settings and seed list, and a hybrid historical reference for
-offline comparison.
+Task 8.2b uses the recorded model factory, parameter restoration, sequential
+loader, metric aggregation and existing prediction and report schemas. The
+hybrid evaluator supplies its own state initialization, propagation, padding
+and logit slicing. The real campaign will need a dedicated configuration,
+frozen execution settings and seeds, and a hybrid historical reference.
+[Evaluation protocol and validation](cnn_lstm_evaluation_protocol.md)

@@ -2,6 +2,7 @@
 
 import csv
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -46,17 +47,20 @@ def _write_predictions(path, rows):
 
 
 @pytest.fixture
-def records(tmp_path):
+def records(tmp_path, request):
     root = tmp_path / "campaign"
     root.mkdir()
     reference = tmp_path / "reference.json"
+    architecture = getattr(request, "param", "ExampleModel")
+    hybrid = architecture == "HybridCNNLSTM"
+    parameter_count = 6_168_579 if hybrid else 42
     git = {"commit": "b" * 40, "dirty": False}
     write_json(
         reference,
         {
             "schema_version": 1,
             "dataset": "Synthetic",
-            "architecture": "ExampleModel",
+            "architecture": architecture,
             "provenance": "Synthetic reference observations",
             "class_order": _CLASSES,
             "test_class_support": dict(zip(_CLASSES, (1, 2, 1), strict=True)),
@@ -64,7 +68,7 @@ def records(tmp_path):
             "representative": {
                 "run": 2,
                 "best_epoch": 1,
-                "trainable_parameters": 42,
+                "trainable_parameters": parameter_count,
                 "training_seconds": 10,
                 "test_cross_entropy": 1.5,
             },
@@ -75,10 +79,10 @@ def records(tmp_path):
             },
         },
     )
-    environment = {"git": git, "device": "cpu"}
+    environment = {"git": git, "device": "cuda:0" if hybrid else "cpu"}
     training_input = {
         "partition": "entire_train",
-        "samples": 4,
+        "samples": 5 if hybrid else 4,
         "dataset_root": "/dataset",
         "archive_root": "/archive",
         "ordered_identifiers_sha256": "f" * 64,
@@ -95,12 +99,22 @@ def records(tmp_path):
             "stop_patience": 2,
         },
         "execution": {
-            "device": "cpu",
+            "device": environment["device"],
             "workers": 0,
             "cache_samples": True,
             "deterministic": True,
         },
     }
+    if hybrid:
+        config = _read(
+            Path(__file__).resolve().parents[1] / "configs/opensarship_cnn_lstm.json"
+        )
+        parameters["model"] = config["model"]
+        parameters["protocol"] = {
+            **config["protocol"],
+            **parameters["protocol"],
+            "batch_size": 4,
+        }
     write_json(
         root / "campaign.json",
         {
@@ -139,7 +153,7 @@ def records(tmp_path):
         summary = {
             "status": "completed",
             "seed": seed,
-            "parameter_count": 42,
+            "parameter_count": parameter_count,
             "completed_epochs": 3,
             "best_epoch": 2,
             "best_loss": 0.0,
@@ -181,10 +195,11 @@ def records(tmp_path):
                 "input": {
                     **training_input,
                     "partition": "test",
+                    "samples": len(_TARGETS),
                     "ordered_identifiers_sha256": ordered_identifier_digest(_ROWS),
                 },
-                "execution": execution,
-                "environment": environment,
+                "execution": {**execution, "device": "cpu"},
+                "environment": {**environment, "device": "cpu"},
             },
         )
         _write_predictions(
@@ -244,15 +259,22 @@ def test_invalid_reference(records, field, value, message):
         load_reference(records.reference)
 
 
+@pytest.mark.parametrize("records", ["ExampleModel", "HybridCNNLSTM"], indirect=True)
 def test_analysis_reconstructs_metrics_and_writes_ordered_outputs(records, monkeypatch):
     def forbid_torch_load(*args, **kwargs):
         pytest.fail("Offline analysis must not deserialize checkpoint weights")
 
     monkeypatch.setattr("torch.load", forbid_torch_load)
+    monkeypatch.setattr(
+        "sar_classification.models.HybridCNNLSTM.forward",
+        lambda *_: pytest.fail("Offline analysis must not run model inference"),
+    )
     validation, selected = analyze(records.root, records.reference, records.output)
     assert selected == 11
     assert validation["matched_training_artifact_hashes"] == 15
+    assert validation["validated_evaluations"] == 3
     summary = _read(records.output / "aggregate_statistics.json")
+    assert summary["architecture"] == _read(records.reference)["architecture"]
     assert summary["total_epochs"] == 9
     assert summary["pooled_seconds_per_epoch"] == 2.0
     assert summary["run_metrics"]["accuracy_pct"]["mean"] == pytest.approx(175 / 3)
@@ -284,6 +306,40 @@ def test_analysis_reconstructs_metrics_and_writes_ordered_outputs(records, monke
     assert "/original" not in (records.output / "provenance.json").read_text(
         encoding="utf-8"
     )
+
+
+@pytest.mark.parametrize("records", ["HybridCNNLSTM"], indirect=True)
+def test_offline_hybrid_history_requires_complete_batch_count(records):
+    path = records.attempt / "history.csv"
+    history = path.read_text(encoding="utf-8")
+    path.write_text(history.replace("1,1.0,50,4,2,", "1,1.0,40,5,2,"), encoding="utf-8")
+    status_path = records.root / "status.json"
+    status = _read(status_path)
+    status["runs"]["11"][0]["artifact_sha256"]["history.csv"] = fingerprint(path)
+    write_json(status_path, status)
+    with pytest.raises(
+        ValueError, match="Seed 11: Inconsistent training history at epoch 1"
+    ):
+        analyze(records.root, records.reference, records.output)
+
+
+@pytest.mark.parametrize("records", ["HybridCNNLSTM"], indirect=True)
+@pytest.mark.parametrize(
+    "field,match",
+    [
+        ("architecture", "Campaign architecture"),
+        ("count", "Unexpected trainable parameter count"),
+    ],
+)
+def test_offline_hybrid_reference_must_match_model(records, field, match):
+    reference = _read(records.reference)
+    if field == "architecture":
+        reference["architecture"] = "TraditionalCNN"
+    else:
+        reference["representative"]["trainable_parameters"] -= 1
+    write_json(records.reference, reference)
+    with pytest.raises(ValueError, match=match):
+        analyze(records.root, records.reference, records.output)
 
 
 @pytest.mark.parametrize(
@@ -320,6 +376,7 @@ def test_checkpoint_corruption_is_detected_by_hash(records):
         ("digest", "ordered identifier digest disagrees"),
     ],
 )
+@pytest.mark.parametrize("records", ["ExampleModel", "HybridCNNLSTM"], indirect=True)
 def test_inconsistent_predictions(records, change, message):
     directory = records.attempt / "evaluation"
     path = directory / "evaluation.json"
