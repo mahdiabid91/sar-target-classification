@@ -1,12 +1,17 @@
 # Reproduction protocol
 
+Task 8.2a implemented the historical CNN-LSTM final training loop. The model
+resets its recurrent state each epoch, carries detached state between full
+batches, and processes 672 of the 673 ordered images. Training loss divides
+by 673 and accuracy divides by 672. Independent CPU reference and synthetic
+CLI checks verified the implementation. [CNN-LSTM training protocol](cnn_lstm_training_protocol.md)
+
 Task 8.1 reconstructed the final OpenSARShip CNN-LSTM architecture with
 6,168,579 trainable parameters. CPU checks verified exact synthetic forward
 agreement with the archived operations in training and evaluation modes,
 explicit recurrent-state propagation, and a parameter-only checkpoint round
 trip. A read-only forward pass on two real training images produced finite
-outputs. The hybrid training and evaluation protocol and accuracy reproduction
-remain pending. [CNN-LSTM specification and validation](cnn_lstm_architecture.md)
+outputs. [CNN-LSTM specification and validation](cnn_lstm_architecture.md)
 
 Task 7.4c verified the saved results of all 15 independent OpenSARShip CNN
 fits and evaluations. The historical and reproduced median test accuracy was
@@ -182,9 +187,8 @@ snapshot before any future experiment.
 
 ## Next increment
 
-Task 8.2 will reconstruct the hybrid training and evaluation protocol. The
-archived final training loop processes 672 of the 673 entire-training images
-per epoch, with 673 as the training loss denominator. Test evaluation pads the
-final batch and scores all 169 real images. Reproducing these results requires
-the archived batch order and state lifecycle.
-[Task 8.2 handoff](cnn_lstm_architecture.md#task-82-handoff)
+Task 8.2b will reconstruct held-out CNN-LSTM evaluation. The CPU test pass
+starts with fresh zero state, carries it across ordered batches, pads the
+last nine images with 23 zeros, and scores all 169 real images. DGX
+validation, real-data training, and reproduction of the published 70.41%
+CNN-LSTM accuracy are pending. [Task 8.2b handoff](cnn_lstm_training_protocol.md#task-82b-handoff)

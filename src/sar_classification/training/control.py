@@ -1,4 +1,4 @@
-"""Epoch-boundary logic from the final trad_CNN training loop."""
+"""Shared epoch-boundary logic from the final CNN and CNN-LSTM training loops."""
 
 import math
 from dataclasses import dataclass

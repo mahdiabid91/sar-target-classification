@@ -187,7 +187,8 @@ def _training(run, attempt, effective, provenance, seed, parameters):
         history,
         summary,
         SimpleNamespace(**effective["protocol"]),
-        provenance["input"]["samples"],
+        architecture=effective["model"]["architecture"],
+        dataset_size=provenance["input"]["samples"],
     )
     with history.open(newline="", encoding="utf-8") as handle:
         curves = tuple(

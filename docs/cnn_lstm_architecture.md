@@ -2,8 +2,10 @@
 
 `HybridCNNLSTM()` reconstructs the final OpenSARShip `hybrid_CNN_LSTM` with
 **6,168,579 trainable parameters**. Task 8.1 verifies the architecture, forward
-and backward computations, and parameter checkpoints. Training, held-out
-evaluation and reproduction of the published accuracy are pending.
+and backward computations, and parameter checkpoints. Task 8.2a implements
+and verifies the final recurrent training loop on synthetic inputs. Held-out
+evaluation, DGX validation, real-data training and reproduction of the
+published accuracy are pending. [Training protocol](cnn_lstm_training_protocol.md)
 
 ## Source evidence
 
@@ -206,40 +208,14 @@ of 15 fresh runs. [Published results](https://www.mdpi.com/1424-8220/24/24/7954)
 
 ## Task 8.2 handoff
 
-- **Model configuration and dispatch.** `training/config.py` accepts only
-  `TraditionalCNN` and expects its two dense hidden widths. Add a hybrid
-  configuration and factory path so both training and `evaluate_experiment`
-  can construct the recorded model. `training/engine.py` currently expects
-  `model(images)` to return logits. The hybrid loop will supply state and unpack
-  the returned `(logits, state)`.
-- **Training state and short batches.** The final archive runner initializes
-  a fresh state each epoch and keeps the returned state by batch slot between
-  consecutive ordered batches. It uses `.data` on both state tensors before
-  each forward to truncate gradients. The loader retains the last batch and
-  the loop skips it if incomplete. At batch size 32, the final training loop
-  processes 21 full batches (672 of 673 images). The earlier model-selection
-  loop starts a separate validation state and skips incomplete batches in both
-  partitions. The traditional CNN's final loop processes all 673 images.
-  [Runner, lines 529–603, 662–664, 742–775 and 864–924](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py)
-- **Evaluation and denominators.** The archived CPU test loop starts each
-  checkpoint's test pass with fresh zero state and carries it through all
-  batches. It appends 23 float32 zero images to the final nine inputs and
-  retains only the nine real logits in the metrics. Test accuracy and reported
-  test loss use all 169 real rows. Training accuracy divides the float32 correct
-  count by 672. Training loss divides the sum of batch means weighted by actual
-  batch size by the sampler length of 673. The current engine uses one sample
-  count for both denominators. [Runner, lines 889–924, 1240–1286 and 1294–1356](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py)
-- **Checkpoints and history.** Dataset loading, ordered manifests, Adam, the
-  training-loss LR and early-stopping control, and parameter-only checkpoint
-  helpers are reusable. The hybrid evaluation must restore its recorded model
-  and initialize fresh state outside the checkpoint. Preserve 673 as dataset
-  provenance and report 672 processed per training epoch. Campaign and offline
-  analysis share a history validator that currently expects the processed count
-  and accuracy denominator to equal the provenance sample count. Its hybrid path
-  must check the two counts independently. [Experiment](../src/sar_classification/training/experiment.py) · [History validation](../src/sar_classification/_campaign_artifacts.py)
-- **Campaign and offline analysis.** The orchestrator's seed and attempt
-  handling, artifact hashing and provenance, ordered prediction CSV, and
-  classification statistics can be reused once the CLIs and history validator
-  accept the hybrid protocol. A distinct campaign configuration and historical
-  reference must identify the hybrid architecture, parameter count, archived
-  results and the eventual campaign revision and seeds. [Campaign](../src/sar_classification/campaign.py) · [Offline validation](../src/sar_classification/analysis/artifacts.py) · [Historical reference schema](../src/sar_classification/analysis/reference.py)
+Task 8.2a added architecture-specific configuration, explicit recurrent
+training dispatch, parameter checkpoint integration and protocol-aware history
+validation. The loop resets state every epoch and carries detached state by
+batch position. It processes 672 of 673 images and uses the full dataset size
+for loss and the processed count for accuracy. [Final training protocol and validation](cnn_lstm_training_protocol.md)
+
+Task 8.2b still needs the CPU held-out evaluation pass. It will start with
+fresh zero state, carry it through the ordered test batches, and pad the last
+nine images with 23 float32 zeros. The results and loss use the logits and
+labels of all 169 real rows. The existing evaluator rejects hybrid runs until
+this procedure is implemented. [Task 8.2b handoff](cnn_lstm_training_protocol.md#task-82b-handoff)

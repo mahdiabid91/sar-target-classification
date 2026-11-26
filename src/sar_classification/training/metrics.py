@@ -1,4 +1,16 @@
-"""Confusion counts in true-row, predicted-column order."""
+"""Expected training counts and confusion counts in true-row order."""
+
+
+def expected_recurrent_training_samples(dataset_size, batch_size):
+    """Count only the rows in full batches under the historical hybrid protocol."""
+    if type(batch_size) is not int or batch_size <= 0:
+        raise ValueError("Hybrid training requires a positive integer batch size")
+    if dataset_size < batch_size:
+        raise ValueError(
+            f"Hybrid training requires at least one full batch of {batch_size} samples, "
+            f"got {dataset_size}"
+        )
+    return dataset_size - dataset_size % batch_size
 
 
 def classification_metrics(targets, predictions, classes):

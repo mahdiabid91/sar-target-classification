@@ -1,10 +1,12 @@
 """Disk-to-report experiment using generated TIFF, XML and ordered manifests."""
 
 import csv
+import hashlib
 import io
 import json
 import tempfile
 from dataclasses import replace
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -14,9 +16,11 @@ import torch
 from torch import nn
 
 from sar_classification import evaluate, train
+from sar_classification._campaign_artifacts import _validate_history, validate_artifacts
 from sar_classification.data.dataset import OpenSARShipDataset
 from sar_classification.data.manifests import HistoricalSplit
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
+from sar_classification.models import HybridCNNLSTM
 from sar_classification.training import experiment
 from sar_classification.training.checkpoint import restore_checkpoint
 from sar_classification.training.config import load_config
@@ -197,6 +201,196 @@ def test_synthetic_training_and_evaluation(workspace):
         f"Synthetic losses {losses}, best epoch {summary['best_epoch']}, test CE {report['test_cross_entropy']}, "
         f"correct {report['correct']}/169"
     )
+
+
+def test_synthetic_hybrid_cli_artifacts_and_evaluation_guard(workspace, monkeypatch):
+    dataset_size, batch_size, processed = 673, 32, 672
+    data = json_file(CONFIG.with_name("opensarship_cnn_lstm.json"))
+    data["model"].update(
+        conv_channels=[2, 2, 3],
+        kernel_sizes=[3, 3, 3],
+        lstm_hidden_size=5,
+        dense_hidden_size=8,
+    )
+    config_path = workspace / "hybrid.json"
+    config_path.write_text(json.dumps(data), encoding="utf-8")
+    identifiers = create_partition(workspace, "entire_train", dataset_size)
+    images_root, archive_root = workspace / "images", workspace / "archive"
+    roots = ["--dataset-root", str(images_root), "--archive-root", str(archive_root)]
+    run = workspace / "hybrid"
+    dataset = OpenSARShipDataset(
+        images_root, archive_root, partition="entire_train", validate_all_splits=False
+    )
+    images, labels = materialize(dataset).tensors
+    assert list(dataset.identifiers) == identifiers
+
+    observed = []
+    initial_parameters = {}
+    monitored = []
+    recurrent_epoch = experiment.train_recurrent_epoch
+
+    class ObservedControl(experiment.LossControl):
+        def record(self, epoch, loss):
+            monitored.append((epoch, loss))
+            return super().record(epoch, loss)
+
+    def observe_epoch(model, loader, criterion, optimizer, device):
+        assert isinstance(model, HybridCNNLSTM)
+        if not observed:
+            initial_parameters.update(
+                {name: t.clone() for name, t in model.state_dict().items()}
+            )
+        forwards, losses = [], []
+
+        def capture_forward(_model, inputs, output):
+            batch, incoming = inputs
+            logits, outgoing = output
+            offset = batch_size * len(forwards)
+            assert torch.equal(batch, images[offset : offset + batch_size])
+            assert all(not t.requires_grad and t.grad_fn is None for t in incoming)
+            forwards.append(
+                (
+                    logits.detach().argmax(1),
+                    incoming,
+                    tuple(t.detach() for t in outgoing),
+                )
+            )
+
+        def capture_loss(_criterion, inputs, loss):
+            offset = batch_size * len(losses)
+            assert torch.equal(inputs[1], labels[offset : offset + batch_size])
+            losses.append(loss.item())
+
+        with (
+            model.register_forward_hook(capture_forward),
+            criterion.register_forward_hook(capture_loss),
+        ):
+            metrics = recurrent_epoch(model, loader, criterion, optimizer, device)
+        parameters = {name: t.clone() for name, t in model.state_dict().items()}
+        observed.append((forwards, losses, parameters))
+        return metrics
+
+    monkeypatch.setattr(experiment, "train_recurrent_epoch", observe_epoch)
+    monkeypatch.setattr(experiment, "LossControl", ObservedControl)
+    train.main(
+        [
+            "--config",
+            str(config_path),
+            *roots,
+            "--output-dir",
+            str(run),
+            "--seed",
+            "73",
+            "--max-epochs",
+            "2",
+            "--device",
+            "cpu",
+            "--workers",
+            "0",
+            "--deterministic",
+            "--cache-samples",
+        ]
+    )
+
+    config = load_config(run / "config.json")
+    assert config.model.architecture == "HybridCNNLSTM"
+    assert config.protocol.max_epochs == 2 and config.protocol.batch_size == batch_size
+    assert config.execution.seed == 73 and config.execution.deterministic
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(73)
+        fresh = config.model.build()
+    torch.testing.assert_close(fresh.state_dict(), initial_parameters, rtol=0, atol=0)
+
+    rows = csv_file(run / "history.csv")
+    assert len(observed) == len(rows) == 2
+    for (forwards, losses, _parameters), row in zip(observed, rows, strict=True):
+        assert len(forwards) == len(losses) == processed // batch_size == 21
+        assert all(
+            t.shape == (1, batch_size, 5) and torch.count_nonzero(t) == 0
+            for t in forwards[0][1]
+        )
+        for previous, current in pairwise(forwards):
+            torch.testing.assert_close(current[1], previous[2], rtol=0, atol=0)
+        expected_loss = sum(loss * batch_size for loss in losses) / dataset_size
+        predicted = torch.cat([f[0] for f in forwards])
+        correct = (predicted == labels[:processed]).sum()
+        assert int(row["processed_samples"]) == processed
+        assert int(row["correct"]) == correct.item()
+        assert (
+            float(row["train_accuracy_pct"])
+            == (100 * correct.float() / processed).item()
+        )
+        assert float(row["train_loss"]) == expected_loss
+    losses = [float(row["train_loss"]) for row in rows]
+    assert monitored == list(enumerate(losses, 1))
+    best_epoch = max(i for i, loss in enumerate(losses, 1) if loss == min(losses))
+    summary = json_file(run / "summary.json")
+    assert (
+        summary["status"],
+        summary["completed_epochs"],
+        summary["stopping_reason"],
+    ) == ("completed", 2, "max_epochs")
+    assert summary["best_epoch"] == best_epoch
+    assert summary["best_loss"] == min(losses)
+    assert summary["final_train_loss"] == losses[-1]
+    assert summary["parameter_count"] == sum(t.numel() for t in fresh.parameters())
+
+    env = json_file(run / "environment.json")
+    input_record = env.pop("input")
+    assert env["device"] == "cpu" and env["deterministic_algorithms"]
+    assert input_record == {
+        "dataset_root": str(images_root.resolve()),
+        "archive_root": str(archive_root.resolve()),
+        "partition": "entire_train",
+        "samples": dataset_size,
+        "ordered_identifiers_sha256": hashlib.sha256(
+            "\n".join(identifiers).encode()
+        ).hexdigest(),
+    }
+    validated = validate_artifacts(
+        run, config, 73, {"environment": env, "input": input_record}
+    )
+    assert (
+        validated["best_epoch"] == best_epoch and len(validated["artifact_sha256"]) == 5
+    )
+    path = run / "best_model.pt"
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    assert saved.keys() == dict(fresh.named_parameters()).keys()
+    restore_checkpoint(path, fresh)
+    torch.testing.assert_close(
+        fresh.state_dict(), observed[best_epoch - 1][2], rtol=0, atol=0
+    )
+
+    row = next(row for row in rows if int(row["correct"]) > 0)
+    bad_history = workspace / "bad-history.csv"
+    for key, value in (
+        ("processed_samples", str(dataset_size)),
+        ("train_accuracy_pct", str(100 * int(row["correct"]) / dataset_size)),
+    ):
+        with bad_history.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows({**r, key: value} if r is row else r for r in rows)
+        with pytest.raises(ValueError, match="Inconsistent training history"):
+            _validate_history(
+                bad_history,
+                summary,
+                config.protocol,
+                architecture=config.model.architecture,
+                dataset_size=dataset_size,
+            )
+
+    monkeypatch.setattr(
+        experiment, "restore_checkpoint", lambda *_: pytest.fail("checkpoint read")
+    )
+    monkeypatch.setattr(
+        experiment, "_dataset", lambda *_: pytest.fail("test dataset read")
+    )
+    with pytest.raises(
+        NotImplementedError, match="held-out evaluation is pending Task 8.2b"
+    ):
+        evaluate.main(["--run-dir", str(run), *roots])
+    assert not (run / "evaluation").exists()
 
 
 def test_failure_status_and_input_protection(workspace):

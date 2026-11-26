@@ -1,4 +1,4 @@
-"""Fit a single fresh CNN and evaluate its selected checkpoint separately."""
+"""Fit one fresh OpenSARShip model and evaluate the traditional CNN separately."""
 
 import csv
 import json
@@ -15,7 +15,7 @@ from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 from .checkpoint import new_directory, restore_checkpoint, save_checkpoint, write_json
 from .config import load_config
 from .control import LossControl
-from .engine import evaluate, train_epoch
+from .engine import evaluate, train_epoch, train_recurrent_epoch
 from .metrics import classification_metrics
 from .runtime import (
     configure_execution,
@@ -70,6 +70,11 @@ def train_experiment(config, dataset_root, archive_root):
         write_json(run / "environment.json", env)
         loader = make_loader(dataset, config)
         model = config.model.build().to(device)
+        train_one_epoch = (
+            train_recurrent_epoch
+            if config.model.architecture == "HybridCNNLSTM"
+            else train_epoch
+        )
         summary["parameter_count"] = sum(
             p.numel() for p in model.parameters() if p.requires_grad
         )
@@ -111,7 +116,9 @@ def train_experiment(config, dataset_root, archive_root):
                 stale = control.stale_epochs
                 reduced = control.begin_epoch(optimizer)
                 try:
-                    metrics = train_epoch(model, loader, criterion, optimizer, device)
+                    metrics = train_one_epoch(
+                        model, loader, criterion, optimizer, device
+                    )
                 except FloatingPointError as exc:
                     raise FloatingPointError(f"Epoch {epoch}: {exc}") from exc
                 end = _clock(device)
@@ -170,6 +177,10 @@ def evaluate_experiment(run, dataset_root, archive_root, *, device=None, workers
     if summary["status"] != "completed":
         raise ValueError("Evaluation requires a completed training run")
     config = load_config(run / "config.json")
+    if config.model.architecture == "HybridCNNLSTM":
+        raise NotImplementedError(
+            "HybridCNNLSTM held-out evaluation is pending Task 8.2b"
+        )
     overrides = {
         k: v for k, v in {"device": device, "workers": workers}.items() if v is not None
     }

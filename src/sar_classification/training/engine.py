@@ -6,6 +6,10 @@ from dataclasses import dataclass
 import torch
 from torch.utils.data import BatchSampler, SequentialSampler
 
+from sar_classification.models import HybridCNNLSTM
+
+from .metrics import expected_recurrent_training_samples
+
 
 @dataclass(frozen=True)
 class EpochMetrics:
@@ -34,16 +38,18 @@ class _Totals:
         self.samples += size
         self.correct += (predicted == labels).sum().item()
 
-    def finish(self, expected, *, training=False):
-        if not self.samples or self.samples != expected:
-            raise ValueError(f"Processed {self.samples} samples, expected {expected}")
+    def finish(self, expected_processed, *, loss_denominator, training=False):
+        if not self.samples or self.samples != expected_processed:
+            raise ValueError(
+                f"Processed {self.samples} samples, expected {expected_processed}"
+            )
         accuracy = 100 * self.correct / self.samples
         if training:
             # The archive cast the training count to float32 before division.
             count = torch.tensor(self.correct, dtype=torch.float32)
             accuracy = (100 * count / self.samples).item()
         return EpochMetrics(
-            self.weighted_loss / expected,
+            self.weighted_loss / loss_denominator,
             accuracy,
             self.samples,
             self.correct,
@@ -62,8 +68,28 @@ def _require_batch_mean(criterion):
         raise ValueError("Sample-weighted epoch metrics require a batch-mean loss")
 
 
+def _update_batch(output, labels, criterion, optimizer, totals, batch):
+    loss = criterion(output, labels)
+    value = _check_loss(loss, batch, "training")
+    loss.backward()
+    optimizer.step()
+    totals.add(value, output.detach().argmax(1), labels)
+
+
+def _retains_ordered_samples(loader):
+    batches = loader.batch_sampler
+    return (
+        type(batches) is BatchSampler
+        and type(batches.sampler) is SequentialSampler
+        and not batches.drop_last
+        and getattr(loader, "in_order", True)
+    )
+
+
 def train_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
     """Train on every sampled row. The criterion must return a scalar batch mean."""
+    if isinstance(model, HybridCNNLSTM):
+        raise TypeError("HybridCNNLSTM training requires train_recurrent_epoch")
     _require_batch_mean(criterion)
     if loader.drop_last:
         raise ValueError("Historical CNN training must retain the final batch")
@@ -72,26 +98,47 @@ def train_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
     for batch, (images, labels) in enumerate(loader, 1):
         images, labels = images.to(device), labels.to(device)
         optimizer.zero_grad(set_to_none=False)
-        output = model(images)
-        loss = criterion(output, labels)
-        value = _check_loss(loss, batch, "training")
-        loss.backward()
-        optimizer.step()
-        totals.add(value, output.detach().argmax(1), labels)
-    return totals.finish(len(loader.sampler), training=True)
+        _update_batch(model(images), labels, criterion, optimizer, totals, batch)
+    samples = len(loader.sampler)
+    return totals.finish(samples, loss_denominator=samples, training=True)
+
+
+def train_recurrent_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
+    """Carry detached state by batch slot for one ordered hybrid training epoch."""
+    if not isinstance(model, HybridCNNLSTM):
+        raise TypeError("Recurrent training requires HybridCNNLSTM")
+    _require_batch_mean(criterion)
+    if not _retains_ordered_samples(loader):
+        raise ValueError(
+            "Hybrid training requires a sequential loader retaining every row"
+        )
+    batch_size = loader.batch_sampler.batch_size
+    dataset_size = len(loader.dataset)
+    processed = expected_recurrent_training_samples(dataset_size, batch_size)
+    state = model.init_state(batch_size)
+    model.train()
+    totals = _Totals()
+    for batch, (images, labels) in enumerate(loader, 1):
+        if images.size(0) != batch_size:
+            continue
+        images, labels = images.to(device), labels.to(device)
+        optimizer.zero_grad(set_to_none=False)
+        output, state = model(images, state)
+        # Carry the forward's values into the next batch without retaining its graph.
+        state = tuple(tensor.detach() for tensor in state)
+        _update_batch(output, labels, criterion, optimizer, totals, batch)
+    return totals.finish(processed, loss_denominator=dataset_size, training=True)
 
 
 @torch.inference_mode()
 def evaluate(model, loader, criterion, device) -> Evaluation:
     """Evaluate every dataset row in order with a scalar batch-mean criterion."""
+    if isinstance(model, HybridCNNLSTM):
+        raise NotImplementedError(
+            "HybridCNNLSTM held-out evaluation is pending Task 8.2b"
+        )
     _require_batch_mean(criterion)
-    batches = loader.batch_sampler
-    if (
-        type(batches) is not BatchSampler
-        or type(batches.sampler) is not SequentialSampler
-        or batches.drop_last
-        or not getattr(loader, "in_order", True)
-    ):
+    if not _retains_ordered_samples(loader):
         raise ValueError("Evaluation requires a sequential loader retaining every row")
     model.eval()
     totals = _Totals()
@@ -104,4 +151,7 @@ def evaluate(model, loader, criterion, device) -> Evaluation:
         totals.add(value, predicted, labels)
         targets.extend(labels.tolist())
         predictions.extend(predicted.tolist())
-    return Evaluation(totals.finish(len(loader.dataset)), targets, predictions)
+    samples = len(loader.dataset)
+    return Evaluation(
+        totals.finish(samples, loss_denominator=samples), targets, predictions
+    )

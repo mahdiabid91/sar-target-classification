@@ -1,4 +1,4 @@
-"""Train one fresh OpenSARShip CNN on the ordered entire-training partition."""
+"""Train one fresh OpenSARShip CNN or CNN-LSTM on the ordered entire-training partition."""
 
 import argparse
 import json

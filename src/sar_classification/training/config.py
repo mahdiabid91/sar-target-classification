@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, fields
 from pathlib import Path
 
-from sar_classification.models import TraditionalCNN
+from sar_classification.models import HybridCNNLSTM, TraditionalCNN
 
 
 def _integer(name, value, minimum=1):
@@ -25,6 +25,15 @@ def _boolean(name, value):
         raise ValueError(f"{name} must be a boolean")
 
 
+def _model_dimensions(config, name, size):
+    values = getattr(config, name)
+    if not isinstance(values, (list, tuple)) or len(values) != size:
+        raise ValueError(f"{name} requires {size} dimensions")
+    for value in values:
+        _integer(name, value)
+    object.__setattr__(config, name, tuple(values))
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     architecture: str
@@ -41,17 +50,9 @@ class ModelConfig:
         _integer("num_classes", self.num_classes)
         if self.in_channels not in (1, 3) or self.num_classes != 3:
             raise ValueError("OpenSARShip requires 1 or 3 input channels and 3 classes")
-        for name, size in (
-            ("conv_channels", 3),
-            ("kernel_sizes", 3),
-            ("hidden_dims", 2),
-        ):
-            values = getattr(self, name)
-            if not isinstance(values, (list, tuple)) or len(values) != size:
-                raise ValueError(f"{name} requires {size} dimensions")
-            for value in values:
-                _integer(name, value)
-            object.__setattr__(self, name, tuple(values))
+        _model_dimensions(self, "conv_channels", 3)
+        _model_dimensions(self, "kernel_sizes", 3)
+        _model_dimensions(self, "hidden_dims", 2)
 
     def build(self):
         return TraditionalCNN(
@@ -60,6 +61,48 @@ class ModelConfig:
             kernel_sizes=self.kernel_sizes,
             hidden_dims=self.hidden_dims,
             num_classes=self.num_classes,
+        )
+
+
+@dataclass(frozen=True)
+class HybridModelConfig:
+    architecture: str
+    in_channels: int
+    conv_channels: tuple
+    kernel_sizes: tuple
+    lstm_hidden_size: int
+    dense_hidden_size: int
+    num_classes: int
+    dropout: float
+
+    def __post_init__(self):
+        if self.architecture != "HybridCNNLSTM":
+            raise ValueError("Expected the HybridCNNLSTM architecture")
+        for name in (
+            "in_channels",
+            "num_classes",
+            "lstm_hidden_size",
+            "dense_hidden_size",
+        ):
+            _integer(name, getattr(self, name))
+        if self.in_channels != 1 or self.num_classes != 3:
+            raise ValueError(
+                "OpenSARShip CNN-LSTM requires 1 input channel and 3 classes"
+            )
+        _model_dimensions(self, "conv_channels", 3)
+        _model_dimensions(self, "kernel_sizes", 3)
+        if not 0 <= _number("dropout", self.dropout) <= 1:
+            raise ValueError("dropout must be a probability in [0, 1]")
+
+    def build(self):
+        return HybridCNNLSTM(
+            in_channels=self.in_channels,
+            conv_channels=self.conv_channels,
+            kernel_sizes=self.kernel_sizes,
+            lstm_hidden_size=self.lstm_hidden_size,
+            dense_hidden_size=self.dense_hidden_size,
+            num_classes=self.num_classes,
+            dropout=self.dropout,
         )
 
 
@@ -137,7 +180,7 @@ class Execution:
 
 @dataclass(frozen=True)
 class Experiment:
-    model: ModelConfig
+    model: ModelConfig | HybridModelConfig
     protocol: Protocol
     execution: Execution
 
@@ -160,8 +203,16 @@ def load_config(path: Path) -> Experiment:
     data = json.loads(
         Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_object
     )
-    sections = {"model": ModelConfig, "protocol": Protocol, "execution": Execution}
-    _check_keys(data, set(sections), "config")
+    _check_keys(data, {"model", "protocol", "execution"}, "config")
+    model = data["model"]
+    architecture = model.get("architecture") if isinstance(model, dict) else None
+    if architecture == "TraditionalCNN":
+        model_config = ModelConfig
+    elif architecture == "HybridCNNLSTM":
+        model_config = HybridModelConfig
+    else:
+        raise ValueError("model.architecture must be TraditionalCNN or HybridCNNLSTM")
+    sections = {"model": model_config, "protocol": Protocol, "execution": Execution}
     for key, cls in sections.items():
         _check_keys(data[key], {field.name for field in fields(cls)}, key)
     return Experiment(**{key: cls(**data[key]) for key, cls in sections.items()})

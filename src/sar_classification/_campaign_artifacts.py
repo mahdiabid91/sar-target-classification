@@ -12,6 +12,7 @@ import torch
 from .training.checkpoint import restore_checkpoint
 from .training.config import load_config
 from .training.control import LossControl
+from .training.metrics import expected_recurrent_training_samples
 
 _ARTIFACTS = (
     "config.json",
@@ -53,7 +54,12 @@ def json_record(path):
     return record
 
 
-def _validate_history(path, summary, protocol, samples):
+def _validate_history(path, summary, protocol, *, architecture, dataset_size):
+    processed = dataset_size
+    if architecture == "HybridCNNLSTM":
+        processed = expected_recurrent_training_samples(
+            dataset_size, protocol.batch_size
+        )
     control = LossControl(
         protocol.lr_patience, protocol.lr_factor, protocol.stop_patience
     )
@@ -83,10 +89,10 @@ def _validate_history(path, summary, protocol, samples):
             updated = control.record(epoch, loss)
             if not (
                 int(row["epoch"]) == epoch
-                and int(row["processed_samples"]) == samples
-                and 0 <= correct <= samples
+                and int(row["processed_samples"]) == processed
+                and 0 <= correct <= processed
                 and 0 <= accuracy <= 100
-                and math.isclose(accuracy, 100 * correct / samples, abs_tol=1e-5)
+                and math.isclose(accuracy, 100 * correct / processed, abs_tol=1e-5)
                 and math.isfinite(elapsed)
                 and math.isfinite(duration)
                 and elapsed >= previous
@@ -144,7 +150,11 @@ def validate_artifacts(run, config, seed, provenance, recorded_hashes=None):
     ):
         raise ValueError(f"Run summary is incomplete or names the wrong seed: {run}")
     _validate_history(
-        run / "history.csv", summary, config.protocol, provenance["input"]["samples"]
+        run / "history.csv",
+        summary,
+        config.protocol,
+        architecture=config.model.architecture,
+        dataset_size=provenance["input"]["samples"],
     )
 
     model = config.model.build()
