@@ -13,6 +13,7 @@ dependencies = ["torch", "torchvision", "numpy", "imageio", "tifffile"]
 [project.optional-dependencies]
 test = ["pytest>=7"]
 dev = ["ruff"]
+analysis = ["matplotlib>=3.8"]
 
 [tool.ruff]
 line-length = 88

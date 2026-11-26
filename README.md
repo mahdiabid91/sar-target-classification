@@ -6,10 +6,28 @@ Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
 OpenSARShip XML labels, historical image preprocessing, numerical verification,
 and a configurable training and evaluation pipeline for the historical OpenSARShip CNN.
-The pipeline passed synthetic CPU and DGX CUDA checks. Two independent 10-epoch
-DGX training pilots agreed exactly in their numerical histories and all model
-parameter tensors. Python 3.10+ with PyTorch, torchvision, NumPy, imageio and tifffile.
+The implementation uses Python 3.10+ with PyTorch, torchvision, NumPy,
+imageio and tifffile.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
+
+## OpenSARShip CNN reproduction
+
+The 15 fresh DGX Spark runs **reproduced the published median test accuracy of
+69.82% exactly**. The median was 118 correct out of 169 in both campaigns.
+The average across the 15 reproduced runs was 0.67 percentage points above
+the historical mean. [Published OpenSARShip results, Table 14](https://www.mdpi.com/1424-8220/24/24/7954)
+
+| Test accuracy statistic | Historical (15 runs) | Reproduced (15 seeds) |
+| --- | ---: | ---: |
+| Mean | 69.90% | 70.57% |
+| Sample SD | 1.66 percentage points | 1.51 percentage points |
+| Median | **69.82%** | **69.82%** |
+| Range | 66.86–72.19% | 68.64–73.37% |
+
+![Test accuracy boxplots and individual observations for both CNN campaigns](docs/results/opensarship_cnn/accuracy_distribution.svg)
+
+The comparison describes this fixed image-level split. All 22 test acquisition
+scenes also occur in training. [Detailed results, limitations and offline regeneration](docs/cnn_reproduction_results.md)
 
 ## Validate recovered metadata
 
@@ -20,7 +38,8 @@ from pathlib import Path
 from sar_classification.data import HistoricalSplit, load_historical_splits
 
 splits = load_historical_splits(
-    Path("../ENSTA_SAR_original_code"), HistoricalSplit.OPENSARSHIP_TORCH,
+    Path("../ENSTA_SAR_original_code"),
+    HistoricalSplit.OPENSARSHIP_TORCH,
 )
 print(splits.generation.value)
 print({name: len(items) for name, items in splits.partitions.items()})
@@ -133,8 +152,8 @@ dataset path in `OSS_SOURCE`.
 The campaign runs seeds 42–56 sequentially in separate Python processes with
 the existing historical training configuration. It freezes provenance, backs
 each successful run with validated artifacts and retains failed attempts for
-explicit retry. The two 10-epoch pilots are outside the campaign. Full-duration
-training and held-out evaluation are pending. [CNN campaign runbook](docs/cnn_campaign.md)
+explicit retry. The two 10-epoch pilots are outside the completed campaign.
+[CNN campaign runbook](docs/cnn_campaign.md)
 
 ```powershell
 .venv/Scripts/python.exe -m sar_classification.campaign --config configs/opensarship_cnn_campaign.json --bundle-root artifacts/sar_reproduction --output-dir runs/opensarship-cnn-campaign --dry-run
@@ -177,7 +196,15 @@ python -m unittest discover -s tests -v
 All fixtures use synthetic metadata, images or tensors. The tests can run on CPU
 without the historical archive, external dataset or Docker. `unittest` discovery
 covers the original 45 tests. Run pytest for the complete suite, including
-preprocessing and model tests.
+preprocessing and model tests. Install `.[analysis]` in the project environment
+to exercise headless figure generation.
+
+## Reproduction roadmap
+
+- **Complete:** OpenSARShip CNN reconstruction, 15-seed DGX campaign, held-out
+  evaluation and offline analysis. [CNN reproduction results](docs/cnn_reproduction_results.md)
+- **Pending:** OpenSARShip CNN-LSTM reconstruction and reproduction. The paper's
+  other experiments remain outside the verified results.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.

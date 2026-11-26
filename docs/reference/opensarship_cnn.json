@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "dataset": "OpenSARShip",
+  "architecture": "TraditionalCNN",
+  "provenance": "Transcribed from the Task 3.1 audit of recovered ENSTA OpenSARShip CNN experiment artifacts (historical training CSVs and evaluated results). The external source files were not reopened or independently revalidated for Task 7.4c. The representative loss and duration are approximate.",
+  "class_order": ["Cargo", "Bulk Carrier", "Container Ship"],
+  "test_class_support": {"Cargo": 31, "Bulk Carrier": 105, "Container Ship": 33},
+  "runs": [
+    {"run": 1, "correct": 116, "stopping_epoch": 1444},
+    {"run": 2, "correct": 122, "stopping_epoch": 197},
+    {"run": 3, "correct": 119, "stopping_epoch": 1284},
+    {"run": 4, "correct": 115, "stopping_epoch": 1254},
+    {"run": 5, "correct": 120, "stopping_epoch": 90},
+    {"run": 6, "correct": 122, "stopping_epoch": 192},
+    {"run": 7, "correct": 120, "stopping_epoch": 1268},
+    {"run": 8, "correct": 116, "stopping_epoch": 1420},
+    {"run": 9, "correct": 118, "stopping_epoch": 2173},
+    {"run": 10, "correct": 113, "stopping_epoch": 1311},
+    {"run": 11, "correct": 118, "stopping_epoch": 1642},
+    {"run": 12, "correct": 122, "stopping_epoch": 92},
+    {"run": 13, "correct": 115, "stopping_epoch": 1265},
+    {"run": 14, "correct": 117, "stopping_epoch": 1485},
+    {"run": 15, "correct": 119, "stopping_epoch": 1268}
+  ],
+  "representative": {
+    "run": 11,
+    "best_epoch": 1627,
+    "test_cross_entropy": 6.965834,
+    "training_seconds": 1375.104,
+    "trainable_parameters": 10020931
+  },
+  "campaign": {
+    "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56],
+    "experiment_revision": "dfbae12f3a3df3017214ada9c6cdcecd21563ecd",
+    "numpy_selection_observation": {
+      "expression": "i_median = np.argsort(test_perf)[len(test_perf) // 2]",
+      "numpy_version": "1.26.4",
+      "observed_seed": 56,
+      "platform": "NVIDIA DGX Spark"
+    }
+  }
+}

@@ -3,8 +3,9 @@
 The unit of reproduction is one freshly initialized traditional CNN trained on the
 ordered 673-row `entire_train` split. A second command evaluates its selected
 weights on the 169-row test split. Task 6 validated these commands with generated
-TIFFs, XML and manifests on Windows CPU. Historical checkpoint evaluation and
-independent training on the real images are still pending.
+TIFFs, XML and manifests on Windows CPU. All 15 fresh fits on real images and
+their held-out evaluations have since completed. Evaluation of original
+historical checkpoints remains a separate recovery task. [CNN reproduction results](cnn_reproduction_results.md)
 
 ## Evidence and historical settings
 
@@ -176,16 +177,16 @@ the checkpoint and produced 169 ordered predictions, 56 correct and CE 1.160773.
 
 The synthetic tests exercise data loading, updates, control, restoration and
 ordered metrics. Evaluating a historical whole-object checkpoint remains a
-separate recovery task. An independent retraining experiment requires fresh
-runs on real data. For a historical 15-run comparison, predeclare 15 seeds and
-run order, freeze each training-loss-selected checkpoint, evaluate each once
-and compute `np.argsort(test_accuracy)[7]` on the run-ordered vector. Report the
-full distribution, sample SD, all ties and the sorting implementation. The
-source specifies no secondary tie rule. The representative is test-ranked.
+separate recovery task. The 15-run DGX comparison uses fresh fits and one
+evaluation per training-loss-selected checkpoint. The published convention
+used `np.argsort(test_accuracy)[7]` on the run-ordered vector. The offline
+analysis documents the DGX result and uses an explicit stable seed-order tie
+rule for the test-ranked representative. [CNN reproduction results](cnn_reproduction_results.md)
 
 All 22 test acquisition scenes are shared with training, including the
 entire-training partition. This split measures performance on held-out patches
 from shared scenes. A scene-disjoint split, validation-only representative
 selection or a strictly improving checkpoint rule belongs in a separately
 labeled corrected experiment. Task 6 used synthetic CPU data for every
-optimizer step. DGX Spark, Colab and Kaggle execution await validation.
+optimizer step. The completed independent fits ran on DGX Spark. Colab and
+Kaggle execution await validation.

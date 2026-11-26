@@ -332,6 +332,5 @@ remains unverified.
 
 This establishes exact numerical repeatability for two 10-epoch runs on the
 same hardware and software. Full-duration repeatability and portability
-across GPU architectures or PyTorch versions remain unverified. Held-out
-test evaluation is pending. Both pilots are excluded from the
-[15-run training campaign](cnn_campaign.md).
+across GPU architectures or PyTorch versions remain unverified. Held-out test
+evaluation is complete for the separate 15-run campaign. [CNN reproduction results](cnn_reproduction_results.md) · [15-run training campaign](cnn_campaign.md)

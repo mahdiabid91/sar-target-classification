@@ -116,6 +116,7 @@ passed 107 tests and 84 subtests. Ruff lint and format checks passed, and
 `pip check` reported no broken requirements.
 
 These results establish structural equivalence and synthetic forward equivalence.
-Evaluation with the original trained weights and independent retraining remain
-separate milestones. The 69.82% test accuracy for CNN run 11 comes from the
-historical record. [Recovered results](preprocessing.md#recovered-historical-runs-task-31)
+Independent retraining and held-out evaluation are complete for 15 new seeds.
+The 69.82% test accuracy for CNN run 11 comes from the historical record.
+Evaluation using the original trained weights remains a separate recovery task.
+[CNN reproduction results](cnn_reproduction_results.md) · [Recovered results](preprocessing.md#recovered-historical-runs-task-31)

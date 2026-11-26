@@ -1,24 +1,28 @@
 # Reproduction protocol
 
+Task 7.4c verified the saved results of all 15 independent OpenSARShip CNN
+fits and evaluations. The historical and reproduced median test accuracy was
+118/169 in both campaigns. The CNN-LSTM reproduction remains pending.
+[CNN reproduction results](cnn_reproduction_results.md)
+
 Task 6 reconstructed the traditional CNN's final training and evaluation
 procedure. A synthetic CPU experiment exercised ordered TIFF/XML loading,
 optimizer updates, training-loss checkpoint selection and evaluation in manifest
 order. All 22 test acquisition scenes also occur in the training data. The
-recovered 15-run results, synthetic checks, pending historical checkpoint
-evaluation and future independent retraining have distinct provenance.
+historical audit, synthetic checks and independent training have distinct
+provenance. Historical checkpoint evaluation remains a separate recovery task.
 [Training settings, source evidence and commands](training_protocol.md)
 
 Task 5 reconstructed the final OpenSARShip CNN with 10,020,931 trainable
 parameters. CPU tests confirmed the archived structure, exact synthetic forward
 agreement with a functional transcription, gradients for every parameter, and
-direct compatibility with batches from `OpenSARShipDataset`. Historical checkpoint
-evaluation and independent retraining are pending. See [the CNN specification](cnn_architecture.md).
+direct compatibility with batches from `OpenSARShipDataset`. [CNN specification](cnn_architecture.md)
 
 Task 4 update (2026-11-25): [numerical preprocessing validation](preprocessing.md)
 now establishes exact pixel and label equality against all eight recovered tensors,
 including identifier-mapped train/validation membership in entire training.
 Task 3.1 historical metrics and representative run identities are also summarized
-there. Checkpoint evaluation and independent retraining remain separate, pending work.
+there.
 
 Task 3 update (2026-11-24): the separately stored OpenSARShip dataset is now
 accessible. [XML reconstruction and verification](opensarship_labels.md) records

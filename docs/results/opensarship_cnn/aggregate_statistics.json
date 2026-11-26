@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "dataset": "OpenSARShip",
+  "architecture": "TraditionalCNN",
+  "experiments": 15,
+  "successful_attempts": 15,
+  "stopping_reason_counts": {
+    "early_stopping": 15
+  },
+  "total_epochs": 12162,
+  "total_training_seconds": 18670.91801419016,
+  "pooled_seconds_per_epoch": 1.5351848391868246,
+  "per_run_seconds_per_epoch": {
+    "unit": "seconds_per_epoch",
+    "n": 15,
+    "mean": 1.5340248948177602,
+    "sample_sd": 0.010132870468854608,
+    "sample_sd_unit": "seconds_per_epoch",
+    "median": 1.5326158794831344,
+    "minimum": 1.5143670613363942,
+    "maximum": 1.550110840015638
+  },
+  "run_metrics": {
+    "stopping_epoch": {
+      "unit": "epochs",
+      "n": 15,
+      "mean": 810.8,
+      "sample_sd": 623.9015719074375,
+      "sample_sd_unit": "epochs",
+      "median": 1239,
+      "minimum": 61,
+      "maximum": 1502
+    },
+    "best_epoch": {
+      "unit": "epochs",
+      "n": 15,
+      "mean": 795.8,
+      "sample_sd": 623.9015719074375,
+      "sample_sd_unit": "epochs",
+      "median": 1224,
+      "minimum": 46,
+      "maximum": 1487
+    },
+    "best_training_loss": {
+      "unit": "cross_entropy",
+      "n": 15,
+      "mean": 0.038750127925466345,
+      "sample_sd": 0.0632289063754865,
+      "sample_sd_unit": "cross_entropy",
+      "median": 5.313935324458569e-10,
+      "minimum": 0.0,
+      "maximum": 0.15254894266503982
+    },
+    "training_seconds": {
+      "unit": "seconds",
+      "n": 15,
+      "mean": 1244.7278676126773,
+      "sample_sd": 957.6478548374943,
+      "sample_sd_unit": "seconds",
+      "median": 1899.6635141251609,
+      "minimum": 93.96309040300548,
+      "maximum": 2301.316969879903
+    },
+    "correct": {
+      "unit": "predictions",
+      "n": 15,
+      "mean": 119.26666666666667,
+      "sample_sd": 2.5485756993344526,
+      "sample_sd_unit": "predictions",
+      "median": 118,
+      "minimum": 116,
+      "maximum": 124
+    },
+    "accuracy_pct": {
+      "unit": "percent",
+      "n": 15,
+      "mean": 70.57199211045365,
+      "sample_sd": 1.508032958186065,
+      "sample_sd_unit": "percentage_points",
+      "median": 69.8224852071006,
+      "minimum": 68.63905325443787,
+      "maximum": 73.37278106508876
+    },
+    "test_cross_entropy": {
+      "unit": "cross_entropy",
+      "n": 15,
+      "mean": 4.550935783470876,
+      "sample_sd": 2.434570232606439,
+      "sample_sd_unit": "cross_entropy",
+      "median": 6.0517104377408,
+      "minimum": 1.170156009098482,
+      "maximum": 7.134160580719716
+    },
+    "macro_precision": {
+      "unit": "proportion",
+      "n": 15,
+      "mean": 0.6757770392482778,
+      "sample_sd": 0.05445214170713501,
+      "sample_sd_unit": "proportion",
+      "median": 0.6555074011263949,
+      "minimum": 0.6188888888888888,
+      "maximum": 0.8037935323383084
+    },
+    "macro_f1": {
+      "unit": "proportion",
+      "n": 15,
+      "mean": 0.5974027489163815,
+      "sample_sd": 0.02813317937977196,
+      "sample_sd_unit": "proportion",
+      "median": 0.6055879685971317,
+      "minimum": 0.5348418528174949,
+      "maximum": 0.6300955682337931
+    },
+    "balanced_accuracy": {
+      "unit": "proportion",
+      "n": 15,
+      "mean": 0.5856270849819237,
+      "sample_sd": 0.027029489062649393,
+      "sample_sd_unit": "proportion",
+      "median": 0.5845086812828748,
+      "minimum": 0.5415630964018061,
+      "maximum": 0.6348740864869897
+    }
+  },
+  "test_samples": 169,
+  "class_order": [
+    "Cargo",
+    "Bulk Carrier",
+    "Container Ship"
+  ],
+  "per_class": {
+    "Cargo": {
+      "support": 31,
+      "precision": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.5761525054466231,
+        "sample_sd": 0.17448828546997436,
+        "sample_sd_unit": "proportion",
+        "median": 0.5,
+        "minimum": 0.4117647058823529,
+        "maximum": 1.0
+      },
+      "recall": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.25806451612903225,
+        "sample_sd": 0.0952257065427273,
+        "sample_sd_unit": "proportion",
+        "median": 0.2903225806451613,
+        "minimum": 0.06451612903225806,
+        "maximum": 0.3548387096774194
+      },
+      "f1": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.3315809191601169,
+        "sample_sd": 0.09694598363120124,
+        "sample_sd_unit": "proportion",
+        "median": 0.3673469387755102,
+        "minimum": 0.11764705882352941,
+        "maximum": 0.41509433962264153
+      }
+    },
+    "Bulk Carrier": {
+      "support": 105,
+      "precision": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.7309416757990695,
+        "sample_sd": 0.02186215226697108,
+        "sample_sd_unit": "proportion",
+        "median": 0.7238805970149254,
+        "minimum": 0.7028985507246377,
+        "maximum": 0.7843137254901961
+      },
+      "recall": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.8584126984126984,
+        "sample_sd": 0.04973094654835777,
+        "sample_sd_unit": "proportion",
+        "median": 0.8571428571428571,
+        "minimum": 0.7619047619047619,
+        "maximum": 0.9333333333333333
+      },
+      "f1": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.7883798320888443,
+        "sample_sd": 0.016609867088048937,
+        "sample_sd_unit": "proportion",
+        "median": 0.7860262008733624,
+        "minimum": 0.7605633802816901,
+        "maximum": 0.8125
+      }
+    },
+    "Container Ship": {
+      "support": 33,
+      "precision": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.7202369364991408,
+        "sample_sd": 0.06971032824425587,
+        "sample_sd_unit": "proportion",
+        "median": 0.7142857142857143,
+        "minimum": 0.5777777777777777,
+        "maximum": 0.8260869565217391
+      },
+      "recall": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.6404040404040404,
+        "sample_sd": 0.06665354718082346,
+        "sample_sd_unit": "proportion",
+        "median": 0.6060606060606061,
+        "minimum": 0.5757575757575758,
+        "maximum": 0.7878787878787878
+      },
+      "f1": {
+        "unit": "proportion",
+        "n": 15,
+        "mean": 0.6722474955001834,
+        "sample_sd": 0.01861178677017139,
+        "sample_sd_unit": "proportion",
+        "median": 0.676923076923077,
+        "minimum": 0.6333333333333333,
+        "maximum": 0.7
+      }
+    }
+  },
+  "exploratory_training_duration_groups": {
+    "threshold_epochs": 300,
+    "definition": "Short < threshold; long >= threshold. Retrospective and descriptive.",
+    "short": {
+      "seeds": [
+        46,
+        47,
+        48,
+        50,
+        52,
+        53
+      ],
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 6,
+          "mean": 79.33333333333333,
+          "sample_sd": 18.917364157478882,
+          "sample_sd_unit": "epochs",
+          "median": 71.5,
+          "minimum": 61,
+          "maximum": 107
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 6,
+          "mean": 64.33333333333333,
+          "sample_sd": 18.917364157478882,
+          "sample_sd_unit": "epochs",
+          "median": 56.5,
+          "minimum": 46,
+          "maximum": 92
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 6,
+          "mean": 0.09687531945940352,
+          "sample_sd": 0.06661102838358181,
+          "sample_sd_unit": "cross_entropy",
+          "median": 0.12696896876480088,
+          "minimum": 0.011413768896996355,
+          "maximum": 0.15254894266503982
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 6,
+          "mean": 121.36241716953616,
+          "sample_sd": 28.184102829181935,
+          "sample_sd_unit": "seconds",
+          "median": 109.97009939909913,
+          "minimum": 93.96309040300548,
+          "maximum": 162.03727556299418
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 6,
+          "mean": 120.16666666666667,
+          "sample_sd": 3.125166662222459,
+          "sample_sd_unit": "predictions",
+          "median": 121.0,
+          "minimum": 116,
+          "maximum": 124
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 6,
+          "mean": 71.10453648915187,
+          "sample_sd": 1.849211042735183,
+          "sample_sd_unit": "percentage_points",
+          "median": 71.59763313609467,
+          "minimum": 68.63905325443787,
+          "maximum": 73.37278106508876
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 6,
+          "mean": 1.720519885861662,
+          "sample_sd": 0.526083369975608,
+          "sample_sd_unit": "cross_entropy",
+          "median": 1.6407280984009511,
+          "minimum": 1.170156009098482,
+          "maximum": 2.4030813416080363
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 6,
+          "mean": 0.708387642136538,
+          "sample_sd": 0.07528602934352525,
+          "sample_sd_unit": "proportion",
+          "median": 0.7262479871175523,
+          "minimum": 0.6188888888888888,
+          "maximum": 0.8037935323383084
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 6,
+          "mean": 0.5855335487372852,
+          "sample_sd": 0.04032138958791404,
+          "sample_sd_unit": "proportion",
+          "median": 0.5878476051033943,
+          "minimum": 0.5348418528174949,
+          "maximum": 0.6293918918918919
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 6,
+          "mean": 0.5899377802603609,
+          "sample_sd": 0.041202925247657576,
+          "sample_sd_unit": "proportion",
+          "median": 0.5901317320672159,
+          "minimum": 0.5415630964018061,
+          "maximum": 0.6348740864869897
+        }
+      }
+    },
+    "long": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        49,
+        51,
+        54,
+        55,
+        56
+      ],
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 9,
+          "mean": 1298.4444444444443,
+          "sample_sd": 110.29518474429325,
+          "sample_sd_unit": "epochs",
+          "median": 1291,
+          "minimum": 1104,
+          "maximum": 1502
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 9,
+          "mean": 1283.4444444444443,
+          "sample_sd": 110.29518474429325,
+          "sample_sd_unit": "epochs",
+          "median": 1276,
+          "minimum": 1089,
+          "maximum": 1487
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 9,
+          "mean": 2.3617489861689573e-10,
+          "sample_sd": 4.1540942045339193e-10,
+          "sample_sd_unit": "cross_entropy",
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 1.2399182001423e-09
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 9,
+          "mean": 1993.6381679081048,
+          "sample_sd": 164.233341428179,
+          "sample_sd_unit": "seconds",
+          "median": 1976.1018956040498,
+          "minimum": 1702.8488472721074,
+          "maximum": 2301.316969879903
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 9,
+          "mean": 118.66666666666667,
+          "sample_sd": 2.0615528128088303,
+          "sample_sd_unit": "predictions",
+          "median": 118,
+          "minimum": 116,
+          "maximum": 122
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 9,
+          "mean": 70.21696252465483,
+          "sample_sd": 1.2198537353898375,
+          "sample_sd_unit": "percentage_points",
+          "median": 69.8224852071006,
+          "minimum": 68.63905325443787,
+          "maximum": 72.18934911242603
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 9,
+          "mean": 6.437879715210352,
+          "sample_sd": 0.4306232328981147,
+          "sample_sd_unit": "cross_entropy",
+          "median": 6.464569402164256,
+          "minimum": 5.82347307825935,
+          "maximum": 7.134160580719716
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 9,
+          "mean": 0.654036637322771,
+          "sample_sd": 0.017804686995233698,
+          "sample_sd_unit": "proportion",
+          "median": 0.6503433189925785,
+          "minimum": 0.6250050597045133,
+          "maximum": 0.6868206521739131
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 9,
+          "mean": 0.605315549035779,
+          "sample_sd": 0.013887087202621351,
+          "sample_sd_unit": "proportion",
+          "median": 0.6055879685971317,
+          "minimum": 0.5855209605209606,
+          "maximum": 0.6300955682337931
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 9,
+          "mean": 0.5827532881296322,
+          "sample_sd": 0.013937717366801251,
+          "sample_sd_unit": "proportion",
+          "median": 0.5845086812828748,
+          "minimum": 0.5592515011869851,
+          "maximum": 0.6085369827305311
+        }
+      }
+    }
+  }
+}

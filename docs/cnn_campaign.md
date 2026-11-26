@@ -9,11 +9,11 @@ deterministic FP32 execution, the sample cache and a 5,000-epoch cap. Checkpoint
 selection, learning-rate reduction and early stopping follow the existing
 entire-training-loss controller.
 
-Both 10-epoch DGX pilots are excluded. Seed 42 starts again from scratch.
-The pilots took about 1.5 seconds of training per epoch. The full campaign
-duration depends on the stopping epochs of the new runs. Held-out evaluation
-follows completion of all 15 training runs. Published test accuracy and
-full-duration repeatability remain unverified. [DGX validation and pilot results](dgx_setup.md)
+All 15 training runs and held-out evaluations completed on the DGX at
+revision `dfbae12f3a3df3017214ada9c6cdcecd21563ecd`. The checked Windows backup
+supports offline analysis. Full-duration repeatability remains untested.
+Both 10-epoch DGX pilots are separate from the campaign, including the pilot
+using seed 42. [CNN reproduction results](cnn_reproduction_results.md) · [DGX validation and pilot results](dgx_setup.md)
 
 ## Preview the campaign
 
