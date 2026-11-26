@@ -11,7 +11,11 @@ from sar_classification._campaign_artifacts import _ARTIFACTS, fingerprint
 from sar_classification.analysis.artifacts import load_campaign
 from sar_classification.analysis.campaign import analyze, main
 from sar_classification.analysis.reference import load_reference
-from sar_classification.analysis.statistics import describe, select_representative
+from sar_classification.analysis.statistics import (
+    describe,
+    historical_observations,
+    select_representative,
+)
 from sar_classification.training.checkpoint import write_json
 from sar_classification.training.metrics import classification_metrics
 from sar_classification.training.runtime import ordered_identifier_digest
@@ -257,6 +261,33 @@ def test_invalid_reference(records, field, value, message):
     write_json(records.reference, {**_read(records.reference), field: value})
     with pytest.raises(ValueError, match=message):
         load_reference(records.reference)
+
+
+@pytest.mark.parametrize(
+    ("filename", "architecture", "representative_run", "correct", "epochs"),
+    [
+        ("opensarship_cnn.json", "TraditionalCNN", 11, 118, 1642),
+        ("opensarship_cnn_lstm.json", "HybridCNNLSTM", 6, 119, 166),
+    ],
+)
+def test_load_opensarship_reference(
+    filename, architecture, representative_run, correct, epochs
+):
+    reference_dir = Path(__file__).resolve().parents[1] / "docs/reference"
+    reference = load_reference(reference_dir / filename)
+    observations = historical_observations(reference)
+    representative = observations[representative_run - 1]
+    correct_counts = sorted(run["correct"] for run in observations)
+
+    assert reference["architecture"] == architecture
+    assert sum(reference["test_class_support"].values()) == 169
+    assert len(observations) == 15
+    assert reference["representative"]["run"] == representative_run
+    assert (
+        representative["correct"] == correct_counts[len(correct_counts) // 2] == correct
+    )
+    assert representative["stopping_epoch"] == epochs
+    assert representative["accuracy_pct"] == pytest.approx(100 * correct / 169)
 
 
 @pytest.mark.parametrize("records", ["ExampleModel", "HybridCNNLSTM"], indirect=True)

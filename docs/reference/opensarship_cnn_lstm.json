@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "dataset": "OpenSARShip",
+  "architecture": "HybridCNNLSTM",
+  "provenance": "Verified against 46 original CSVs in OpenSARShip/models/Test models/hybrid_CNN_LSTM, the archived PyTorch runner and notebook, and Tables 11 and 14 of Toumi et al. (2024). Run 6 matches the notebook's epoch count and rounded duration at the tied median. Its test cross-entropy comes from the notebook's six-decimal output and its training duration from the final CSV row. See docs/cnn_lstm_historical_reference.md for source fingerprints and verification.",
+  "class_order": ["Cargo", "Bulk Carrier", "Container Ship"],
+  "test_class_support": {"Cargo": 31, "Bulk Carrier": 105, "Container Ship": 33},
+  "runs": [
+    {"run": 1, "correct": 121, "stopping_epoch": 145},
+    {"run": 2, "correct": 119, "stopping_epoch": 166},
+    {"run": 3, "correct": 119, "stopping_epoch": 165},
+    {"run": 4, "correct": 117, "stopping_epoch": 163},
+    {"run": 5, "correct": 118, "stopping_epoch": 176},
+    {"run": 6, "correct": 119, "stopping_epoch": 166},
+    {"run": 7, "correct": 123, "stopping_epoch": 144},
+    {"run": 8, "correct": 122, "stopping_epoch": 164},
+    {"run": 9, "correct": 121, "stopping_epoch": 138},
+    {"run": 10, "correct": 123, "stopping_epoch": 87},
+    {"run": 11, "correct": 118, "stopping_epoch": 183},
+    {"run": 12, "correct": 119, "stopping_epoch": 171},
+    {"run": 13, "correct": 115, "stopping_epoch": 136},
+    {"run": 14, "correct": 118, "stopping_epoch": 159},
+    {"run": 15, "correct": 121, "stopping_epoch": 167}
+  ],
+  "representative": {
+    "run": 6,
+    "best_epoch": 151,
+    "test_cross_entropy": 2.512446,
+    "training_seconds": 132.6126480102539,
+    "trainable_parameters": 6168579
+  },
+  "campaign": {
+    "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56],
+    "experiment_revision": "e5a26be88dab87c091cff8ed9657f4c29cbda6ca",
+    "numpy_selection_observation": null
+  }
+}
