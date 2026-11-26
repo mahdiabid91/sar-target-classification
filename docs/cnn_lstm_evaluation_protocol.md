@@ -145,28 +145,14 @@ read-only traditional CNN regression verified 15 evaluations, 75 training hashes
 12,162 training epochs, median 69.8224852071006%, mean 70.57199211045365%, and
 representative seed 56. [Offline analysis tests](../tests/test_campaign_analysis.py) · [CNN reproduction results](cnn_reproduction_results.md)
 
-## Task 8.3 handoff
+## DGX validation and campaign handoff
 
-1. Sync the reviewed repository revision to the DGX checkout and record it
-   with the existing ARM64 image ID. Use `scripts/dgx_run.sh` with the
-   dependency-only `sar-classification:dgx-25.01` image and run the full suite
-   in CPU mode. The launcher mounts the checkout and the read-only bundle
-   separately. [DGX setup and launcher commands](dgx_setup.md)
-2. In GPU mode, exercise the full 6,168,579-parameter model on synthetic
-   float32 data with CUDA forward, backward and an Adam update. Check both
-   recurrent tensors follow the model onto CUDA, and verify deterministic
-   LSTM forward/backward under `--deterministic`. The launcher sets
-   `CUBLAS_WORKSPACE_CONFIG=:4096:8` and removes the NVIDIA base image's
-   `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE`. Verify the installed build's FP32 and
-   TF32 settings for matrix multiplication, convolutions and the recurrent
-   kernel, and record the actual runtime settings. [Launcher](../scripts/dgx_run.sh) · [Runtime configuration](../src/sar_classification/training/runtime.py)
-3. Run a short real `entire_train` pilot twice with identical fixed seed,
-   settings and input digest, using separate output directories. Check the
-   672 processed rows and the historical loss and accuracy denominators.
-   Compare loss, accuracy, control events and selected parameter tensors.
-   Treat timing and output paths as execution-specific metadata.
-4. Restore the CUDA-trained parameter checkpoint on CPU and verify the
-   historical evaluation path with synthetic inputs. An optional CPU/CUDA
-   comparison should also use synthetic inputs. Reserve the real test split
-   for the frozen full-campaign checkpoints. A dedicated campaign configuration
-   and historical hybrid reference are still needed for the full comparison.
+Task 8.3 completed the ARM64 regression checks, deterministic synthetic CUDA
+validation and two independent 10-epoch entire-training pilots. The
+CUDA-trained synthetic checkpoint restored exactly on CPU and repeated
+synthetic CPU evaluations agreed. [DGX validation and pilot evidence](cnn_lstm_dgx_validation.md)
+
+Task 8.4a prepared the training-only campaign. Use the separate CPU
+evaluation step after all 15 training checkpoints have been validated and
+frozen. Offline comparison requires the verified historical hybrid per-run
+reference, which is pending recovery. [Campaign runbook and reporting plan](cnn_lstm_campaign.md)

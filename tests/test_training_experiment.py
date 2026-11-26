@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import tempfile
 from dataclasses import replace
 from itertools import pairwise
@@ -15,7 +16,7 @@ import tifffile
 import torch
 from torch import nn
 
-from sar_classification import evaluate, train
+from sar_classification import campaign, evaluate, train
 from sar_classification._campaign_artifacts import (
     _validate_history,
     fingerprint,
@@ -26,10 +27,10 @@ from sar_classification.data.manifests import HistoricalSplit
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 from sar_classification.models import HybridCNNLSTM
 from sar_classification.training import experiment
-from sar_classification.training.checkpoint import restore_checkpoint
+from sar_classification.training.checkpoint import restore_checkpoint, write_json
 from sar_classification.training.config import load_config
 from sar_classification.training.engine import EpochMetrics
-from sar_classification.training.runtime import materialize
+from sar_classification.training.runtime import _git_info, materialize
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/opensarship_cnn.json"
 
@@ -48,11 +49,10 @@ def cpu_threads():
     torch.set_num_threads(previous)
 
 
-def create_partition(workspace, partition, size, *, labels=None):
-    root = workspace / "images"
-    patches = root / partition / "Patch_Cal"
+def create_partition(dataset_root, archive_root, partition, size, *, labels=None):
+    patches = dataset_root / partition / "Patch_Cal"
     patches.mkdir(parents=True)
-    archives = workspace / "archive/data" / HistoricalSplit.OPENSARSHIP_TORCH.value
+    archives = archive_root / "data" / HistoricalSplit.OPENSARSHIP_TORCH.value
     archives.mkdir(parents=True, exist_ok=True)
     templates = []
     for i in range(3):
@@ -101,16 +101,23 @@ def tiny_config(workspace):
     return config_path
 
 
+def tiny_hybrid_config():
+    data = json_file(CONFIG.with_name("opensarship_cnn_lstm.json"))
+    data["model"].update(
+        conv_channels=[2, 2, 3],
+        kernel_sizes=[3, 3, 3],
+        lstm_hidden_size=5,
+        dense_hidden_size=8,
+    )
+    return data
+
+
 def test_synthetic_training_and_evaluation(workspace):
     config_path = tiny_config(workspace)
-    roots = [
-        "--dataset-root",
-        str(workspace / "images"),
-        "--archive-root",
-        str(workspace / "archive"),
-    ]
+    images_root, archive_root = workspace / "images", workspace / "archive"
+    roots = ["--dataset-root", str(images_root), "--archive-root", str(archive_root)]
     run = workspace / "run"
-    create_partition(workspace, "entire_train", 673)
+    create_partition(images_root, archive_root, "entire_train", 673)
     # The archive has no test manifest or test images during training.
     args = [
         "--config",
@@ -164,7 +171,7 @@ def test_synthetic_training_and_evaluation(workspace):
     with pytest.raises(FileExistsError):
         train.main(args)
     assert selected == (run / "best_model.pt").read_bytes()
-    identifiers = create_partition(workspace, "test", 169)
+    identifiers = create_partition(images_root, archive_root, "test", 169)
     evaluate.main(["--run-dir", str(run), *roots, "--device", "cpu", "--workers", "0"])
     report = json_file(run / "evaluation/evaluation.json")
     predictions = csv_file(run / "evaluation/predictions.csv")
@@ -209,17 +216,12 @@ def test_synthetic_training_and_evaluation(workspace):
 
 def test_synthetic_hybrid_training_and_evaluation(workspace, monkeypatch):
     dataset_size, batch_size, processed = 673, 32, 672
-    data = json_file(CONFIG.with_name("opensarship_cnn_lstm.json"))
-    data["model"].update(
-        conv_channels=[2, 2, 3],
-        kernel_sizes=[3, 3, 3],
-        lstm_hidden_size=5,
-        dense_hidden_size=8,
-    )
     config_path = workspace / "hybrid.json"
-    config_path.write_text(json.dumps(data), encoding="utf-8")
-    identifiers = create_partition(workspace, "entire_train", dataset_size)
+    write_json(config_path, tiny_hybrid_config())
     images_root, archive_root = workspace / "images", workspace / "archive"
+    identifiers = create_partition(
+        images_root, archive_root, "entire_train", dataset_size
+    )
     roots = ["--dataset-root", str(images_root), "--archive-root", str(archive_root)]
     run = workspace / "hybrid"
     dataset = OpenSARShipDataset(
@@ -396,7 +398,9 @@ def _check_hybrid_evaluation(
     workspace, monkeypatch, run, roots, restored, summary, validated
 ):
     labels_by_index = [0] * 31 + [1] * 105 + [2] * 33
-    identifiers = create_partition(workspace, "test", 169, labels=labels_by_index)
+    identifiers = create_partition(
+        workspace / "images", workspace / "archive", "test", 169, labels=labels_by_index
+    )
     targets = labels_by_index[::-1]
     dataset = OpenSARShipDataset(
         workspace / "images",
@@ -510,6 +514,108 @@ def _check_hybrid_evaluation(
     assert eval_hashes == {path.name: fingerprint(path) for path in out.iterdir()}
     assert hashes == {name: fingerprint(run / name) for name in hashes}
     assert len(observed) == 6
+
+
+def test_synthetic_hybrid_campaign_uses_fresh_training_subprocesses(
+    tmp_path, monkeypatch
+):
+    bundle, root = tmp_path / "bundle", tmp_path / "campaign"
+    images_root, archive_root = bundle / "OpenSARShip", bundle / "historical_archive"
+    identifiers = create_partition(images_root, archive_root, "entire_train", 673)
+    write_json(bundle / "inventory.json", {"synthetic": True})
+    training, plan = tmp_path / "hybrid.json", tmp_path / "plan.json"
+    single = tiny_hybrid_config()
+    single["protocol"]["max_epochs"] = 2
+    write_json(training, single)
+    settings = json_file(CONFIG.with_name("opensarship_cnn_lstm_campaign.json"))
+    settings.update(
+        training_config=training.name, seeds=[42, 43], device="cpu", max_epochs=2
+    )
+    write_json(plan, settings)
+
+    # Generated configs are untracked. Supply clean campaign Git metadata while
+    # retaining the actual checkout metadata in the probe and training processes.
+    probe = campaign._runtime
+    monkeypatch.setattr(campaign, "_check_locations", lambda *args: None)
+    monkeypatch.setattr(
+        campaign, "_git_record", lambda: {"commit": "a" * 40, "dirty": False}
+    )
+    monkeypatch.setattr(
+        campaign,
+        "_runtime",
+        lambda cfg, provenance: probe(cfg, {**provenance, "git": _git_info()}),
+    )
+    monkeypatch.setenv("PYTHONPATH", str(CONFIG.parents[1] / "src"), prepend=os.pathsep)
+    monkeypatch.setenv("OMP_NUM_THREADS", "2")
+    image_id = f"sha256:{'b' * 64}"
+    monkeypatch.setenv("SAR_DGX_IMAGE_ID", image_id)
+    start_trainer = campaign.start_trainer
+    trainers = []
+
+    def observe_start(command, stdout, stderr, lock):
+        assert command[1:5] == [
+            "-m",
+            "sar_classification.train",
+            "--config",
+            str(training),
+        ]
+        assert all(process.poll() == 0 for process in trainers)
+        process = start_trainer(command, stdout, stderr, lock)
+        trainers.append(process)
+        return process
+
+    monkeypatch.setattr(campaign, "start_trainer", observe_start)
+    args = [
+        "--config",
+        str(plan),
+        "--bundle-root",
+        str(bundle),
+        "--output-dir",
+        str(root),
+    ]
+    assert campaign.main(args) == 0
+    spec, status = json_file(root / "campaign.json"), json_file(root / "status.json")
+    assert spec["effective_single_run"]["model"] == single["model"]
+    provenance = spec["provenance"]
+    assert provenance["docker_image_id"] == image_id
+    assert provenance["input"]["samples"] == 673
+    assert (
+        provenance["input"]["ordered_identifiers_sha256"]
+        == hashlib.sha256("\n".join(identifiers).encode()).hexdigest()
+    )
+    assert status["status"] == "training_complete"
+    assert status["completed_seeds"] == [42, 43]
+    assert len(trainers) == 2 and all(process.returncode == 0 for process in trainers)
+
+    for seed in status["completed_seeds"]:
+        (attempt,) = status["runs"][str(seed)]
+        run = root / f"seed-{seed:04d}" / "attempt-001"
+        assert root / attempt["run_dir"] == run
+        config = load_config(run / "config.json")
+        assert config.model.architecture == "HybridCNNLSTM"
+        assert config.execution.seed == seed
+        assert attempt["environment"] == json_file(run / "environment.json")
+        assert len(attempt["artifact_sha256"]) == 5
+        assert json_file(root / attempt["stdout"]) == json_file(run / "summary.json")
+        assert (root / attempt["stderr"]).is_file()
+        rows = csv_file(run / "history.csv")
+        assert len(rows) == 2
+        for row in rows:
+            assert int(row["processed_samples"]) == 672
+            assert float(row["train_accuracy_pct"]) == pytest.approx(
+                100 * int(row["correct"]) / 672
+            )
+        path = run / "best_model.pt"
+        model = config.model.build()
+        state = torch.load(path, map_location="cpu", weights_only=True)
+        assert (
+            len(state) == 14 and state.keys() == dict(model.named_parameters()).keys()
+        )
+        restore_checkpoint(path, model)
+        torch.testing.assert_close(model.state_dict(), state, rtol=0, atol=0)
+        assert not (run / "evaluation").exists()
+
+    assert campaign.main(args) == 0 and len(trainers) == 2
 
 
 @pytest.mark.parametrize(

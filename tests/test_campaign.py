@@ -1,4 +1,4 @@
-"""Exercise campaign bookkeeping without a real dataset or training process."""
+"""Exercise campaign planning and artifact validation with stub trainers."""
 
 import csv
 import json
@@ -20,20 +20,22 @@ from sar_classification.training.config import load_config
 from sar_classification.training.control import LossControl
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
-FROZEN = CONFIGS / "opensarship_cnn_campaign.json"
 
 
 @pytest.fixture
-def plan(tmp_path):
+def plan(tmp_path, request):
     path = tmp_path / "campaign config.json"
     training = tmp_path / "tiny model.json"
-    source = campaign.json_record(CONFIGS / "opensarship_cnn.json")
-    source["model"].update(
-        conv_channels=[2, 2, 2], kernel_sizes=[3, 3, 3], hidden_dims=[4, 3]
-    )
+    name = getattr(request, "param", "opensarship_cnn")
+    source = campaign.json_record(CONFIGS / f"{name}.json")
+    source["model"].update(conv_channels=[2, 2, 2], kernel_sizes=[3, 3, 3])
+    if source["model"]["architecture"] == "HybridCNNLSTM":
+        source["model"].update(lstm_hidden_size=5, dense_hidden_size=8)
+    else:
+        source["model"]["hidden_dims"] = [4, 3]
     source["protocol"].update(max_epochs=2, lr_patience=1, stop_patience=2)
     write_json(training, source)
-    data = campaign.json_record(FROZEN)
+    data = campaign.json_record(CONFIGS / f"{name}_campaign.json")
     data.update(
         training_config=training.name, seeds=[42, 43, 44], device="cpu", max_epochs=2
     )
@@ -83,8 +85,27 @@ def test_unknown_and_duplicate_configuration_keys(plan):
         campaign.load_campaign(path)
 
 
-def test_frozen_dry_run_prints_exact_training_commands(tmp_path, capsys, monkeypatch):
+@pytest.mark.parametrize("name", ["opensarship_cnn", "opensarship_cnn_lstm"])
+def test_frozen_dry_run_prints_exact_training_commands(
+    name, tmp_path, capsys, monkeypatch
+):
     bundle, root = tmp_path / "missing bundle", tmp_path / "missing output"
+    path = CONFIGS / f"{name}_campaign.json"
+    training = CONFIGS / f"{name}.json"
+    plan = campaign.load_campaign(path)
+    single = load_config(training)
+    assert plan.training_path == training
+    assert plan.seeds == tuple(range(42, 57))
+    assert plan.config == replace(
+        single,
+        execution=replace(
+            single.execution,
+            device="cuda:0",
+            workers=0,
+            deterministic=True,
+            cache_samples=True,
+        ),
+    )
 
     def unexpected(*args, **kwargs):
         pytest.fail("Dry run attempted to access inputs or launch a process")
@@ -96,7 +117,7 @@ def test_frozen_dry_run_prints_exact_training_commands(tmp_path, capsys, monkeyp
         campaign.main(
             [
                 "--config",
-                str(FROZEN),
+                str(path),
                 "--bundle-root",
                 str(bundle),
                 "--output-dir",
@@ -112,7 +133,7 @@ def test_frozen_dry_run_prints_exact_training_commands(tmp_path, capsys, monkeyp
             "-m",
             "sar_classification.train",
             "--config",
-            str(CONFIGS / "opensarship_cnn.json"),
+            str(training),
             "--dataset-root",
             str(bundle / "OpenSARShip"),
             "--archive-root",
@@ -227,6 +248,7 @@ def _write_run(path, config, provenance):
         config.protocol.stop_patience,
     )
     optimizer = SimpleNamespace(param_groups=[{"lr": config.protocol.learning_rate}])
+    processed = 672 if config.model.architecture == "HybridCNNLSTM" else 673
     # Include a tied best loss to check the later epoch wins.
     rows = []
     for epoch in (1, 2):
@@ -238,8 +260,8 @@ def _write_run(path, config, provenance):
                 "epoch": epoch,
                 "train_loss": 1.0,
                 "train_accuracy_pct": 100,
-                "processed_samples": 673,
-                "correct": 673,
+                "processed_samples": processed,
+                "correct": processed,
                 "learning_rate": optimizer.param_groups[0]["lr"],
                 "epoch_seconds": 1,
                 "training_seconds": epoch,
@@ -297,6 +319,9 @@ def test_training_completion_and_validated_skip(trial):
         trial.execute(retry=42)
 
 
+@pytest.mark.parametrize(
+    "plan", ["opensarship_cnn", "opensarship_cnn_lstm"], indirect=True
+)
 def test_failure_requires_explicit_retry_and_preserves_logs(trial):
     trial.outcomes[43] = 17
     assert trial.execute() == 17
@@ -339,6 +364,9 @@ def test_interruption_records_exit_code_and_stops(trial):
     assert not status["runs"]["43"]
 
 
+@pytest.mark.parametrize(
+    "plan", ["opensarship_cnn", "opensarship_cnn_lstm"], indirect=True
+)
 def test_abrupt_exit_requires_retry_for_stale_running_attempt(trial):
     trial.outcomes[42] = SystemExit(7)
     with pytest.raises(SystemExit):
@@ -395,6 +423,9 @@ def test_corrupt_checkpoint_is_rejected(trial):
     assert trial.status()["runs"]["42"][0]["status"] == "failed"
 
 
+@pytest.mark.parametrize(
+    "plan", ["opensarship_cnn", "opensarship_cnn_lstm"], indirect=True
+)
 def test_changed_completed_artifacts_block_without_retraining(trial):
     assert trial.execute() == 0
     selected = trial.root / "seed-0042/attempt-001/best_model.pt"
@@ -405,6 +436,33 @@ def test_changed_completed_artifacts_block_without_retraining(trial):
     status = trial.status()
     assert status["status"] == "blocked" and status["completed_seeds"] == [43, 44]
     assert len(trial.calls) == 3
+
+
+@pytest.mark.parametrize("plan", ["opensarship_cnn_lstm"], indirect=True)
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("processed_samples", 673), ("train_accuracy_pct", 100 * 672 / 673)],
+)
+def test_hybrid_history_rejection_blocks_campaign(trial, field, value):
+    def corrupt(run):
+        path = run / "history.csv"
+        with path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            fieldnames, rows = reader.fieldnames, list(reader)
+        rows[0][field] = value
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    trial.outcomes[42] = corrupt
+    assert trial.execute() == 1
+    status = trial.status()
+    (attempt,) = status["runs"]["42"]
+    assert status["status"] == attempt["status"] == "failed"
+    assert attempt["returncode"] == 0
+    assert "Inconsistent training history at epoch 1" in attempt["error"]
+    assert not status["completed_seeds"] and len(trial.calls) == 1
 
 
 @pytest.mark.parametrize(

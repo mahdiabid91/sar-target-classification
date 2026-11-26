@@ -1,5 +1,13 @@
 # Reproduction protocol
 
+Task 8.4a prepared the 15-seed historical CNN-LSTM campaign configuration,
+synthetic campaign checks, DGX runbook and predeclared reporting plan. Full
+training and held-out evaluation remain pending. [CNN-LSTM campaign runbook](cnn_lstm_campaign.md)
+
+Task 8.3 completed DGX ARM64 regression and bundle checks, deterministic
+synthetic CUDA validation and two matching 10-epoch entire-training pilots.
+The two pilots are excluded from the full campaign. [CNN-LSTM DGX validation](cnn_lstm_dgx_validation.md)
+
 Task 8.2b implemented historical CNN-LSTM held-out evaluation. The CPU pass
 starts with fresh zero state, carries it across ordered batches, appends 23
 zero images to the final nine inputs, and scores all 169 real rows. Synthetic
@@ -193,7 +201,9 @@ snapshot before any future experiment.
 
 ## Next increment
 
-Task 8.3 will verify the full CNN-LSTM on DGX and run a repeatable pilot on
-the entire-training partition. Real held-out evaluation follows checkpoint
-selection for the full campaign. Reproduction of the published 70.41%
-CNN-LSTM accuracy is pending. [Task 8.3 handoff](cnn_lstm_evaluation_protocol.md#task-83-handoff)
+Review and synchronize the prepared CNN-LSTM campaign, then train the 15
+independent seeds on the DGX. Real held-out evaluation follows validation
+and freezing of all 15 selected checkpoints. Recover and verify the
+historical hybrid per-run values before offline comparative analysis.
+The published representative target is 70.41%, or 119 correct out of 169.
+[Campaign launch and reporting plan](cnn_lstm_campaign.md)

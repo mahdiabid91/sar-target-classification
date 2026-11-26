@@ -30,6 +30,14 @@ the historical mean. [Published OpenSARShip results, Table 14](https://www.mdpi.
 The comparison describes this fixed image-level split. All 22 test acquisition
 scenes also occur in training. [Detailed results, limitations and offline regeneration](docs/cnn_reproduction_results.md)
 
+## OpenSARShip CNN-LSTM campaign preparation
+
+The full historical CNN-LSTM passed deterministic synthetic CUDA checks on
+DGX Spark. Two independent 10-epoch entire-training pilots with seed 42
+produced the same losses, correct counts and selected parameter tensors.
+The 15-seed training campaign and its separate held-out evaluation are
+pending. [DGX validation](docs/cnn_lstm_dgx_validation.md) · [CNN-LSTM campaign runbook](docs/cnn_lstm_campaign.md)
+
 ## Validate recovered metadata
 
 From an editable installation of this repository, use:
@@ -212,8 +220,12 @@ to exercise headless figure generation.
   validation. [CNN-LSTM training protocol and CLI](docs/cnn_lstm_training_protocol.md)
 - **Complete (Task 8.2b)** — Historical CNN-LSTM held-out evaluation and
   synthetic CPU validation. [CNN-LSTM evaluation protocol and CLI](docs/cnn_lstm_evaluation_protocol.md)
-- **Pending** — DGX validation (Task 8.3), real-data CNN-LSTM training and
-  evaluation, and reproduction of the published 70.41% test accuracy.
+- **Complete (Task 8.3)** — DGX ARM64 regression checks, deterministic CUDA
+  validation and two real-data training pilots. [DGX validation](docs/cnn_lstm_dgx_validation.md)
+- **Prepared (Task 8.4a)** — The 15-run CNN-LSTM configuration, synthetic
+  campaign checks and DGX runbook are ready for review. [Campaign runbook](docs/cnn_lstm_campaign.md)
+- **Pending** — Full CNN-LSTM training, held-out evaluation and comparison
+  with the published 70.41% representative test accuracy.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.

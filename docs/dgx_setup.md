@@ -3,6 +3,10 @@
 The Windows bundle contains the data for training, test evaluation and numerical
 verification. Keep the dataset, reference tensors and run artifacts outside Git.
 
+Task 8.3 completed CNN-LSTM validation and two entire-training pilots using
+the existing image and bundle. Task 8.4a prepared the full hybrid campaign.
+[CNN-LSTM DGX validation](cnn_lstm_dgx_validation.md) · [CNN-LSTM campaign runbook](cnn_lstm_campaign.md)
+
 ## Windows PowerShell
 
 From the repository root, set the original dataset path for this PowerShell
