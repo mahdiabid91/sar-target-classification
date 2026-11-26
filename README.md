@@ -5,7 +5,8 @@ Classification on SAR Images*, Sensors 2024, 24(24), 7954.
 
 Current scope: historical manifest parsing, split validation, FUSAR class labels,
 OpenSARShip XML labels, historical image preprocessing, numerical verification,
-and a configurable training and evaluation pipeline for the historical OpenSARShip CNN.
+the OpenSARShip CNN training and evaluation pipeline, and the reconstructed
+OpenSARShip CNN-LSTM architecture.
 The implementation uses Python 3.10+ with PyTorch, torchvision, NumPy,
 imageio and tifffile.
 The sibling `../ENSTA_SAR_original_code/` archive stays read-only.
@@ -203,8 +204,12 @@ to exercise headless figure generation.
 
 - **Complete:** OpenSARShip CNN reconstruction, 15-seed DGX campaign, held-out
   evaluation and offline analysis. [CNN reproduction results](docs/cnn_reproduction_results.md)
-- **Pending:** OpenSARShip CNN-LSTM reconstruction and reproduction. The paper's
-  other experiments remain outside the verified results.
+- **Complete (Task 8.1)** — OpenSARShip CNN-LSTM architecture reconstruction.
+  `HybridCNNLSTM` has 6,168,579 trainable parameters and matches the archived
+  forward behavior exactly on synthetic CPU inputs.
+  [CNN-LSTM architecture and usage](docs/cnn_lstm_architecture.md)
+- **Pending** — OpenSARShip CNN-LSTM training and evaluation protocol (Task 8.2)
+  and subsequent reproduction of the published accuracy.
 
 See [the reproduction protocol](docs/reproduction_protocol.md) for recovered
 generations, verified label mapping, historical training issues and open questions.

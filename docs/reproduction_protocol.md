@@ -1,8 +1,16 @@
 # Reproduction protocol
 
+Task 8.1 reconstructed the final OpenSARShip CNN-LSTM architecture with
+6,168,579 trainable parameters. CPU checks verified exact synthetic forward
+agreement with the archived operations in training and evaluation modes,
+explicit recurrent-state propagation, and a parameter-only checkpoint round
+trip. A read-only forward pass on two real training images produced finite
+outputs. The hybrid training and evaluation protocol and accuracy reproduction
+remain pending. [CNN-LSTM specification and validation](cnn_lstm_architecture.md)
+
 Task 7.4c verified the saved results of all 15 independent OpenSARShip CNN
 fits and evaluations. The historical and reproduced median test accuracy was
-118/169 in both campaigns. The CNN-LSTM reproduction remains pending.
+118/169 in both campaigns.
 [CNN reproduction results](cnn_reproduction_results.md)
 
 Task 6 reconstructed the traditional CNN's final training and evaluation
@@ -125,12 +133,12 @@ No OpenSARShip filename-label heuristic or XML loader is implemented here.
   385–391); do not describe all dropout as disabled. Its LSTM uses one recurrent
   layer, so its inter-layer dropout setting does not supply recurrent-layer
   regularization.
-- **Recurrent-state handling:** the hybrid training loops initialize hidden/cell
-  state per epoch/pass, then carry it between batches of separate image samples.
-  Training/validation state is detached via `.data`, rather than reset per batch.
-  Evaluation also carries state across batches. Results can therefore depend on
-  sample order and batch composition. See OpenSARShip classification source,
-  lines 529–589, and FUSAR classification source, lines 468–534.
+- **Recurrent-state handling.** The hybrid loops start each epoch or partition
+  pass with fresh hidden and cell states, then carry them between batches of
+  separate image samples. Training and model-selection validation detach both
+  tensors via `.data` before each processed batch. Results can depend on sample
+  order and batch composition. The OpenSARShip runner implements this at lines
+  529–589, 879–902 and 1250–1264. See also the FUSAR runner, lines 468–534.
 - **Incomplete batches:** although loaders use `drop_last=False`, OpenSARShip
   hybrid training/validation explicitly skip non-full batches (lines 537, 574,
   889), while loss normalization uses full dataset lengths. At batch size 32,
@@ -156,11 +164,11 @@ not executed and no packages were installed. The new loader also passed metadata
 checks against all five recovered generations; all FUSAR entries mapped to a
 known class. Tests themselves use only synthetic fixtures.
 
-## Missing evidence and next increment
+## Evidence gaps recorded in Task 2
 
-Images and OpenSARShip XML are unavailable here, so file existence, pixel-level
-duplicates, scene/vessel leakage and OpenSARShip class totals remain unverified.
-Path disjointness alone does not establish independence of ships or scenes.
+At Task 2 the images and OpenSARShip XML were unavailable. Subsequent tasks
+verified availability, class totals and scene overlap for OpenSARShip. Path
+disjointness alone does not establish independence of ships or scenes.
 Original random states, exact run environments/checkpoints, notebook execution
 state and the link between archived splits and every published run remain
 unresolved. No standalone first-audit report was found in the workspace; the
@@ -172,7 +180,11 @@ sample membership and order. A seed chosen now cannot reconstruct undocumented
 historical RNG state. Keep the archive read-only and retain the fingerprint
 snapshot before any future experiment.
 
-Next increment: implement a strict, dataset-independent OpenSARShip `Ship.xml`
-coordinate-to-label reader with small synthetic XML fixtures and a read-only
-dataset availability report. Resolve ambiguous/missing XML matches explicitly
-before any image preprocessing or training work.
+## Next increment
+
+Task 8.2 will reconstruct the hybrid training and evaluation protocol. The
+archived final training loop processes 672 of the 673 entire-training images
+per epoch, with 673 as the training loss denominator. Test evaluation pads the
+final batch and scores all 169 real images. Reproducing these results requires
+the archived batch order and state lifecycle.
+[Task 8.2 handoff](cnn_lstm_architecture.md#task-82-handoff)
