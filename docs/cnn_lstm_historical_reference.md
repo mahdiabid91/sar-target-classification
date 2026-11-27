@@ -55,28 +55,12 @@ and 68 match the corresponding blocks of the archived runner.
 
 ## Per-run observations
 
-Test percentages and minimum losses are shown as stored. Training durations
-and the two training-accuracy snapshots are rounded to six decimals here.
-Best epochs come from the checkpoint rule replay and agree with the saved
-log. The epoch-by-epoch histories reside with the original CSVs.
-
-| Run | Correct / 169 | Test accuracy (%) | Stopping epoch | Training duration (s) | Best epoch | Minimum training loss | Training accuracy at best epoch (%) | Final training accuracy (%) |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 121 | 71.59763313609467 | 145 | 118.478281 | 130 | 0.0010615738287269184 | 100.000000 | 99.851189 |
-| 2 | 119 | 70.41420118343196 | 166 | 132.103060 | 151 | 0.0005312207235192208 | 100.000000 | 100.000000 |
-| 3 | 119 | 70.41420118343196 | 165 | 129.978726 | 150 | 0.0005436705350654441 | 100.000000 | 100.000000 |
-| 4 | 117 | 69.23076923076923 | 163 | 127.732666 | 148 | 0.00047037661899667217 | 100.000000 | 100.000000 |
-| 5 | 118 | 69.8224852071006 | 176 | 134.568197 | 161 | 0.000370511458736926 | 100.000000 | 100.000000 |
-| 6 | 119 | 70.41420118343196 | 166 | 132.612648 | 151 | 0.00038506482682159005 | 100.000000 | 100.000000 |
-| 7 | 123 | 72.7810650887574 | 144 | 112.412587 | 129 | 0.000407302522766134 | 100.000000 | 100.000000 |
-| 8 | 122 | 72.18934911242603 | 164 | 130.924215 | 149 | 0.00028466324863006065 | 100.000000 | 100.000000 |
-| 9 | 121 | 71.59763313609467 | 138 | 112.505023 | 123 | 0.0012716873656864241 | 100.000000 | 100.000000 |
-| 10 | 123 | 72.7810650887574 | 87 | 68.538882 | 72 | 0.030792416514826032 | 98.958336 | 99.553574 |
-| 11 | 118 | 69.8224852071006 | 183 | 134.749054 | 168 | 0.0006960483688589899 | 100.000000 | 100.000000 |
-| 12 | 119 | 70.41420118343196 | 171 | 130.023935 | 156 | 0.0003716913557003901 | 100.000000 | 100.000000 |
-| 13 | 115 | 68.04733727810651 | 136 | 108.460434 | 121 | 0.0006098293569243415 | 100.000000 | 100.000000 |
-| 14 | 118 | 69.8224852071006 | 159 | 122.682782 | 144 | 0.00045287040723722985 | 100.000000 | 100.000000 |
-| 15 | 121 | 71.59763313609467 | 167 | 128.949249 | 152 | 0.0014503959477789158 | 100.000000 | 100.000000 |
+The schema-v2 reference preserves all 15 run identifiers, test correct counts,
+stopping and best epochs, minimum training losses, exact durations in seconds
+and both training-accuracy snapshots. It also holds the 46 original byte
+SHA-256 hashes, keyed by paths relative to the OpenSARShip dataset root.
+Task 8.5b.2 recomputed all 46 hashes and matched the prior fingerprint list.
+[Machine-readable historical reference](reference/opensarship_cnn_lstm.json)
 
 ## Representative selection
 
@@ -114,84 +98,20 @@ unrounded CSV durations.
 
 ## Reference compatibility and limitations
 
-The reference uses the same schema version 1 as the
-[traditional CNN reference](reference/opensarship_cnn.json). The existing
-loader and historical observation code can read it and derive accuracy
-from each run's correct count and the shared test support. The
-`campaign` object carries the **reproduction** seeds 42–56 and the frozen
-revision from the read-only CNN-LSTM backup's `campaign.json`. Its
-`numpy_selection_observation` is `null` because this audit checks
-historical ranking only. Original run numbers identify CSVs and have
-no verified mapping to original RNG seeds or reproduction seeds.
-
-Schema v1 stores a duration and best epoch only for the representative.
-The per-run durations, best epochs, minimum losses, training-accuracy
-snapshots and fingerprints are recorded here. Task 8.5b.2 would need an
-explicit schema or separate metadata input to consume those additional
-historical fields automatically. The existing CLI analyzes one campaign
-per invocation. A combined CNN and CNN-LSTM report would need a comparison
-step over the two outputs.
+The reference uses schema v2, as does the traditional CNN reference. The
+same CLI accepts both these references and legacy v1 files. The
+reference's campaign fields still identify reproduction seeds 42-56 and the
+frozen revision from the CNN-LSTM backup's campaign specification. Original
+run numbers identify CSVs. The original seeds and their mapping are unknown.
+[Shared schema and offline analysis guide](opensarship_offline_analysis.md)
 
 The notebook gives representative test cross-entropy to six decimals and
-retains a normalized confusion matrix in cell 69. The other 14 runs have
-only overall test accuracy in the recovered records. Per-sample predictions
-and logits, original RNG states, and the exact historical NumPy/Pandas
-sorting environment could not be verified from the sources inspected.
-Correct counts outside the representative are inferred from the recorded
-percentages on the shared split. The audit relied on the saved records
-for test results and verified checkpoint filenames.
-
-## CSV SHA-256 fingerprints
-
-The hashes cover original file bytes, including their line endings.
-Names are relative to the experiment directory
-`models/Test models/hybrid_CNN_LSTM/` under the external OpenSARShip root.
-
-```text
-0092242a28eb35e8620abd669cc8554888aaa38d07c33496e4053abd862c931f  perf_distribution.csv
-2f98343cb23fb0070cc38bd372aeafa4fcf706176c26227e5e724f9538be8a75  loss_1.csv
-1d91e099a31d08aa786ca89bcbd00d38c29c4e04991ff40f1e06523bda1a305f  acc_1.csv
-2c5d83fc8abae56f134a199da0e4ec86fef28b9d75f7752dfc520125d70b9e38  time_1.csv
-dbc33f328897a81b8fd63aea3c678a07a56e3011549f4adee648b56b2e95e7f2  loss_2.csv
-8b2c188f0e59954f2fff109c861be60ff74b79c6d93e98c257d169e01a25047d  acc_2.csv
-8a2eaf316cfc70ef50a2e2c79a0657451341b9e28a02fd2dd685ad5f69f5ad4d  time_2.csv
-ece4ac0c23ff9eb3f1724e64124621a263070a4138c9af06d351b3433067094b  loss_3.csv
-a8341db935bf349c89fe7a17b42f8bd0257f61f4efcce2d883b8d1ca2ca54dca  acc_3.csv
-ff6aef72bf06aa3aa9ebb5837d9a77893c631be7470b27890ffa1c0249027d6b  time_3.csv
-e9bacbc52b730e611568d35cd67d525021e31048cd0a34657e9565103e6874d4  loss_4.csv
-bfb8c5fc7dc0c8b30d950ce039bf9ce166a507bb026cbec299cbd85bd0eac6e6  acc_4.csv
-663767885ba37e58f84fed4ec4029c98f9faa6ffe08a9ddb3907ff3e6c847cf6  time_4.csv
-74e23da0295324d93c9065b830ccf7059dab8105848310b084268a629faacc69  loss_5.csv
-5337d4975679adb772bf0c0a1c9b822d3362488cff4343c610dc0e115ccb3c3a  acc_5.csv
-fa6a48308b9d4a6e7a86f9c2cc6b4e7c5df0469100d44e28a6fab2c18b25cd0b  time_5.csv
-e788f40b82185735a5a54c7aa73a1ebf12cc5cb5649b7110f691d2e97257fc54  loss_6.csv
-6d6ec3860602dde79ccc9e2ece698f13ff8da717ab93fa608224da755e8396af  acc_6.csv
-9400dd5053d7b45886d2c3a8f849731c14046fcdc7c25bb309442d39bb868e7d  time_6.csv
-4b1fb63683ea0f0bf243db5a4e38513cb4ca1d15ff29b5a35ac7c713319c7de8  loss_7.csv
-c0ae6839a0351cce325155a0c801d25ae945610a688cd9ed9fd9835aa3cc0833  acc_7.csv
-fcb299c3f1902f6d567202739e44a728ba8c1a6adbbfcf6a5134796bd09d2d02  time_7.csv
-4d2cb8fcba353f29ed23ae5ae2079db3bf3e93cfd126273a326e4ef661e989b2  loss_8.csv
-20124a517d1017221efa96dbb6cab0a346092d791aa1d0bbdd0794f3ea4229d1  acc_8.csv
-597a4a9d010d1186a9c4721b1812221600071bae737226624689f3ae0924b8eb  time_8.csv
-4e2b7aff8c6b912c635bd3a3acf46203ac1c99750112c3b547172985ad53b4bc  loss_9.csv
-bb70cac55f181aff7eccb7c14933cc4ef71ad676fddac33fadcb290ff99d09df  acc_9.csv
-b7b6cdd167f730287677cee59a686d43cc8ae5aef93051a615be024e356facc6  time_9.csv
-c0e15e8e53d42e0fdfd18f6da1af68e07451dd967cc1774c719fafac49c5fa8a  loss_10.csv
-e5d8812d321104c8a582907251dedc66e573e529a97fae69394d4bfe45da43fa  acc_10.csv
-978faeb1c743196dc69683fb4f89bad4dd00cb8e376f58502e32b6b9a079c851  time_10.csv
-2f0b9c19399fbf90ce4945ae748bec9093e386d4349bc975d1be4acf31aa0ed0  loss_11.csv
-e42ec72b366c220c9e2c59d7146cead0cf5e7609a8916a65979cb2598c3a63f1  acc_11.csv
-ba3bf0dd7adf486703ba426f1b605017c7780a8a08cc6edeedd7c3ba426e43b6  time_11.csv
-f586c67271c64b4d75f43071964b749010d7ac856812c3ef2717643f76a5a219  loss_12.csv
-a520c24f90d2ff5870def690e1b1814493658693fa3f68b2051c52c772d09f24  acc_12.csv
-b1e1ce5d43642bed59818497638309c316f202d983248e62c38a544c6a72dc80  time_12.csv
-f29d95f62dc237a97026b61a64c9cab5aa26bd44fecedd1f8beb9ec8a62064c6  loss_13.csv
-bb04791b7974d70f2296c7663f8a1225a3a97d30c0864d87bb6e3fc844182308  acc_13.csv
-7e56b5121918948bc92f849f319c9ae9ec2c1aa139a7a017dcaef66847925625  time_13.csv
-6aa8c165c882b2fa38fa708a2f71de805549e8d97b752d52c79a95ade036e17c  loss_14.csv
-47768b84f91eee95c7a33e20cbb94b9876cca52549a8912f1821c82d78e4ae4b  acc_14.csv
-56e27b0604acbfd13eeaa543eb43e42b0342ee3053df985c1d92d2a43c3cd43a  time_14.csv
-94479f9bab4b14cfef684cd4ca110f8b0443bfbeaea63a3f3eb64db14141ed19  loss_15.csv
-93a4b5a7935b353b54cfc767ecbd3d72ed534d803bd255846cf01fb4d6f1edf0  acc_15.csv
-4f188553ff19ff04aca2ef6a0e29c0f59ae5d7749e40a620745c5acfda1b7771  time_15.csv
-```
+retains a normalized confusion matrix in cell 69. The row supports and
+printed precision uniquely determine the integer confusion counts now
+stored in the reference. The other 14 runs have only overall test accuracy
+in the recovered held-out records. Historical per-sample predictions and
+logits, original RNG states, and the exact historical NumPy/Pandas sorting
+environment could not be verified from the sources inspected. Correct counts
+are inferred from the recorded percentages on the shared split. The audit
+relied on the saved records for test results and verified checkpoint
+filenames.

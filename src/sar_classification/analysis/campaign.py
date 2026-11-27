@@ -68,6 +68,7 @@ def analyze(campaign_dir, historical_reference, output_dir, *, figures=False):
     provenance = {
         "schema_version": 1,
         **metadata,
+        "historical_reference_schema_version": reference["schema_version"],
         "historical_reference_sha256": fingerprint(historical_reference),
         "analysis_code": {
             "git": _git_info(),

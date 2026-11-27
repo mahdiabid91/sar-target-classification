@@ -169,8 +169,8 @@ RNG states and original weights were unavailable for a bitwise comparison.
 Exact repeatability was demonstrated only in the earlier paired 10-epoch
 pilots. Full-duration repeatability remains untested. Evaluation on the
 historical image-level split leaves generalization to unseen acquisition scenes
-unmeasured. Reproduction of the CNN-LSTM and the paper's other experiments
-is pending.
+unmeasured. Both OpenSARShip campaigns can now be analyzed offline.
+[Shared OpenSARShip analysis guide](opensarship_offline_analysis.md)
 
 ## Regenerate the analysis and figures
 
@@ -199,12 +199,18 @@ contains only the aggregate JSON and three selected SVGs.
 | --- | --- |
 | `per_run_results.csv` | One row per seed, in ascending order. `class_0_*`, `class_1_*` and `class_2_*` follow the class order in the aggregate JSON. |
 | `aggregate_statistics.json` | Campaign totals, descriptive statistics, units, per-class scores and exploratory groups. |
-| `historical_comparison.json` | Audited run observations, historical and reproduced accuracy distributions, percentage-point differences and epoch totals. |
+| `historical_comparison.json` | Audited run observations, historical and reproduced accuracy distributions, percentage-point differences, epoch totals and schema-v2 historical training statistics. |
 | `representative_experiment.json` | Selection rule, all accuracy ties, prior DGX NumPy observation, representative metrics and raw confusion counts. |
-| `provenance.json` | Experiment and analysis code revisions, input fingerprints, environments and validation results. |
+| `provenance.json` | Experiment and analysis code revisions, historical reference version, input fingerprints, environments and validation results. |
 | `figures/` | Eight PNGs and eight SVGs, covering accuracy distributions and seed results, stopping epochs, training curves, representative curves and confusion, class metrics, and test loss by stopping epoch. |
 
 Both training-loss plots use a symmetric-log scale with a linear region from
 zero to `1e-9` on the displayed nonnegative axis. Exactly zero is shown at zero
 and small positive losses retain their measured values. Raw predictions,
 checkpoints, histories, logs and dataset files reside with the external inputs.
+
+The schema-v2 reference records the exact training duration, best epoch, minimum
+training loss and two accuracy snapshots for all 15 historical CNN runs. It
+also records the 46 source CSV fingerprints and the run 11 confusion counts
+recovered from the notebook. Its exact duration of `1375.10400557518` seconds
+rounds to the value reported here. [Schema-v2 CNN reference](reference/opensarship_cnn.json)

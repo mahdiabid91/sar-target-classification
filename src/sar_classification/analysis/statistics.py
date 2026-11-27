@@ -16,6 +16,13 @@ RUN_METRICS = {
     "balanced_accuracy": "proportion",
 }
 CLASS_METRICS = ("precision", "recall", "f1")
+HISTORICAL_TRAINING_METRICS = {
+    "best_epoch": RUN_METRICS["best_epoch"],
+    "best_training_loss": RUN_METRICS["best_training_loss"],
+    "training_seconds": RUN_METRICS["training_seconds"],
+    "best_train_accuracy_pct": "percent",
+    "final_train_accuracy_pct": "percent",
+}
 
 
 def describe(values, unit):
@@ -111,6 +118,7 @@ def aggregate(runs, reference):
 def historical_comparison(runs, reference, historical):
     accuracy = describe((run["accuracy_pct"] for run in historical), "percent")
     reproduced = describe((run.accuracy_pct for run in runs), "percent")
+    durations = [run.get("training_seconds") for run in historical]
     return {
         "schema_version": 1,
         "historical_provenance": reference["provenance"],
@@ -124,6 +132,16 @@ def historical_comparison(runs, reference, historical):
             (run["stopping_epoch"] for run in historical), "epochs"
         ),
         "historical_total_epochs": sum(run["stopping_epoch"] for run in historical),
+        "historical_training_accuracy_samples": reference.get(
+            "training_accuracy_samples"
+        ),
+        **{
+            f"historical_{key}": describe((run.get(key) for run in historical), unit)
+            for key, unit in HISTORICAL_TRAINING_METRICS.items()
+        },
+        "historical_total_training_seconds": (
+            None if None in durations else sum(durations)
+        ),
         "reproduced_total_epochs": sum(run.stopping_epoch for run in runs),
     }
 

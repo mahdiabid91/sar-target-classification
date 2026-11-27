@@ -342,6 +342,14 @@ def generate_figures(directory, runs, historical, selected, summary):
             "test_loss_vs_stopping_epoch": _loss_vs_epochs(runs),
         }
         for name, figure in figures.items():
-            figure.savefig(directory / f"{name}.png", dpi=220)
-            figure.savefig(directory / f"{name}.svg", metadata={"Date": None})
+            architecture = summary["architecture"]
+            heading = figure.get_suptitle()
+            title = f"{architecture} · {heading or figure.axes[0].get_title()}"
+            figure.suptitle(title if heading else architecture, fontweight="bold")
+            figure.savefig(
+                directory / f"{name}.png", dpi=220, metadata={"Title": title}
+            )
+            figure.savefig(
+                directory / f"{name}.svg", metadata={"Title": title, "Date": None}
+            )
             figure.clear()

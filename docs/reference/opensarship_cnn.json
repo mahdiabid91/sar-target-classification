@@ -1,36 +1,212 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "dataset": "OpenSARShip",
   "architecture": "TraditionalCNN",
-  "provenance": "Transcribed from the Task 3.1 audit of recovered ENSTA OpenSARShip CNN experiment artifacts (historical training CSVs and evaluated results). The external source files were not reopened or independently revalidated for Task 7.4c. The representative loss and duration are approximate.",
-  "class_order": ["Cargo", "Bulk Carrier", "Container Ship"],
-  "test_class_support": {"Cargo": 31, "Bulk Carrier": 105, "Container Ship": 33},
+  "provenance": "Verified against the 46 original CSVs in OpenSARShip/models/Test models/trad_CNN and the archived PyTorch runner and notebook. Notebook cells 60 and 61 identify run 11 and supply its six-decimal test cross-entropy and normalized confusion matrix. The exact training duration comes from the final time CSV row. See docs/opensarship_offline_analysis.md.",
+  "class_order": [
+    "Cargo",
+    "Bulk Carrier",
+    "Container Ship"
+  ],
+  "test_class_support": {
+    "Cargo": 31,
+    "Bulk Carrier": 105,
+    "Container Ship": 33
+  },
   "runs": [
-    {"run": 1, "correct": 116, "stopping_epoch": 1444},
-    {"run": 2, "correct": 122, "stopping_epoch": 197},
-    {"run": 3, "correct": 119, "stopping_epoch": 1284},
-    {"run": 4, "correct": 115, "stopping_epoch": 1254},
-    {"run": 5, "correct": 120, "stopping_epoch": 90},
-    {"run": 6, "correct": 122, "stopping_epoch": 192},
-    {"run": 7, "correct": 120, "stopping_epoch": 1268},
-    {"run": 8, "correct": 116, "stopping_epoch": 1420},
-    {"run": 9, "correct": 118, "stopping_epoch": 2173},
-    {"run": 10, "correct": 113, "stopping_epoch": 1311},
-    {"run": 11, "correct": 118, "stopping_epoch": 1642},
-    {"run": 12, "correct": 122, "stopping_epoch": 92},
-    {"run": 13, "correct": 115, "stopping_epoch": 1265},
-    {"run": 14, "correct": 117, "stopping_epoch": 1485},
-    {"run": 15, "correct": 119, "stopping_epoch": 1268}
+    {
+      "run": 1,
+      "correct": 116,
+      "stopping_epoch": 1444,
+      "best_epoch": 1429,
+      "best_training_loss": 3.542623549639046e-10,
+      "training_seconds": 1213.3006439208984,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 2,
+      "correct": 122,
+      "stopping_epoch": 197,
+      "best_epoch": 182,
+      "best_training_loss": 0.01715034828763483,
+      "training_seconds": 164.92683601379395,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 99.10846710205078
+    },
+    {
+      "run": 3,
+      "correct": 119,
+      "stopping_epoch": 1284,
+      "best_epoch": 1269,
+      "best_training_loss": 0.0,
+      "training_seconds": 1074.7957813739777,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 4,
+      "correct": 115,
+      "stopping_epoch": 1254,
+      "best_epoch": 1239,
+      "best_training_loss": 0.0,
+      "training_seconds": 1045.6020936965942,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 5,
+      "correct": 120,
+      "stopping_epoch": 90,
+      "best_epoch": 75,
+      "best_training_loss": 0.015597976356700483,
+      "training_seconds": 70.39789938926697,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 94.65081787109375
+    },
+    {
+      "run": 6,
+      "correct": 122,
+      "stopping_epoch": 192,
+      "best_epoch": 177,
+      "best_training_loss": 0.011666232119432,
+      "training_seconds": 160.66377568244934,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 98.51411437988281
+    },
+    {
+      "run": 7,
+      "correct": 120,
+      "stopping_epoch": 1268,
+      "best_epoch": 1253,
+      "best_training_loss": 0.0,
+      "training_seconds": 1055.9464573860168,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 8,
+      "correct": 116,
+      "stopping_epoch": 1420,
+      "best_epoch": 1405,
+      "best_training_loss": 0.0,
+      "training_seconds": 1181.5642638206482,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 9,
+      "correct": 118,
+      "stopping_epoch": 2173,
+      "best_epoch": 2158,
+      "best_training_loss": 0.0,
+      "training_seconds": 1730.6432025432587,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 10,
+      "correct": 113,
+      "stopping_epoch": 1311,
+      "best_epoch": 1296,
+      "best_training_loss": 1.771311774819523e-10,
+      "training_seconds": 1092.560801267624,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 11,
+      "correct": 118,
+      "stopping_epoch": 1642,
+      "best_epoch": 1627,
+      "best_training_loss": 3.542623549639046e-10,
+      "training_seconds": 1375.10400557518,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 12,
+      "correct": 122,
+      "stopping_epoch": 92,
+      "best_epoch": 77,
+      "best_training_loss": 0.01370943756151341,
+      "training_seconds": 72.15965867042542,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 94.65081787109375
+    },
+    {
+      "run": 13,
+      "correct": 115,
+      "stopping_epoch": 1265,
+      "best_epoch": 1250,
+      "best_training_loss": 0.0,
+      "training_seconds": 1059.6046133041382,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 14,
+      "correct": 117,
+      "stopping_epoch": 1485,
+      "best_epoch": 1470,
+      "best_training_loss": 0.0,
+      "training_seconds": 1222.0903062820435,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    },
+    {
+      "run": 15,
+      "correct": 119,
+      "stopping_epoch": 1268,
+      "best_epoch": 1253,
+      "best_training_loss": 3.542623549639046e-10,
+      "training_seconds": 1060.4214696884155,
+      "best_train_accuracy_pct": 100.0,
+      "final_train_accuracy_pct": 100.0
+    }
   ],
   "representative": {
     "run": 11,
     "best_epoch": 1627,
     "test_cross_entropy": 6.965834,
-    "training_seconds": 1375.104,
-    "trainable_parameters": 10020931
+    "training_seconds": 1375.10400557518,
+    "trainable_parameters": 10020931,
+    "confusion_matrix": [
+      [
+        10,
+        20,
+        1
+      ],
+      [
+        9,
+        89,
+        7
+      ],
+      [
+        1,
+        13,
+        19
+      ]
+    ]
   },
   "campaign": {
-    "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ],
     "experiment_revision": "dfbae12f3a3df3017214ada9c6cdcecd21563ecd",
     "numpy_selection_observation": {
       "expression": "i_median = np.argsort(test_perf)[len(test_perf) // 2]",
@@ -38,5 +214,54 @@
       "observed_seed": 56,
       "platform": "NVIDIA DGX Spark"
     }
+  },
+  "training_accuracy_samples": 673,
+  "source_csv_sha256": {
+    "models/Test models/trad_CNN/perf_distribution.csv": "e62681042ebc5056f8dc43b51667fb02f2df99fa293f6659ec7fed980071f8aa",
+    "models/Test models/trad_CNN/loss_1.csv": "6eec9f61858d6b9510a49b586a445a892bbcf25393aaf6feadc7004bb7504b5f",
+    "models/Test models/trad_CNN/acc_1.csv": "35e9f23ff38f11106122d164e10232a61dc5c468d1b650464f075008bcfb9bcd",
+    "models/Test models/trad_CNN/time_1.csv": "f627a1b7a02903b93b555983ebcb4b951dfab4a4a2a3226c163399d7c89ca284",
+    "models/Test models/trad_CNN/loss_2.csv": "fbb67ddbd81ef6faf85648be3db64c727640da76c4e75ee8f7ee5ab0f1c979f2",
+    "models/Test models/trad_CNN/acc_2.csv": "849091245a5b01025576151e2ad6356ade8e3ea30a6e1123cfe2afa14cf727f1",
+    "models/Test models/trad_CNN/time_2.csv": "240aa0da8980ad64cf29066db300f6c12f8aaa1fe68aace0e27977c4432e205b",
+    "models/Test models/trad_CNN/loss_3.csv": "652ec66a70aad3f89b68cb5350ef93a4e2c486530658d2168721b82b97d80104",
+    "models/Test models/trad_CNN/acc_3.csv": "c88cf17182372c3ef9a4cc0bb4922fd3bfca36b8e90b61a87630d8197e4f519d",
+    "models/Test models/trad_CNN/time_3.csv": "54d119ebd4e7a6dc0c2e7b1b6528fc18f3e531c4cd48006371ffc8d81ba6df00",
+    "models/Test models/trad_CNN/loss_4.csv": "1a52a7267ab4ac2c56f979b1c420a3d19151abb1f929c9aa012499c496fa6c04",
+    "models/Test models/trad_CNN/acc_4.csv": "d960451c64ea172734ab380fb1fbc150c613ce739b1cfda8eaff145b81b18a20",
+    "models/Test models/trad_CNN/time_4.csv": "fad6cb208f95caa53e37a663f6b9b0988b22882464b05d94cce07bdc28ea5618",
+    "models/Test models/trad_CNN/loss_5.csv": "d4f9791135007e550e91c9a71dda046ac927aaec57bb97f5e6b2e8a2b1d6397c",
+    "models/Test models/trad_CNN/acc_5.csv": "85463cc9b4c397650d2604284dfc64edd8179a8838b85ca37fdcb880e9392b26",
+    "models/Test models/trad_CNN/time_5.csv": "5f30e54fd5e6ce2f454703bf51b0c50f5a134f8b390acf0c876c298527f91d7e",
+    "models/Test models/trad_CNN/loss_6.csv": "00686ae00784a880f42427f829d540ba74e068fc3decf6c97e3b91ea393b376c",
+    "models/Test models/trad_CNN/acc_6.csv": "40b14a572cbd66dce8b834b5b94e70307ba3c42400423f42f91ea27b6e5f811a",
+    "models/Test models/trad_CNN/time_6.csv": "514bfa0362ea357189fa407fa12ec7615e65aab06886d4b9fe101ed39afc6b9a",
+    "models/Test models/trad_CNN/loss_7.csv": "bf59a47defe9ecc815435a7f2bb332cfd14da9d1b2fdccfa88ff6872ef185611",
+    "models/Test models/trad_CNN/acc_7.csv": "a4e7c52c522599f640ba23f1e0f6776578ed2534b2459c6070e59d141972df66",
+    "models/Test models/trad_CNN/time_7.csv": "6f3612a2ccb8f6e2a115cbc500f61fea3e43a04ef54c34c817088f90624579d7",
+    "models/Test models/trad_CNN/loss_8.csv": "51bc0b644edee9ec258ff4e0918f5c4313b0eaaa765af3b28a3ca5335a4b02ce",
+    "models/Test models/trad_CNN/acc_8.csv": "8fd661712f11c3b8ffebc9521ead01541c2d5087ff1e8eb484f1e6df1deace45",
+    "models/Test models/trad_CNN/time_8.csv": "3435cbd68f4812d27be85dab336fd0d2087e9e6818ac4f1cd5f6f1418c0dde71",
+    "models/Test models/trad_CNN/loss_9.csv": "543b75c7a685c305c3b3e5521282768e4e74389b9da68777e1595b52a7d5a691",
+    "models/Test models/trad_CNN/acc_9.csv": "9231174bf080f748d219c95e70e49b43c3dce3b1ac916dc803de331b7ba21d23",
+    "models/Test models/trad_CNN/time_9.csv": "1e70037a84785b86e9392ad13d599ff1424d2039e91a006f4dc1229396aeefa4",
+    "models/Test models/trad_CNN/loss_10.csv": "3640a51516189f7ee9c82df63e2c18be8e5c334b85875cf53efa3a4bd0d154eb",
+    "models/Test models/trad_CNN/acc_10.csv": "6c7c59bdd29eb7d4bf6541bd6934f187d765bbfffc9ed635fb5110f6f605d454",
+    "models/Test models/trad_CNN/time_10.csv": "96349c202c9ef8ef6c0f3f0626db12964765e70960eeb4574057f05da021adfb",
+    "models/Test models/trad_CNN/loss_11.csv": "f0e2b2bce9774bed7ac894cc1197357e597760bf5d2e4641e79bca78765515d4",
+    "models/Test models/trad_CNN/acc_11.csv": "24c93bc12021813f472802825bc3e143d061b56c2ada14fc6319d2e863a08081",
+    "models/Test models/trad_CNN/time_11.csv": "39f188a6665544daf68129556da724ce450c22cacb7eb2db7a94918b5629386b",
+    "models/Test models/trad_CNN/loss_12.csv": "2a9658655dfe2bc1af2310c3abe867d0146c344d62983125c56c5c39053ad015",
+    "models/Test models/trad_CNN/acc_12.csv": "cbd2bec19ee1e8094cafaeaeba0aca12a0f4cbfbfafe5373aa85b241df6df639",
+    "models/Test models/trad_CNN/time_12.csv": "6a255998ac6699192a1a887751b0c592cac69a5394256ed35f7993e0a194b57f",
+    "models/Test models/trad_CNN/loss_13.csv": "fb7ebd6701779fb1481a2a8ac562368db4fe6970adb4ae7b54bf72ee01d40649",
+    "models/Test models/trad_CNN/acc_13.csv": "8d8df3ed83d7cab9d5e80f78528a29aeaaae22b210ad0d9a940c956b9d98635b",
+    "models/Test models/trad_CNN/time_13.csv": "9f7771f07ce5c8afb0538a2df3328c706a8f729748aa1279cc5411f084b957c5",
+    "models/Test models/trad_CNN/loss_14.csv": "01e673a0ed76beac85a6d6c4d17e4c90295cdca88963297ae128d8ca16710dfd",
+    "models/Test models/trad_CNN/acc_14.csv": "f7d7e1bb37a2dc03dd1d304e05cd9d424089ed7beb9db6b29eac019bc69bdbb0",
+    "models/Test models/trad_CNN/time_14.csv": "82096cae1cd38058616997f84d6cc31969951bfb5d9cd012df456f463d87a7d2",
+    "models/Test models/trad_CNN/loss_15.csv": "a0ff8771e4be6396830238f024a68893bb1c5728ae5ff9f3847118c60649024d",
+    "models/Test models/trad_CNN/acc_15.csv": "3378804f19f9eeae04882ac97adafa21635690daa320feea4d05652653e819a3",
+    "models/Test models/trad_CNN/time_15.csv": "43aeda486ae2ef4c0483284f3c6b4cb97c57ed4d7c094223e244fcf56027b69a"
   }
 }

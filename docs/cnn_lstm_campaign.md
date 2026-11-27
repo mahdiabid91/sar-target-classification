@@ -277,7 +277,7 @@ also checks the evaluation reports against their prediction CSVs.
   Summarize test accuracy with median, mean, sample standard deviation,
   minimum and maximum. Report training-duration summaries and total
   training time.
-- Select the historical representative by ordering seeds ascending, then
+- Select the reproduced representative by ordering seeds ascending, then
   stably sorting by test correct count ascending. Select zero-based index
   `15 // 2` (7), and report the seeds tied at that accuracy. This rule uses
   the test set to choose reporting artifacts. Deployment-model selection
@@ -290,8 +290,8 @@ also checks the evaluation reports against their prediction CSVs.
   reproduced CNN on the same image-level split. The published CNN-LSTM
   representative target is 70.41%, or 119 of 169 correct. Run acceptance
   depends on provenance and artifact validation regardless of test accuracy.
-- Recover and verify the historical hybrid per-run values before creating
-  the reference JSON and running offline comparative analysis. Report any
-  corrected methodology as a separate experiment. The historical results
-  use a split with acquisition-scene overlap and a test-ranked
-  representative. [Reproduction methodology](reproduction_protocol.md) · [Completed CNN results](cnn_reproduction_results.md)
+- Use the verified historical hybrid per-run values in the schema-v2 reference
+  for offline comparative analysis. Report any corrected methodology as a
+  separate experiment. The historical results use a split with
+  acquisition-scene overlap and a test-ranked
+  representative. [Shared offline analysis guide](opensarship_offline_analysis.md) · [Reproduction methodology](reproduction_protocol.md) · [Completed CNN results](cnn_reproduction_results.md)
