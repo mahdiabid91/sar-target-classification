@@ -27,6 +27,7 @@ class HybridCNNLSTM(nn.Module):
         dense_hidden_size: int = 128,
         num_classes: int = 3,
         dropout: float = 0.5,
+        dtype: torch.dtype | None = None,
     ) -> None:
         super().__init__()
         _positive_integer("in_channels", in_channels)
@@ -42,18 +43,24 @@ class HybridCNNLSTM(nn.Module):
         first, second, third = conv_channels
         kernel1, kernel2, kernel3 = kernel_sizes
         # Preserve the archive's native initialization and parameter creation order.
-        self.conv1 = nn.Conv2d(in_channels, first, kernel1, padding=kernel1 // 2)
-        self.conv2 = nn.Conv2d(first, second, kernel2, padding=kernel2 // 2)
-        self.conv3 = nn.Conv2d(second, third, kernel3, padding=kernel3 // 2)
+        self.conv1 = nn.Conv2d(
+            in_channels, first, kernel1, padding=kernel1 // 2, dtype=dtype
+        )
+        self.conv2 = nn.Conv2d(
+            first, second, kernel2, padding=kernel2 // 2, dtype=dtype
+        )
+        self.conv3 = nn.Conv2d(
+            second, third, kernel3, padding=kernel3 // 2, dtype=dtype
+        )
         self.relu = nn.ReLU()
         self.maxpool = nn.MaxPool2d(kernel_size=4, stride=4)
         # The archived LSTM passed dropout=0.5, which has no effect with one layer.
         self.lstm = nn.LSTM(
-            input_size=4, hidden_size=lstm_hidden_size, batch_first=True
+            input_size=4, hidden_size=lstm_hidden_size, batch_first=True, dtype=dtype
         )
         self.dropout = nn.Dropout(dropout)
-        self.fc1 = nn.Linear(third * lstm_hidden_size, dense_hidden_size)
-        self.fc2 = nn.Linear(dense_hidden_size, num_classes)
+        self.fc1 = nn.Linear(third * lstm_hidden_size, dense_hidden_size, dtype=dtype)
+        self.fc2 = nn.Linear(dense_hidden_size, num_classes, dtype=dtype)
 
     def init_state(self, batch_size: int) -> RecurrentState:
         """Create fresh zero hidden and cell tensors on the LSTM's device and dtype."""

@@ -18,7 +18,13 @@ from ._campaign_artifacts import fingerprint, json_record, validate_artifacts
 from ._campaign_lock import campaign_lock, start_trainer
 from .data.manifests import read_opensarship_torch_partition
 from .training.checkpoint import write_json
-from .training.config import Experiment, _check_keys, _unique_object, load_config
+from .training.config import (
+    Experiment,
+    _check_keys,
+    _unique_object,
+    load_config,
+    require_legacy_config,
+)
 from .training.runtime import ordered_identifier_digest
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -132,6 +138,7 @@ def load_campaign(path):
             "training_config must refer to a file within the config directory"
         )
     config = load_config(training_path)
+    require_legacy_config(config)
     if (
         type(data["max_epochs"]) is not int
         or data["max_epochs"] != config.protocol.max_epochs
@@ -586,6 +593,7 @@ def _continue(campaign, bundle, root, status_path, status, lock, provenance, ret
 
 
 def run_campaign(campaign, bundle, root, *, retry=None):
+    require_legacy_config(campaign.config)
     bundle, root = Path(bundle).resolve(), Path(root).resolve()
     _check_locations(campaign, bundle, root)
     provenance = _provenance(campaign, bundle)

@@ -13,7 +13,7 @@ from sar_classification.data.dataset import OpenSARShipDataset
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 
 from .checkpoint import new_directory, restore_checkpoint, save_checkpoint, write_json
-from .config import load_config
+from .config import load_config, require_legacy_config
 from .control import LossControl
 from .engine import evaluate, evaluate_recurrent, train_epoch, train_recurrent_epoch
 from .metrics import classification_metrics
@@ -52,6 +52,7 @@ def _input_record(dataset_root, archive_root, dataset):
 
 
 def train_experiment(config, dataset_root, archive_root):
+    require_legacy_config(config)
     run = new_directory(config.execution.output_dir, dataset_root, archive_root)
     summary = {
         "status": "running",
@@ -177,6 +178,7 @@ def evaluate_experiment(run, dataset_root, archive_root, *, device=None, workers
     if summary["status"] != "completed":
         raise ValueError("Evaluation requires a completed training run")
     config = load_config(run / "config.json")
+    require_legacy_config(config)
     recurrent = config.model.architecture == "HybridCNNLSTM"
     if recurrent and device is None:
         device = "cpu"

@@ -10,6 +10,7 @@ from torch.utils.data import BatchSampler, RandomSampler, SequentialSampler
 from sar_classification.models import HybridCNNLSTM
 
 from .metrics import expected_recurrent_training_samples
+from .precision import model_dtype
 
 
 @dataclass(frozen=True)
@@ -240,6 +241,12 @@ def _real_batches(loader, policy, batch_size, ignore_index):
         yield images, labels
 
 
+def _transfer_images(images, device, dtype):
+    if dtype is not None and images.is_floating_point():
+        return images.to(device=device, dtype=dtype)
+    return images.to(device)
+
+
 def _train_batches(
     model,
     loader,
@@ -250,6 +257,7 @@ def _train_batches(
     *,
     samples=None,
     ignore_index=None,
+    feature_dtype=None,
 ):
     batch_size, processed = _batch_plan(loader, policy, samples)
     forward = _BatchForward(model, policy, batch_size, training=True)
@@ -257,7 +265,10 @@ def _train_batches(
     totals = _Totals()
     batches = _real_batches(loader, policy, batch_size, ignore_index)
     for batch, (images, labels) in enumerate(batches, 1):
-        images, labels = images.to(device), labels.to(device)
+        images, labels = (
+            _transfer_images(images, device, feature_dtype),
+            labels.to(device),
+        )
         optimizer.zero_grad(set_to_none=False)
         _update_batch(forward(images), labels, criterion, optimizer, totals, batch)
     if samples is None:
@@ -317,27 +328,35 @@ def train_epoch_with_policy(
         policy,
         samples=len(loader.dataset),
         ignore_index=ignore_index,
+        feature_dtype=model_dtype(model),
     )
 
 
-def _evaluation_outputs(model, loader, device, policy, batch_size, ignore_index):
+def _evaluation_outputs(
+    model, loader, device, policy, batch_size, ignore_index, feature_dtype
+):
     forward = _BatchForward(model, policy, batch_size, training=False)
     for images, labels in _real_batches(loader, policy, batch_size, ignore_index):
         if forward.recurrent:
-            logits = forward(images.to(device))
+            logits = forward(_transfer_images(images, device, feature_dtype))
             yield labels.to(device), logits
         else:
-            yield labels.to(device), forward(images.to(device))
+            yield (
+                labels.to(device),
+                forward(_transfer_images(images, device, feature_dtype)),
+            )
 
 
-def _evaluate_batches(model, loader, criterion, device, policy, *, ignore_index=None):
+def _evaluate_batches(
+    model, loader, criterion, device, policy, *, ignore_index=None, feature_dtype=None
+):
     samples = len(loader.dataset)
     batch_size, processed = _batch_plan(loader, policy, samples)
     model.eval()
     totals = _Totals()
     targets, predictions = [], []
     labeled_outputs = _evaluation_outputs(
-        model, loader, device, policy, batch_size, ignore_index
+        model, loader, device, policy, batch_size, ignore_index, feature_dtype
     )
     for batch, (labels, output) in enumerate(labeled_outputs, 1):
         value = _check_loss(criterion(output, labels), batch, "evaluation")
@@ -382,5 +401,11 @@ def evaluate_with_policy(
     ignore_index = _policy_ignore_index(criterion)
     _require_policy_loader(model, loader, policy, training=False)
     return _evaluate_batches(
-        model, loader, criterion, device, policy, ignore_index=ignore_index
+        model,
+        loader,
+        criterion,
+        device,
+        policy,
+        ignore_index=ignore_index,
+        feature_dtype=model_dtype(model),
     )

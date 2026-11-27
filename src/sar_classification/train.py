@@ -5,7 +5,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from .training.config import load_config
+from .training.config import load_config, require_legacy_config
 from .training.experiment import train_experiment
 
 
@@ -29,6 +29,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     config = load_config(args.config)
+    require_legacy_config(config)
     execution = replace(
         config.execution,
         **{

@@ -32,6 +32,7 @@ class TraditionalCNN(nn.Module):
         kernel_sizes: tuple[int, int, int] = (20, 20, 20),
         hidden_dims: tuple[int, int] = (256, 128),
         num_classes: int = 3,
+        dtype: torch.dtype | None = None,
     ) -> None:
         super().__init__()
         _positive_integer("in_channels", in_channels)
@@ -45,14 +46,20 @@ class TraditionalCNN(nn.Module):
         kernel1, kernel2, kernel3 = kernel_sizes
         hidden1, hidden2 = hidden_dims
         # Native Conv2d and Linear initialization matches the archived constructors.
-        self.conv1 = nn.Conv2d(in_channels, first, kernel1, padding=kernel1 // 2)
-        self.conv2 = nn.Conv2d(first, second, kernel2, padding=kernel2 // 2)
-        self.conv3 = nn.Conv2d(second, third, kernel3, padding=kernel3 // 2)
+        self.conv1 = nn.Conv2d(
+            in_channels, first, kernel1, padding=kernel1 // 2, dtype=dtype
+        )
+        self.conv2 = nn.Conv2d(
+            first, second, kernel2, padding=kernel2 // 2, dtype=dtype
+        )
+        self.conv3 = nn.Conv2d(
+            second, third, kernel3, padding=kernel3 // 2, dtype=dtype
+        )
         self.relu = nn.ReLU()
         self.maxpool = nn.MaxPool2d(kernel_size=4, stride=4)
-        self.fc1 = nn.Linear(third * 2 * 2, hidden1)
-        self.fc2 = nn.Linear(hidden1, hidden2)
-        self.fc3 = nn.Linear(hidden2, num_classes)
+        self.fc1 = nn.Linear(third * 2 * 2, hidden1, dtype=dtype)
+        self.fc2 = nn.Linear(hidden1, hidden2, dtype=dtype)
+        self.fc3 = nn.Linear(hidden2, num_classes, dtype=dtype)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         """Return unnormalized classification logits for a batch of CHW patches."""
