@@ -1,14 +1,67 @@
-"""Ordered, sample-weighted epoch metrics. Accuracy is expressed in percent."""
+"""Batch execution and sample-weighted epoch metrics for both architectures."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Literal
 
 import torch
-from torch.utils.data import BatchSampler, SequentialSampler
+from torch.utils.data import BatchSampler, RandomSampler, SequentialSampler
 
 from sar_classification.models import HybridCNNLSTM
 
 from .metrics import expected_recurrent_training_samples
+
+
+@dataclass(frozen=True)
+class ExecutionPolicy:
+    """One phase's recurrent state, batch tail and metric normalization."""
+
+    recurrent_state: Literal["independent_image", "batch_slot_carry"] = (
+        "independent_image"
+    )
+    batch_tail: Literal["process", "skip", "pad_then_slice"] = "process"
+    loss_denominator: Literal["processed_samples", "partition_size"] = (
+        "processed_samples"
+    )
+    accuracy_arithmetic: Literal["integer_counts", "historical_float32"] = (
+        "integer_counts"
+    )
+
+    def __post_init__(self):
+        if self.recurrent_state not in ("independent_image", "batch_slot_carry"):
+            raise ValueError("Unknown recurrent_state policy")
+        if self.batch_tail not in ("process", "skip", "pad_then_slice"):
+            raise ValueError("Unknown batch_tail policy")
+        if self.loss_denominator not in ("processed_samples", "partition_size"):
+            raise ValueError("Unknown loss_denominator policy")
+        if self.accuracy_arithmetic not in ("integer_counts", "historical_float32"):
+            raise ValueError("Unknown accuracy_arithmetic policy")
+        if self.recurrent_state == "batch_slot_carry" and self.batch_tail == "process":
+            raise ValueError("Batch slot carry requires fixed-size forwards")
+        if (
+            self.batch_tail == "pad_then_slice"
+            and self.recurrent_state != "batch_slot_carry"
+        ):
+            raise ValueError("Padding requires batch slot carry")
+
+
+_COMPLETE = ExecutionPolicy()
+_HISTORICAL_CNN_TRAIN = ExecutionPolicy(accuracy_arithmetic="historical_float32")
+_HISTORICAL_RECURRENT_TRAIN = ExecutionPolicy(
+    "batch_slot_carry", "skip", "partition_size", "historical_float32"
+)
+_HISTORICAL_RECURRENT_EVAL = ExecutionPolicy("batch_slot_carry", "pad_then_slice")
+
+
+@dataclass(frozen=True)
+class MetricAccounting:
+    """Real-row totals and the normalization applied to one phase."""
+
+    weighted_loss_sum: float
+    processed_samples: int
+    correct_predictions: int
+    expected_samples: int
+    loss_denominator: int
 
 
 @dataclass(frozen=True)
@@ -17,6 +70,7 @@ class EpochMetrics:
     accuracy_pct: float
     samples: int
     correct: int
+    accounting: MetricAccounting | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -38,21 +92,33 @@ class _Totals:
         self.samples += size
         self.correct += (predicted == labels).sum().item()
 
-    def finish(self, expected_processed, *, loss_denominator, training=False):
+    def finish(self, expected_samples, expected_processed, policy):
         if not self.samples or self.samples != expected_processed:
             raise ValueError(
                 f"Processed {self.samples} samples, expected {expected_processed}"
             )
         accuracy = 100 * self.correct / self.samples
-        if training:
+        if policy.accuracy_arithmetic == "historical_float32":
             # The archive cast the training count to float32 before division.
             count = torch.tensor(self.correct, dtype=torch.float32)
             accuracy = (100 * count / self.samples).item()
+        denominator = (
+            expected_samples
+            if policy.loss_denominator == "partition_size"
+            else self.samples
+        )
         return EpochMetrics(
-            self.weighted_loss / loss_denominator,
+            self.weighted_loss / denominator,
             accuracy,
             self.samples,
             self.correct,
+            MetricAccounting(
+                self.weighted_loss,
+                self.samples,
+                self.correct,
+                expected_samples,
+                denominator,
+            ),
         )
 
 
@@ -86,21 +152,134 @@ def _retains_ordered_samples(loader):
     )
 
 
+def _policy_ignore_index(criterion):
+    _require_batch_mean(criterion)
+    if isinstance(criterion, torch.nn.CrossEntropyLoss):
+        if criterion.weight is not None:
+            raise ValueError("Sample-weighted metrics require unweighted cross-entropy")
+        return criterion.ignore_index
+    return None
+
+
+def _require_policy_loader(model, loader, policy, *, training):
+    if not isinstance(policy, ExecutionPolicy):
+        raise TypeError("policy must be an ExecutionPolicy")
+    if not isinstance(model, HybridCNNLSTM) and policy.batch_tail != "process":
+        raise ValueError("Fixed-size tail policies require HybridCNNLSTM")
+    if training and policy.batch_tail == "pad_then_slice":
+        raise ValueError("Padding is only supported for evaluation")
+    if not len(loader.dataset):
+        raise ValueError("Execution requires a nonempty dataset")
+    if training and policy.recurrent_state == "independent_image":
+        batches = loader.batch_sampler
+        if (
+            type(batches) is BatchSampler
+            and not batches.drop_last
+            and type(batches.sampler) is RandomSampler
+            and not batches.sampler.replacement
+            and len(batches.sampler) == len(loader.dataset)
+        ):
+            return
+    if not _retains_ordered_samples(loader):
+        raise ValueError("Execution requires a sequential loader retaining every row")
+
+
+class _BatchForward:
+    def __init__(self, model, policy, batch_size, *, training):
+        self.model = model
+        self.recurrent = isinstance(model, HybridCNNLSTM)
+        self.pad = policy.batch_tail == "pad_then_slice"
+        self.batch_size = batch_size
+        self.training = training
+        self.state = (
+            model.init_state(batch_size)
+            if policy.recurrent_state == "batch_slot_carry"
+            else None
+        )
+
+    def __call__(self, images):
+        if not self.recurrent:
+            return self.model(images)
+        if self.state is None:
+            logits, _ = self.model(images)
+            return logits
+        real_count = images.size(0)
+        if self.pad and real_count < self.batch_size:
+            padding = images.new_zeros(
+                (self.batch_size - real_count, *images.shape[1:])
+            )
+            images = torch.cat((images, padding), dim=0)
+        logits, state = self.model(images, self.state)
+        # Detach before backward while retaining the forward's state values.
+        self.state = (
+            tuple(tensor.detach() for tensor in state) if self.training else state
+        )
+        return logits[:real_count] if self.pad else logits
+
+
+def _batch_plan(loader, policy, samples):
+    if policy.batch_tail == "process":
+        return None, samples
+    batch_size = loader.batch_sampler.batch_size
+    if policy.batch_tail == "skip":
+        return batch_size, expected_recurrent_training_samples(samples, batch_size)
+    return batch_size, samples
+
+
+def _real_batches(loader, policy, batch_size, ignore_index):
+    for images, labels in loader:
+        if policy.batch_tail == "skip" and images.size(0) != batch_size:
+            continue
+        if ignore_index is not None:
+            if labels.ndim != 1 or labels.dtype != torch.long:
+                raise ValueError("Cross-entropy targets must be integer class indices")
+            if (labels == ignore_index).any().item():
+                raise ValueError(
+                    "Sample-weighted metrics require scoring every processed label"
+                )
+        yield images, labels
+
+
+def _train_batches(
+    model,
+    loader,
+    criterion,
+    optimizer,
+    device,
+    policy,
+    *,
+    samples=None,
+    ignore_index=None,
+):
+    batch_size, processed = _batch_plan(loader, policy, samples)
+    forward = _BatchForward(model, policy, batch_size, training=True)
+    model.train()
+    totals = _Totals()
+    batches = _real_batches(loader, policy, batch_size, ignore_index)
+    for batch, (images, labels) in enumerate(batches, 1):
+        images, labels = images.to(device), labels.to(device)
+        optimizer.zero_grad(set_to_none=False)
+        _update_batch(forward(images), labels, criterion, optimizer, totals, batch)
+    if samples is None:
+        samples = processed = len(loader.sampler)
+    return totals.finish(samples, processed, policy)
+
+
 def train_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
-    """Train on every sampled row. The criterion must return a scalar batch mean."""
+    """Train on every sampled row with historical CNN accuracy arithmetic."""
     if isinstance(model, HybridCNNLSTM):
         raise TypeError("HybridCNNLSTM training requires train_recurrent_epoch")
     _require_batch_mean(criterion)
     if loader.drop_last:
         raise ValueError("Historical CNN training must retain the final batch")
-    model.train()
-    totals = _Totals()
-    for batch, (images, labels) in enumerate(loader, 1):
-        images, labels = images.to(device), labels.to(device)
-        optimizer.zero_grad(set_to_none=False)
-        _update_batch(model(images), labels, criterion, optimizer, totals, batch)
-    samples = len(loader.sampler)
-    return totals.finish(samples, loss_denominator=samples, training=True)
+    return _train_batches(
+        model,
+        loader,
+        criterion,
+        optimizer,
+        device,
+        _HISTORICAL_CNN_TRAIN,
+    )
 
 
 def train_recurrent_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
@@ -112,36 +291,61 @@ def train_recurrent_epoch(model, loader, criterion, optimizer, device) -> EpochM
         raise ValueError(
             "Hybrid training requires a sequential loader retaining every row"
         )
-    batch_size = loader.batch_sampler.batch_size
-    dataset_size = len(loader.dataset)
-    processed = expected_recurrent_training_samples(dataset_size, batch_size)
-    state = model.init_state(batch_size)
-    model.train()
-    totals = _Totals()
-    for batch, (images, labels) in enumerate(loader, 1):
-        if images.size(0) != batch_size:
-            continue
-        images, labels = images.to(device), labels.to(device)
-        optimizer.zero_grad(set_to_none=False)
-        output, state = model(images, state)
-        # Carry the forward's values into the next batch without retaining its graph.
-        state = tuple(tensor.detach() for tensor in state)
-        _update_batch(output, labels, criterion, optimizer, totals, batch)
-    return totals.finish(processed, loss_denominator=dataset_size, training=True)
+    return _train_batches(
+        model,
+        loader,
+        criterion,
+        optimizer,
+        device,
+        _HISTORICAL_RECURRENT_TRAIN,
+        samples=len(loader.dataset),
+    )
 
 
-def _evaluate_batches(labeled_outputs, criterion, samples):
+def train_epoch_with_policy(
+    model, loader, criterion, optimizer, device, *, policy: ExecutionPolicy
+) -> EpochMetrics:
+    """Train one phase using complete-partition coverage and explicit tail rules."""
+    ignore_index = _policy_ignore_index(criterion)
+    _require_policy_loader(model, loader, policy, training=True)
+    return _train_batches(
+        model,
+        loader,
+        criterion,
+        optimizer,
+        device,
+        policy,
+        samples=len(loader.dataset),
+        ignore_index=ignore_index,
+    )
+
+
+def _evaluation_outputs(model, loader, device, policy, batch_size, ignore_index):
+    forward = _BatchForward(model, policy, batch_size, training=False)
+    for images, labels in _real_batches(loader, policy, batch_size, ignore_index):
+        if forward.recurrent:
+            logits = forward(images.to(device))
+            yield labels.to(device), logits
+        else:
+            yield labels.to(device), forward(images.to(device))
+
+
+def _evaluate_batches(model, loader, criterion, device, policy, *, ignore_index=None):
+    samples = len(loader.dataset)
+    batch_size, processed = _batch_plan(loader, policy, samples)
+    model.eval()
     totals = _Totals()
     targets, predictions = [], []
+    labeled_outputs = _evaluation_outputs(
+        model, loader, device, policy, batch_size, ignore_index
+    )
     for batch, (labels, output) in enumerate(labeled_outputs, 1):
         value = _check_loss(criterion(output, labels), batch, "evaluation")
         predicted = output.argmax(1)
         totals.add(value, predicted, labels)
         targets.extend(labels.tolist())
         predictions.extend(predicted.tolist())
-    return Evaluation(
-        totals.finish(samples, loss_denominator=samples), targets, predictions
-    )
+    return Evaluation(totals.finish(samples, processed, policy), targets, predictions)
 
 
 @torch.inference_mode()
@@ -152,24 +356,7 @@ def evaluate(model, loader, criterion, device) -> Evaluation:
     _require_batch_mean(criterion)
     if not _retains_ordered_samples(loader):
         raise ValueError("Evaluation requires a sequential loader retaining every row")
-    model.eval()
-    batches = (
-        (labels.to(device), model(images.to(device))) for images, labels in loader
-    )
-    return _evaluate_batches(batches, criterion, len(loader.dataset))
-
-
-def _recurrent_test_batches(model, loader, device):
-    batch_size = loader.batch_sampler.batch_size
-    state = model.init_state(batch_size)
-    for images, labels in loader:
-        images = images.to(device)
-        real_count = images.size(0)
-        if real_count < batch_size:
-            padding = images.new_zeros((batch_size - real_count, *images.shape[1:]))
-            images = torch.cat((images, padding), dim=0)
-        logits, state = model(images, state)
-        yield labels.to(device), logits[:real_count]
+    return _evaluate_batches(model, loader, criterion, device, _COMPLETE)
 
 
 @torch.inference_mode()
@@ -180,10 +367,20 @@ def evaluate_recurrent(model, loader, criterion, device) -> Evaluation:
     _require_batch_mean(criterion)
     if not _retains_ordered_samples(loader):
         raise ValueError("Evaluation requires a sequential loader retaining every row")
-    samples = len(loader.dataset)
-    if not samples:
+    if not len(loader.dataset):
         raise ValueError("Recurrent evaluation requires a nonempty test dataset")
-    model.eval()
     return _evaluate_batches(
-        _recurrent_test_batches(model, loader, device), criterion, samples
+        model, loader, criterion, device, _HISTORICAL_RECURRENT_EVAL
+    )
+
+
+@torch.inference_mode()
+def evaluate_with_policy(
+    model, loader, criterion, device, *, policy: ExecutionPolicy
+) -> Evaluation:
+    """Score one ordered validation or test pass using explicit execution rules."""
+    ignore_index = _policy_ignore_index(criterion)
+    _require_policy_loader(model, loader, policy, training=False)
+    return _evaluate_batches(
+        model, loader, criterion, device, policy, ignore_index=ignore_index
     )
