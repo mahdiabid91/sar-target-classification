@@ -49,9 +49,17 @@ class OpenSARShipDataset(Dataset):
     def __len__(self) -> int:
         return len(self.identifiers)
 
-    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
-        image, xml, coordinates = sample_reference(self.identifiers[index])
+    def _label(self, xml, coordinates):
         if xml not in self._xml_cache:
             self._xml_cache[xml] = read_ship_xml(self.root / xml)
-        label = match_label(self._xml_cache[xml], coordinates)
+        return match_label(self._xml_cache[xml], coordinates)
+
+    def label_at(self, index: int) -> int:
+        """Resolve a manifest row's class from cached XML without decoding an image."""
+        _, xml, coordinates = sample_reference(self.identifiers[index])
+        return self._label(xml, coordinates)
+
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
+        image, xml, coordinates = sample_reference(self.identifiers[index])
+        label = self._label(xml, coordinates)
         return preprocess_image(self.root / image, self.channels), label

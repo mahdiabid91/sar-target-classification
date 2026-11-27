@@ -2,14 +2,11 @@
 
 import csv
 import json
-import time
 from dataclasses import asdict, replace
 from pathlib import Path
 
-import torch
 from torch import nn
 
-from sar_classification.data.dataset import OpenSARShipDataset
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 
 from .checkpoint import new_directory, restore_checkpoint, save_checkpoint, write_json
@@ -20,35 +17,12 @@ from .metrics import classification_metrics
 from .runtime import (
     configure_execution,
     environment,
+    execution_clock,
+    input_record,
     make_loader,
-    ordered_identifier_digest,
+    make_optimizer,
 )
-
-
-def _dataset(config, dataset_root, archive_root, partition):
-    return OpenSARShipDataset(
-        dataset_root,
-        archive_root,
-        partition=partition,
-        channels=config.model.in_channels,
-        validate_all_splits=False,
-    )
-
-
-def _clock(device):
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    return time.perf_counter()
-
-
-def _input_record(dataset_root, archive_root, dataset):
-    return {
-        "dataset_root": str(Path(dataset_root).resolve()),
-        "archive_root": str(Path(archive_root).resolve()),
-        "partition": dataset.partition,
-        "samples": len(dataset),
-        "ordered_identifiers_sha256": ordered_identifier_digest(dataset.identifiers),
-    }
+from .runtime import make_dataset as _dataset
 
 
 def train_experiment(config, dataset_root, archive_root):
@@ -67,7 +41,7 @@ def train_experiment(config, dataset_root, archive_root):
             config, dataset_root, archive_root, config.protocol.partition
         )
         env = environment(device)
-        env["input"] = _input_record(dataset_root, archive_root, dataset)
+        env["input"] = input_record(dataset_root, archive_root, dataset)
         write_json(run / "environment.json", env)
         loader = make_loader(dataset, config)
         model = config.model.build().to(device)
@@ -80,16 +54,7 @@ def train_experiment(config, dataset_root, archive_root):
             p.numel() for p in model.parameters() if p.requires_grad
         )
         p = config.protocol
-        optimizer = torch.optim.Adam(
-            model.parameters(),
-            lr=p.learning_rate,
-            betas=p.betas,
-            eps=p.epsilon,
-            weight_decay=p.weight_decay,
-            amsgrad=p.amsgrad,
-            foreach=False,
-            fused=False,
-        )
+        optimizer = make_optimizer(model, p)
         control = LossControl(p.lr_patience, p.lr_factor, p.stop_patience)
         criterion = nn.CrossEntropyLoss()
         with (run / "history.csv").open("x", newline="", encoding="utf-8") as handle:
@@ -112,7 +77,7 @@ def train_experiment(config, dataset_root, archive_root):
                     "best_loss",
                 ]
             )
-            start = previous = _clock(device)
+            start = previous = execution_clock(device)
             for epoch in range(1, p.max_epochs + 1):
                 stale = control.stale_epochs
                 reduced = control.begin_epoch(optimizer)
@@ -122,7 +87,7 @@ def train_experiment(config, dataset_root, archive_root):
                     )
                 except FloatingPointError as exc:
                     raise FloatingPointError(f"Epoch {epoch}: {exc}") from exc
-                end = _clock(device)
+                end = execution_clock(device)
                 updated = control.record(epoch, metrics.loss)
                 if updated:
                     save_checkpoint(run / "best_model.pt", model)
@@ -217,7 +182,7 @@ def evaluate_experiment(run, dataset_root, archive_root, *, device=None, workers
         **classification_metrics(
             result.targets, result.predictions, OPENSARSHIP_CLASSES
         ),
-        "input": _input_record(dataset_root, archive_root, dataset),
+        "input": input_record(dataset_root, archive_root, dataset),
         "execution": asdict(config.execution),
         "environment": environment(selected_device),
     }

@@ -1,11 +1,11 @@
 # Corrected OpenSARShip execution
 
-Task 8.6.2 adds programmatic training and scoring for one phase at a time
-through `train_epoch_with_policy` and `evaluate_with_policy` in
-`sar_classification.training.engine`. The same scoring function can be used
-for validation or test. The caller supplies the partition and the loader.
-The historical experiment runner and campaign still use their original
-entry points. Corrected experiment performance has yet to be measured.
+Schema-v2 experiments run through `sar_classification.train_corrected` and
+`sar_classification.evaluate_corrected`. Training integrates the
+policy-aware engine, fitting-partition loss resolution, optional validation
+and checkpoint selection. Test scoring is a separate command for a completed
+run. The historical runner and campaign use their original entry points.
+Corrected execution has been verified on synthetic CPU data only.
 
 ## Execution policies
 
@@ -64,9 +64,11 @@ reports the following through `metrics.accounting`.
 The coverage check expects every row for `process` and `pad_then_slice`,
 and only full batches for `skip`. Explicit policy calls with PyTorch
 cross-entropy reject class weights, non-index targets and labels that
-match the criterion's ignore index. Custom scalar losses must likewise
-average over every real label. Each training batch still backpropagates
-its original scalar mean loss and performs one optimizer step.
+match the criterion's ignore index. The dedicated weighted criterion below
+also averages over every real label. Each training batch backpropagates its
+scalar mean objective and performs one optimizer step. The engine field
+`weighted_loss_sum` is a sum weighted by batch size. Corrected artifacts call
+it `objective_numerator` or `cross_entropy_numerator` according to the phase.
 
 ## Configuration schema version 2
 
@@ -94,9 +96,9 @@ Loaders retain the last batch so the phase policy can handle it. Scoring uses
 sequential order. Schema v2 rejects unknown and duplicate keys, unsupported
 versions, nonfinite numeric settings and Boolean values supplied as numbers.
 
-The CNN example describes validation-controlled unweighted training. The
-CNN-LSTM example adds the proposed class weighting. Both are configuration
-examples for future orchestration. [CNN example](../configs/opensarship_cnn_corrected_example.json)
+The CNN example runs validation-controlled unweighted training. The
+CNN-LSTM example runs validation-controlled class-weighted training.
+[CNN example](../configs/opensarship_cnn_corrected_example.json)
 [CNN-LSTM example](../configs/opensarship_cnn_lstm_corrected_example.json)
 
 ### Planned ablations
@@ -187,8 +189,8 @@ and device at each forward. Targets remain `torch.long` and move only to
 the execution device. The hybrid initializes hidden and cell state from its
 LSTM weight, and any evaluation padding inherits the feature dtype.
 `model_dtype(model)` in `training.precision` exposes the actual floating
-dtype of the model's parameters and buffers. Future provenance can record it
-alongside the requested dtype in `config.execution.dtype`.
+dtype of the model's parameters and buffers. Corrected environment records
+include it alongside the requested dtype in `config.execution.dtype`.
 
 The checkpoint stays a raw state dictionary of detached CPU tensors.
 Reconstruct with the recorded configuration via `config.build_model()`,
@@ -204,50 +206,174 @@ restored model dtype for scoring.
 samples of class `c`, and let `N_max` be the largest class count. The raw
 weight is `w_c = (N_max / N_c) ** alpha`. The finite exponent is in
 `[0, 1]`. Zero gives equal weights, 0.4 is the initial enabled setting, and
-one gives full inverse-frequency weighting. The formula is inspired by the
-2.5th root in Section 4.4 of Abid, Teixeira, Mahtani and Laurent,
+one gives full inverse-frequency weighting. The exponent 0.4 gives the
+2.5th root used in Section 4.4 of Abid, Teixeira, Mahtani and Laurent,
 *RailCloud-HdF: A Large-Scale Point Cloud Dataset for Railway Scene Semantic
-Segmentation*. [Paper](https://www.scitepress.org/Papers/2024/123948/123948.pdf)
+Segmentation*. [DOI 10.5220/0012394800003660](https://www.scitepress.org/PublishedPapers/2024/123948/)
 
-The required normalization, `training_sample_mean`, fixes the expected
-sample weight at one under the fitting class distribution. The planned
-criterion uses these equations.
+The runner resolves labels from the isolated, validated fitting manifest
+and its scene XML before decoding any images. Counts follow the model's
+class order of Cargo, Bulk Carrier and Container Ship. Inverse-frequency
+weighting requires all three fitting classes and complete fitting coverage
+with `processed_samples` normalization. Only the fitting labels supply the
+counts. The resolver computes weights in float64 and records both canonical
+values and their representation in the execution dtype.
+
+The required `training_sample_mean` normalization fixes the mean weight
+across fitting observations at one. This normalization and the fixed
+sample-count reduction are project adaptations.
 
 ```text
 P_c = N_c / sum(N_c for all classes)
 normalized_w_c = w_c / sum(P_j * w_j for all classes j)
 batch_loss = sum(normalized_w[target_i] * cross_entropy_i for i in batch) / B
+d(batch_loss)/d(logit[i, k]) =
+    normalized_w[target_i] / B * (softmax(logit[i])[k] - (k == target_i))
 ```
 
 `B` counts real samples in the batch. PyTorch's built-in weighted `mean`
-divides by the sum of weights for the batch targets. The fixed sample-count
-denominator above preserves weighting for singleton batches and lets the
-engine aggregate epoch loss by sample count. The engine still rejects
-passing weights to ordinary `torch.nn.CrossEntropyLoss`.
+divides by the sum of weights for the batch targets. With the project's
+fixed divisor, a singleton still scales both its ordinary CE and its
+gradient by the class weight. The criterion keeps fixed, non-trainable
+weights on the logits' device and requires `torch.long` class indices for
+every row. When all execution weights are one, including at alpha zero,
+ordinary `torch.nn.CrossEntropyLoss` gives exact baseline equivalence.
 
-Task 8.6.3b will resolve weights from the actual fitting partition and
-record the strategy, exponent, normalization, partition identity and
-fingerprint, class order, counts, raw weights, and normalized weights.
-Validation and test frequencies have no role in computing training weights.
-The planned metrics distinguish the training optimization objective,
-unweighted training CE, unweighted validation CE, an optional weighted
-validation diagnostic, and unweighted test CE. Initial comparisons will
-monitor unweighted validation CE for both V and W.
+### Fitting diagnostics and validation
 
-## Integration in Task 8.6.3b
+The optimization objective is the only loss used for backward. The
+unweighted fitting diagnostic uses the same detached logits, and ordinary
+CE runs reuse the scalar already computed for optimization. Each epoch
+numerator sums the batch means multiplied by their real batch sizes. Both
+denominators equal the processed count for complete runs. A skip ablation
+using `partition_size` keeps that denominator for the monitored objective
+and uses the processed count for unweighted CE.
 
-Schema v2 parsing, model construction and restoration, the stopping
-controller, and individual unweighted training and scoring phases are
-executable programmatically. The examples describe validation monitoring
-and weighting through configuration. The next increment will wire
-`config.execution_policy(phase)`, `train_epoch_with_policy`,
-`evaluate_with_policy` and `config.make_control()` into the per-epoch
-training and validation loop, and add the weighted criterion and its
-configuration resolver.
+Training losses aggregate training-mode predictions made with evolving
+parameters before each batch's update. After all updates in an epoch,
+validation scores a fixed model in evaluation mode under inference mode.
+The `training_loss` monitor selects the declared optimization objective.
+The `validation_loss` monitor selects ordinary validation CE in both the
+unweighted and weighted arms. Test scoring also uses ordinary CE.
 
-A future corrected artifact version can persist the monitored loss,
-`last_decision`, resolved policy, phase, ordered input digest and all five
-metric accounting fields. Readers can replay controller observations and
-verify coverage and reported metrics. Corrected run and campaign artifacts,
-model selection and fixed-budget retraining orchestration remain future
-work.
+Fitting opens `train` or `entire_train` plus `validation` only when configured.
+The runner verifies disjoint normalized identifiers for fitting and held-out
+validation. The validation loader retains manifest order and the real
+final batch, independently of fitting shuffle. The fitting and validation
+loaders have distinct generators seeded with the run seed and
+`(seed + 1) mod 2**32`. Worker initialization uses loader-generated seeds.
+Deterministic preprocessing and evaluation mode use no stochastic transforms
+or dropout. Repeated validation therefore leaves fitting shuffles and model
+RNG unchanged. An explicit test invocation opens its test partition and
+uses a sequential loader with seed `(seed + 2) mod 2**32`.
+
+After selection, a run with validation strictly restores the selected
+checkpoint and scores it again. The runner checks targets and predictions
+against the selected epoch and compares CE with relative and absolute
+tolerances of `1e-6` for float32 or `1e-12` for float64. Validation requires
+the complete independent-image policy. Test scoring defaults to the same
+policy and also supports explicit carried/padded compatibility scoring.
+Test policies that skip the tail are rejected.
+
+## Run the corrected commands
+
+Set the two input roots to the OpenSARShip data and historical manifest
+roots. Each example uses a fresh output directory. The example configs
+declare their execution dtype. Overrides for seed, device, workers,
+epoch cap, determinism and sample caching are saved in the effective
+configuration.
+
+```powershell
+$dataset = 'C:/path/to/OpenSARShip'
+$archive = 'C:/path/to/historical_archive'
+
+# TraditionalCNN with unweighted validation-loss selection.
+.venv/Scripts/python.exe -m sar_classification.train_corrected `
+    --config configs/opensarship_cnn_corrected_example.json `
+    --dataset-root $dataset --archive-root $archive `
+    --output-dir runs/cnn-validation --device cpu
+
+# HybridCNNLSTM with alpha 0.4 fitting weights and unweighted validation.
+.venv/Scripts/python.exe -m sar_classification.train_corrected `
+    --config configs/opensarship_cnn_lstm_corrected_example.json `
+    --dataset-root $dataset --archive-root $archive `
+    --output-dir runs/cnn-lstm-weighted --device cpu
+
+# Strict training-loss selection with validation recorded as a diagnostic.
+$config = Get-Content configs/opensarship_cnn_corrected_example.json -Raw | ConvertFrom-Json
+$config.protocol.monitor = 'training_loss'
+$config.protocol.checkpoint_comparison = 'strict'
+$strict = Join-Path (Get-Location) 'cnn-strict-example.json'
+[System.IO.File]::WriteAllText($strict, ($config | ConvertTo-Json -Depth 20))
+.venv/Scripts/python.exe -m sar_classification.train_corrected `
+    --config $strict --dataset-root $dataset --archive-root $archive `
+    --output-dir runs/cnn-strict --device cpu
+
+# Explicit test evaluation of a selected checkpoint.
+.venv/Scripts/python.exe -m sar_classification.evaluate_corrected `
+    --run-dir runs/cnn-lstm-weighted --dataset-root $dataset `
+    --archive-root $archive --device cpu
+```
+
+Set `protocol.validation_partition` to JSON `null` to omit validation
+when monitoring training loss. The optional `entire_train` fitting mode
+requires that setting. The historical and corrected CLIs each enforce
+their own configuration protocol.
+
+## Corrected run artifact schema 1
+
+The corrected run and scoring records declare `artifact_schema_version: 1`.
+The effective configuration continues to declare `schema_version: 2`.
+Historical artifacts retain their existing format.
+
+| File | Contents |
+| --- | --- |
+| `config.json` | Effective model, optimizer, loss, stopping settings, execution options and all phase policies. |
+| `environment.json` | Requested and actual device and dtype, seed, deterministic settings, backend and software versions, Git revision and dirty state, Docker image ID when supplied through `SAR_DGX_IMAGE_ID`, and fitting and validation input records. |
+| `resolved_loss.json` | Fitting input record, ordered class counts, formula, exponent, normalization, raw weights, canonical normalized weights, execution weights and criterion. |
+| `history.csv` | Per-epoch objective and CE, numerators and denominators, real and expected counts, correct predictions, accuracy, validation scalars, named monitor, LR, best checkpoint and patience references, stagnation and controller decisions, exit reason and timings. |
+| `validation_history.jsonl` | One row per epoch with validation CE, coverage, aggregate metrics, confusion matrix and per-class metrics. |
+| `best_model.pt` | Atomically saved raw state dictionary of CPU tensors. |
+| `validation/evaluation.json` and `validation/predictions.csv` | A fresh pass on the selected checkpoint with its SHA-256 and the prediction CSV fingerprint. Present when validation was configured. |
+| `summary.json` | Completion status, epochs, stop reason, timing totals, selected checkpoint file, epoch, monitor, value and source, plus SHA-256 for required fitting artifacts. |
+| `evaluation/evaluation.json` and `evaluation/predictions.csv` | Separate test results for the selected checkpoint, policy, test inputs and actual scoring environment. |
+
+Input records hash the original manifest identifiers in order as UTF-8
+strings separated by newlines. The label-aware digest uses each
+`identifier<TAB>integer_label` pair in the same order. Prediction CSV rows
+have `identifier,target,prediction` in manifest order. Confusion matrix rows
+represent true classes and columns represent predictions. Accuracy uses
+percentages, while macro F1, balanced accuracy and per-class metrics use
+proportions. A missing predicted class has undefined precision. F1 uses
+`2 * true_positives / (support + predicted_count)` when defined. Macro F1
+and balanced accuracy average the defined class F1 and recall values,
+respectively. CSV uses blank fields for absent validation and other
+unavailable fields. JSON uses `null` for undefined metrics and for omitted
+validation input and timing values.
+
+Per-epoch `training_seconds` measures fitting batches including loader
+iteration, forward, backward, optimizer steps and training metrics.
+`validation_seconds` covers the epoch-end validation loader and metrics.
+`epoch_seconds` covers controller entry through checkpoint write and
+excludes writing the epoch records. The summary sums training and epoch
+validation durations separately. `selected_validation_seconds` measures
+scoring after the selected checkpoint has been restored. Test
+`scoring_seconds` measures its scoring pass. Total fitting wall time starts
+after reserving the output directory and includes setup, optional cache
+materialization, the epoch loop, selected-checkpoint restore and
+validation, artifact writes and hashing, up to publication of the
+completed summary. CUDA timing boundaries synchronize the selected device.
+
+Each command reserves its output directory exclusively and protects input
+roots. Fitting publishes `completed` only after writing and hashing its
+artifacts. An exception records `failed`. An abrupt process exit leaves
+the run ineligible if the summary still says `running`. Evaluation checks
+the schema, hashes and selected checkpoint metadata before restricted
+restoration and writes only beneath its new `evaluation/` directory.
+
+Task 8.6.3c can use this single-run contract to integrate corrected campaign
+execution, comprehensive artifact and history replay checks, retries and
+frozen campaign provenance. Hyperparameter selection and fixed-budget
+retraining are separate work. Synthetic CPU verification establishes
+implementation behavior. Scientific comparisons require controlled
+experiments on the actual dataset.

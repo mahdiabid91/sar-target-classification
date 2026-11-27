@@ -352,6 +352,11 @@ def require_legacy_config(config: Experiment) -> None:
         )
 
 
+def require_corrected_config(config: Experiment) -> None:
+    if not isinstance(config, CorrectedExperiment):
+        raise TypeError("Corrected entry points require configuration schema version 2")
+
+
 def _check_keys(value, expected, name):
     if not isinstance(value, dict) or set(value) != expected:
         raise ValueError(f"{name} requires exactly these keys: {sorted(expected)}")

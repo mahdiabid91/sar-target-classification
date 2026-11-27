@@ -5,12 +5,15 @@ import os
 import platform
 import random
 import subprocess
+import time
 from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
+
+from sar_classification.data.dataset import OpenSARShipDataset
 
 from .config import validate_device
 
@@ -90,22 +93,63 @@ def materialize(dataset):
     return TensorDataset(images, labels)
 
 
-def make_loader(dataset, config):
+def make_loader(dataset, config, *, shuffle=None, seed=None):
     if config.execution.cache_samples:
         dataset = materialize(dataset)
     return DataLoader(
         dataset,
         batch_size=config.protocol.batch_size,
-        shuffle=config.protocol.shuffle,
+        shuffle=config.protocol.shuffle if shuffle is None else shuffle,
         drop_last=config.protocol.drop_last,
         num_workers=config.execution.workers,
         worker_init_fn=seed_worker,
-        generator=torch.Generator().manual_seed(config.execution.seed),
+        generator=torch.Generator().manual_seed(
+            config.execution.seed if seed is None else seed
+        ),
     )
+
+
+def make_optimizer(model, protocol):
+    return torch.optim.Adam(
+        model.parameters(),
+        lr=protocol.learning_rate,
+        betas=protocol.betas,
+        eps=protocol.epsilon,
+        weight_decay=protocol.weight_decay,
+        amsgrad=protocol.amsgrad,
+        foreach=False,
+        fused=False,
+    )
+
+
+def make_dataset(config, dataset_root, archive_root, partition):
+    return OpenSARShipDataset(
+        dataset_root,
+        archive_root,
+        partition=partition,
+        channels=config.model.in_channels,
+        validate_all_splits=False,
+    )
+
+
+def execution_clock(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    return time.perf_counter()
 
 
 def ordered_identifier_digest(identifiers):
     return hashlib.sha256("\n".join(identifiers).encode("utf-8")).hexdigest()
+
+
+def input_record(dataset_root, archive_root, dataset):
+    return {
+        "dataset_root": str(Path(dataset_root).resolve()),
+        "archive_root": str(Path(archive_root).resolve()),
+        "partition": dataset.partition,
+        "samples": len(dataset),
+        "ordered_identifiers_sha256": ordered_identifier_digest(dataset.identifiers),
+    }
 
 
 def _git_info():
@@ -155,4 +199,19 @@ def environment(device):
         "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
         "cpu_threads": torch.get_num_threads(),
         "git": _git_info(),
+    }
+
+
+def corrected_environment(settings, device, dtype):
+    return {
+        **environment(device),
+        "requested_device": settings.device,
+        "requested_dtype": settings.dtype,
+        "actual_dtype": str(dtype).removeprefix("torch."),
+        "dtype": str(dtype),
+        "seed": settings.seed,
+        "requested_deterministic": settings.deterministic,
+        "docker_image_id": os.environ.get("SAR_DGX_IMAGE_ID"),
+        "imageio": version("imageio"),
+        "tifffile": version("tifffile"),
     }

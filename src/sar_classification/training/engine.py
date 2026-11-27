@@ -5,10 +5,12 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 import torch
+from torch.nn import functional as F
 from torch.utils.data import BatchSampler, RandomSampler, SequentialSampler
 
 from sar_classification.models import HybridCNNLSTM
 
+from .losses import SampleMeanWeightedCrossEntropy
 from .metrics import expected_recurrent_training_samples
 from .precision import model_dtype
 
@@ -66,12 +68,27 @@ class MetricAccounting:
 
 
 @dataclass(frozen=True)
+class CrossEntropyAccounting:
+    """Unweighted training CE over the observations actually processed."""
+
+    numerator: float
+    denominator: int
+
+    @property
+    def loss(self) -> float:
+        return self.numerator / self.denominator
+
+
+@dataclass(frozen=True)
 class EpochMetrics:
     loss: float
     accuracy_pct: float
     samples: int
     correct: int
     accounting: MetricAccounting | None = field(default=None, compare=False, repr=False)
+    unweighted_ce: CrossEntropyAccounting | None = field(
+        default=None, compare=False, repr=False
+    )
 
 
 @dataclass(frozen=True)
@@ -93,7 +110,9 @@ class _Totals:
         self.samples += size
         self.correct += (predicted == labels).sum().item()
 
-    def finish(self, expected_samples, expected_processed, policy):
+    def finish(
+        self, expected_samples, expected_processed, policy, *, unweighted_ce=None
+    ):
         if not self.samples or self.samples != expected_processed:
             raise ValueError(
                 f"Processed {self.samples} samples, expected {expected_processed}"
@@ -120,6 +139,7 @@ class _Totals:
                 expected_samples,
                 denominator,
             ),
+            unweighted_ce,
         )
 
 
@@ -135,12 +155,21 @@ def _require_batch_mean(criterion):
         raise ValueError("Sample-weighted epoch metrics require a batch-mean loss")
 
 
-def _update_batch(output, labels, criterion, optimizer, totals, batch):
+def _update_batch(output, labels, criterion, optimizer, totals, batch, diagnostic):
     loss = criterion(output, labels)
     value = _check_loss(loss, batch, "training")
+    if diagnostic:
+        unweighted = value
+        if (
+            type(criterion) is not torch.nn.CrossEntropyLoss
+            or criterion.label_smoothing != 0
+        ):
+            ce = F.cross_entropy(output.detach(), labels)
+            unweighted = _check_loss(ce, batch, "unweighted training diagnostic")
     loss.backward()
     optimizer.step()
     totals.add(value, output.detach().argmax(1), labels)
+    return unweighted * labels.size(0) if diagnostic else 0.0
 
 
 def _retains_ordered_samples(loader):
@@ -160,6 +189,13 @@ def _policy_ignore_index(criterion):
             raise ValueError("Sample-weighted metrics require unweighted cross-entropy")
         return criterion.ignore_index
     return None
+
+
+def require_weighted_training_policy(policy):
+    if policy.batch_tail != "process" or policy.loss_denominator != "processed_samples":
+        raise ValueError(
+            "Class-weighted fitting requires complete batches and processed_samples normalization"
+        )
 
 
 def _require_policy_loader(model, loader, policy, *, training):
@@ -258,11 +294,13 @@ def _train_batches(
     samples=None,
     ignore_index=None,
     feature_dtype=None,
+    record_unweighted_ce=False,
 ):
     batch_size, processed = _batch_plan(loader, policy, samples)
     forward = _BatchForward(model, policy, batch_size, training=True)
     model.train()
     totals = _Totals()
+    ce_numerator = 0.0
     batches = _real_batches(loader, policy, batch_size, ignore_index)
     for batch, (images, labels) in enumerate(batches, 1):
         images, labels = (
@@ -270,10 +308,23 @@ def _train_batches(
             labels.to(device),
         )
         optimizer.zero_grad(set_to_none=False)
-        _update_batch(forward(images), labels, criterion, optimizer, totals, batch)
+        ce_numerator += _update_batch(
+            forward(images),
+            labels,
+            criterion,
+            optimizer,
+            totals,
+            batch,
+            record_unweighted_ce,
+        )
     if samples is None:
         samples = processed = len(loader.sampler)
-    return totals.finish(samples, processed, policy)
+    ce = (
+        CrossEntropyAccounting(ce_numerator, totals.samples)
+        if record_unweighted_ce
+        else None
+    )
+    return totals.finish(samples, processed, policy, unweighted_ce=ce)
 
 
 def train_epoch(model, loader, criterion, optimizer, device) -> EpochMetrics:
@@ -314,11 +365,20 @@ def train_recurrent_epoch(model, loader, criterion, optimizer, device) -> EpochM
 
 
 def train_epoch_with_policy(
-    model, loader, criterion, optimizer, device, *, policy: ExecutionPolicy
+    model,
+    loader,
+    criterion,
+    optimizer,
+    device,
+    *,
+    policy: ExecutionPolicy,
+    record_unweighted_ce=False,
 ) -> EpochMetrics:
     """Train one phase using complete-partition coverage and explicit tail rules."""
     ignore_index = _policy_ignore_index(criterion)
     _require_policy_loader(model, loader, policy, training=True)
+    if isinstance(criterion, SampleMeanWeightedCrossEntropy):
+        require_weighted_training_policy(policy)
     return _train_batches(
         model,
         loader,
@@ -329,6 +389,7 @@ def train_epoch_with_policy(
         samples=len(loader.dataset),
         ignore_index=ignore_index,
         feature_dtype=model_dtype(model),
+        record_unweighted_ce=record_unweighted_ce,
     )
 
 
@@ -398,6 +459,8 @@ def evaluate_with_policy(
     model, loader, criterion, device, *, policy: ExecutionPolicy
 ) -> Evaluation:
     """Score one ordered validation or test pass using explicit execution rules."""
+    if isinstance(criterion, SampleMeanWeightedCrossEntropy):
+        raise TypeError("Policy scoring requires an unweighted cross-entropy criterion")
     ignore_index = _policy_ignore_index(criterion)
     _require_policy_loader(model, loader, policy, training=False)
     return _evaluate_batches(
