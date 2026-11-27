@@ -1,8 +1,9 @@
 # OpenSARShip historical references and offline analysis
 
-The same analyzer validates and summarizes both completed OpenSARShip
-campaigns. The historical JSONs contain the original observations at CSV
-precision and their source fingerprints. [TraditionalCNN reference](reference/opensarship_cnn.json) · [HybridCNNLSTM reference](reference/opensarship_cnn_lstm.json)
+The offline analyzers validate and summarize the completed OpenSARShip
+campaigns individually or in a four-way comparison. The historical JSONs
+contain the original observations at CSV precision and their source
+fingerprints. [TraditionalCNN reference](reference/opensarship_cnn.json) · [HybridCNNLSTM reference](reference/opensarship_cnn_lstm.json)
 
 ## Historical reference schema
 
@@ -127,3 +128,101 @@ are 56 for TraditionalCNN and 48 for HybridCNNLSTM.
 | `representative_experiment.json` | Historical and reproduced representative metrics and the reproduced accuracy ties. |
 | `provenance.json` | Reference version and digest, campaign and analysis code provenance and validation counts. |
 | `figures/` | Eight headless figures rendered in PNG and SVG with architecture-specific titles. |
+
+## Compare both architectures and reproductions
+
+From the repository root, pass both schema-v2 references and both completed
+local campaign backups, including the saved evaluations. Use a fresh output
+directory outside the backups, with no overlap with either reference file.
+Omit `--figures` to run without Matplotlib.
+
+```powershell
+$backups = Join-Path $env:USERPROFILE 'sar_experiment_backups'
+.venv/Scripts/python.exe -m sar_classification.analysis.compare `
+    --cnn-campaign-dir (Join-Path $backups 'opensarship-cnn-campaign') `
+    --cnn-lstm-campaign-dir (Join-Path $backups 'opensarship-cnn-lstm-campaign') `
+    --cnn-reference docs/reference/opensarship_cnn.json `
+    --cnn-lstm-reference docs/reference/opensarship_cnn_lstm.json `
+    --output-dir artifacts/opensarship-comparison-8.5b.3 `
+    --figures
+```
+
+The comparison validates architecture, dataset metadata, frozen revisions,
+seeds 42–56, and class order and supports. It compares the recorded training
+inventory and ordered training identifier digests, then checks the ordered
+test identifiers and targets across all reproduced evaluations. It uses the
+same artifact and history checks as the single-campaign analyzer. Checkpoint
+files are read for SHA-256 only. The inputs are read-only, and analysis runs
+offline from these four inputs.
+
+| Output | Contents |
+| --- | --- |
+| `comparative_statistics.json` | Four group distributions, reproduced-minus-historical differences by architecture, within-environment efficiency and reproduced class differences. |
+| `comparative_per_run.csv` | 60 rows with explicit group and identifier type. Class column indices follow `class_order` in the statistics JSON. Historical per-run test CE and class metrics are blank. |
+| `representative_comparison.json` | Verified historical runs 11 and 6 and stable test-ranked reproduction seeds 56 and 48, with confusion counts, row-normalized matrices and derived class metrics. |
+| `training_dynamics.json` | Stopping regimes, per-seed exact checkpoint replay, prior historical audit totals and descriptive rank correlations. |
+| `provenance.json` | Reference and campaign digests, frozen revisions, artifact validation counts, shared test identifier and target digests, distinct training and evaluation environments, and analysis source fingerprints. |
+| `comparative_report.md` | Automatically derived tables, observations and scientific limitations. |
+| `figures/` | Seven headless PNG/SVG pairs showing accuracy, stopping epochs, efficiency, normalized representative confusions, reproduced per-class F1 and recall, training loss versus accuracy, and test CE versus stopping epoch. |
+
+Group distributions include defined observation count, mean, median, sample
+SD, minimum, maximum and units. Accuracy differences use percentage points.
+Test accuracy is `100 × correct / 169`. Best and final training accuracies
+use the selected and final history rows. In both periods, training accuracy
+uses 673 processed images per epoch for TraditionalCNN and 672 for
+HybridCNNLSTM, which skips the incomplete batch. Both divide weighted
+training loss by 673 sampler rows. Exact zero losses are retained.
+
+Confusion rows are true classes and columns are predictions. Per-class
+precision divides the diagonal by the column total, recall divides it by
+the row total, and F1 divides twice the diagonal by the sum of both totals.
+Undefined class precision remains null or blank. Macro precision averages
+over all classes with zero for an unpredicted class. Macro F1 averages class
+F1 and balanced accuracy averages class recall. Each class contributes one
+third of its mean change to the corresponding macro change. The supports
+are 31 Cargo, 105 Bulk Carrier and 33 Container Ship, so overall accuracy
+weights Bulk Carrier much more heavily than either macro measure.
+
+Pooled seconds per epoch divides total training seconds by total completed
+epochs. Within each environment, duration speedup equals the CNN-to-hybrid
+epoch ratio multiplied by the pooled seconds-per-epoch ratio. Reduction
+percentages use CNN as the denominator. Historical duration is the final
+cumulative CSV time through the last training batch, before the terminal
+stop check and CSV export. Reproduction duration uses synchronized
+`perf_counter` readings surrounding the epoch loop through the last batch.
+It includes intermediate checkpoint saves and history writes and excludes
+model and data setup, final-epoch bookkeeping and evaluation.
+
+The retrospective stopping threshold is 300 completed epochs. Short runs
+completed fewer than 300 epochs. Empty regimes have zero observations and
+null statistics. Exact checkpoint replay counts improvements from an initial
+infinite loss, equal-minimum replacements and zero losses. The final choice
+must match the validated best epoch and loss. Spearman correlations use
+average ranks for exact ties, including zeros. Constant variables or fewer
+than two paired observations return a null correlation with a reason.
+
+### Scientific limitations
+
+- The historical image-level split shares acquisition scenes across training
+  and test. Vessel-level independence and content duplication remain
+  unverified. Generalization to unseen acquisition scenes remains untested.
+- Historical RNG seeds and states are unknown. A correspondence between
+  historical run numbers and modern seeds remains unverified. Exact
+  full-duration repeatability remains unestablished.
+- Both reproduced campaigns reuse the same 169 test images at every seed.
+  Run-level statistics characterize variation across trainings on that fixed
+  set. Matching historical supports leaves per-sample equivalence unverified.
+- Test-ranked representatives serve descriptive reporting only.
+  Historical per-run test CE and class metrics are unavailable. The two
+  representative CE observations retain six-decimal notebook precision.
+  Saved hard predictions provide confusion counts. Original CE comes from
+  the saved evaluation reports, and CE alone cannot establish calibration.
+- Both reproductions trained on DGX Spark with CUDA. TraditionalCNN
+  evaluated on CUDA and HybridCNNLSTM evaluated on CPU. Differences in
+  environment, hardware and timing boundaries preclude controlled
+  historical-to-modern timing conclusions.
+- The architectures differ in convolution widths, kernel sizes, dense
+  layers, recurrent components, dropout and batch-tail handling. The
+  comparison includes no isolated LSTM ablation. Accuracy differences and
+  rank correlations remain descriptive, with formal equivalence and causal
+  effects unestablished.

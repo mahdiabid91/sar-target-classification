@@ -390,6 +390,12 @@ def _evaluation(run, summary, training_execution, git, classes, support):
 
 
 def load_campaign(root, reference):
+    runs, metadata, _, _ = load_campaign_records(root, reference)
+    return runs, metadata
+
+
+def load_campaign_records(root, reference):
+    """Also return the validated ordered test partition and campaign specification."""
     spec_path = root / "campaign.json"
     spec = read_record(spec_path)
     status = read_record(root / "status.json")
@@ -513,7 +519,9 @@ def load_campaign(root, reference):
         ) as exc:
             raise ValueError(f"Seed {seed}: {exc}") from exc
 
-    _, _, test_input, eval_environment, eval_device, eval_workers = shared
+    identifiers, targets, test_input, eval_environment, eval_device, eval_workers = (
+        shared
+    )
     metadata = {
         "experiment_revision": git["commit"],
         "campaign_specification_sha256": spec_hash,
@@ -535,4 +543,4 @@ def load_campaign(root, reference):
             "per_class_absolute_tolerance_proportion": RATIO_TOLERANCE,
         },
     }
-    return runs, metadata
+    return runs, metadata, (identifiers, targets), spec
