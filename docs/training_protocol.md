@@ -13,7 +13,9 @@ Line numbers below refer to the archived OpenSARShip classification script. Its
 notebook uses zero-based cells 29 (model selection), 37 (loader), 40–41 (final
 CNN and training), 58 (all-run tests), and 60 (representative evaluation).
 The active syntax trees for cells 41, 58 and 60 match the corresponding script
-blocks. [Classification script](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py) · [Notebook](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb)
+blocks. The script and notebook are in the historical archive at
+`dev/classification/OpenSARShip/` under the name
+`Classification_OpenSARShip_torch`.
 
 | Setting | Recovered final CNN behavior | Script lines |
 | --- | --- | --- |
@@ -33,7 +35,10 @@ blocks. [Classification script](../../ENSTA_SAR_original_code/dev/classification
 The preprocessing utility builds tensor rows in manifest order. The CNN
 architecture code confirms the disabled dropout calls. The confusion plot divides
 each true-class row by its support. The separate Keras training utilities are
-outside the active PyTorch call path. [Tensor preparation, lines 38–97](../../ENSTA_SAR_original_code/dev/libs/data_preprocessing/OSS_preprocessing_torch.py) · [CNN, lines 227–268](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py) · [Confusion plot](../../ENSTA_SAR_original_code/dev/libs/confusion_matrix/plotcm.py)
+outside the active PyTorch call path. The archive records these operations in
+`dev/libs/data_preprocessing/OSS_preprocessing_torch.py` (lines 38–97),
+`dev/libs/architectures/classification/arch_abid_torch.py` (lines 227–268) and
+`dev/libs/confusion_matrix/plotcm.py`.
 
 The paper describes validation-based model selection on page 6, union retraining
 on pages 14–15, and reports OpenSARShip results in Table 14. Its wording about a
@@ -42,7 +47,7 @@ tie behavior or update boundary. The archived code establishes those details and
 the median ranking. Earlier audit hypotheses about the numerical settings hold.
 Incomplete-batch skipping applies to the OpenSARShip hybrid loop. The CNN keeps
 the singleton. Line 1135 selects the CNN representative, while the earlier
-audit's line 1298 refers to the hybrid. [Supplied paper](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf)
+audit's line 1298 refers to the hybrid. [Published article](https://doi.org/10.3390/s24247954)
 
 ## Control traces
 
@@ -163,7 +168,7 @@ was **6.965834**, recorded training time **1375.104 s** and the history contains
 The CSVs for all 15 runs give mean **69.9014%**, sample SD **1.6566 percentage
 points**, median **69.8225%**, minimum **66.8639%** and maximum **72.1893%**.
 These values come from Task 3.1's recovered records and the archived notebook.
-[Artifact audit](preprocessing.md) · [Table 14 in the supplied paper](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf)
+[Artifact audit](preprocessing.md) · [Table 14 in the supplied paper](https://doi.org/10.3390/s24247954)
 
 Read-only replay of the 15 archived `trad_CNN/loss_*.csv` sequences through the
 new controller stopped at the recorded final epoch in **15/15** cases. Run 11

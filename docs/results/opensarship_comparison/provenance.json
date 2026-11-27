@@ -1,0 +1,453 @@
+{
+  "schema_version": 1,
+  "dataset": "OpenSARShip",
+  "sources": {
+    "TraditionalCNN": {
+      "experiment_revision": "dfbae12f3a3df3017214ada9c6cdcecd21563ecd",
+      "campaign_specification_sha256": "505dfce3e3533e8ede191b465099e44b004025862b5ea56d526787e45ee16cb5",
+      "campaign_status_sha256": "206f18a700a2b002c338d9e378c78e64f28771467e314f39938fe3d72512e297",
+      "test_ordered_identifiers_sha256": "58a0d6398f2deb9de7db143cc7a9ba96bf771f44b9e011acaa847b181a3b6211",
+      "evaluation_file_sha256_observed": {
+        "42": {
+          "evaluation.json": "b8598b36a6c27c924ac8fae18447eca0a6880a4c9daee903b72b9e41693f172b",
+          "predictions.csv": "b328c8e84268c690b64d0e01c6a334d5ab4c96c5917830bc83a78f05128d5656"
+        },
+        "43": {
+          "evaluation.json": "37d996f7999ed6ee109b6249de202f0910e9308e16815de76a1ea27d8530dbf5",
+          "predictions.csv": "67d312ad5717202c3e03e57d83fe0298b24442c342e551353c85bd8a39aac2c2"
+        },
+        "44": {
+          "evaluation.json": "79ae6af0b2e23d4d6d54f9317419bd2d79f4236c6cf3379bcb198c01680703f3",
+          "predictions.csv": "ba48590a48fcb59d8f29d50a3d8fd03261264bc6d13f7892b5a0af7b5e01b61a"
+        },
+        "45": {
+          "evaluation.json": "9e30267675fa2ca0250e836bf21484630fb003ef52a17ea611d3131703907e18",
+          "predictions.csv": "02dd65cfe86b048f49c1cfe108000a10498c43a5406d62052edcac5c8f54ea39"
+        },
+        "46": {
+          "evaluation.json": "b4d37e3d961bbd21458f36c7c79a210dd66d4446b217e3d990c4f6e36113b5c8",
+          "predictions.csv": "6f34257298ea2ed7a860041d8b699902d7ef24c4c0adcf3ad3b8220943110262"
+        },
+        "47": {
+          "evaluation.json": "5f219cd30bda9539b46677bda8215f2836ada53d5011d7f2042a5ee05c7f5044",
+          "predictions.csv": "4d002ba92fdeaa3a29c3ff341f9c7785fd29daa6e7b6c415e0ce292e285e3d44"
+        },
+        "48": {
+          "evaluation.json": "7636c7feb87d0eeb725c484d3d52d6ba49289ddcfb2810fe5b831ccce285757e",
+          "predictions.csv": "c680190d30afd59734bca4abadc473dec619088d66f5c241adbf8ee3e0302697"
+        },
+        "49": {
+          "evaluation.json": "085d1c1e3d53a721c2621345e977f6762475c88ca6f6d31d93f11f276c464011",
+          "predictions.csv": "a02b742747c3ff60009100e35a0ccd187dde19794780c135aea10ae71a9516ce"
+        },
+        "50": {
+          "evaluation.json": "f02ddd4c0e1d683556140359ad6d3078adcfa4ba6a09a8d2190d25e63430967e",
+          "predictions.csv": "263aa10705d7e033ed417dca2772fd8fbfc925bd69db05abee865d5af801bfdf"
+        },
+        "51": {
+          "evaluation.json": "4b4d18a9b784137559f9bbc1dee54210cb252859b65907006a9b2cade66b87ad",
+          "predictions.csv": "0094c257119e20282d895bf58e488338dd59bbd21d6e772509c93c59159b8297"
+        },
+        "52": {
+          "evaluation.json": "b150b3b2fc89b11fbcdb634e14615dfb462f4358080a24c1bea4f42f5b67edf3",
+          "predictions.csv": "9b6f4908ac9ee2252b0dbfc0b7de992bf3248ce7d63e3a4aaf69d26e0d86d7d4"
+        },
+        "53": {
+          "evaluation.json": "ef396124f66119e14c63befead1f563c066b5b1e0b904432e4ba2b99e839a2f1",
+          "predictions.csv": "6c2d6785b4428c93f0c269225e2cdc107ae3cc306e03cdd2115f281bb67434c4"
+        },
+        "54": {
+          "evaluation.json": "8c88c3c82b98fee24b177e0546145b45aac1ad10122fd1a56de2884bee0ae3a2",
+          "predictions.csv": "d8115be1d9f301edd0fe7dd0027d64ea592cf5c288adb56901b973e71d478c8b"
+        },
+        "55": {
+          "evaluation.json": "6740e9fc027cc41d22aaa1a62930ac312854b4e07d19d93ea41ea3660866d284",
+          "predictions.csv": "0e2631ddef2ec10b8d7c071ef9fea156cc2b833b8570017d95cf96401eeff46e"
+        },
+        "56": {
+          "evaluation.json": "8541f75a24954150ad22831d446aeaaf56129815966faa919663696f28d37738",
+          "predictions.csv": "0000e600131530ed0f1ed99e114f01842abcb06bad5c3e10a8c43e936a333188"
+        }
+      },
+      "evaluation_environment": {
+        "python": "3.12.3",
+        "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+        "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+        "torchvision": "0.20.0a0",
+        "numpy": "1.26.4",
+        "device": "cuda:0",
+        "device_name": "NVIDIA GB10",
+        "cuda_available": true,
+        "cuda_version": "12.8",
+        "cudnn_version": 90700,
+        "dtype": "torch.float32",
+        "amp": false,
+        "tf32": false,
+        "compiled": false,
+        "deterministic_algorithms": true,
+        "cudnn_benchmark": false,
+        "cudnn_deterministic": true,
+        "cublas_workspace_config": ":4096:8",
+        "cpu_threads": 2,
+        "git": {
+          "commit": "dfbae12f3a3df3017214ada9c6cdcecd21563ecd",
+          "dirty": false
+        }
+      },
+      "evaluation_device_requested": "cuda:0",
+      "evaluation_workers": 0,
+      "training_environment": {
+        "python": "3.12.3",
+        "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+        "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+        "torchvision": "0.20.0a0",
+        "numpy": "1.26.4",
+        "device": "cuda:0",
+        "device_name": "NVIDIA GB10",
+        "cuda_available": true,
+        "cuda_version": "12.8",
+        "cudnn_version": 90700,
+        "dtype": "torch.float32",
+        "amp": false,
+        "tf32": false,
+        "compiled": false,
+        "deterministic_algorithms": true,
+        "cudnn_benchmark": false,
+        "cudnn_deterministic": true,
+        "cublas_workspace_config": ":4096:8",
+        "cpu_threads": 2,
+        "git": {
+          "commit": "dfbae12f3a3df3017214ada9c6cdcecd21563ecd",
+          "dirty": false
+        }
+      },
+      "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+      "validation": {
+        "successful_attempts": 15,
+        "matched_training_artifact_hashes": 75,
+        "validated_evaluations": 15,
+        "predictions_per_evaluation": 169,
+        "matched_ordered_identifiers_and_targets": true,
+        "test_accuracy_absolute_tolerance_percentage_points": 1e-05,
+        "per_class_absolute_tolerance_proportion": 1e-09
+      },
+      "campaign_specification": {
+        "schema_version": 1,
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "model": {
+          "architecture": "TraditionalCNN",
+          "in_channels": 1,
+          "conv_channels": [
+            64,
+            128,
+            128
+          ],
+          "kernel_sizes": [
+            20,
+            20,
+            20
+          ],
+          "hidden_dims": [
+            256,
+            128
+          ],
+          "num_classes": 3
+        },
+        "protocol": {
+          "partition": "entire_train",
+          "batch_size": 32,
+          "max_epochs": 5000,
+          "shuffle": false,
+          "drop_last": false,
+          "optimizer": "Adam",
+          "learning_rate": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "epsilon": 1e-08,
+          "weight_decay": 0,
+          "amsgrad": false,
+          "lr_factor": 0.2,
+          "lr_patience": 10,
+          "stop_patience": 15,
+          "checkpoint_policy": "training_loss_less_or_equal"
+        },
+        "configuration_sha256": {
+          "campaign": "0cd239375ad7b91be65c631cd198c12ebb2868fb905016f2517a543d92bbc1d8",
+          "single_run": "0b5bf1b7fe1fd9ccff4d7ff1778779f458fd16e5ecbce4fa30acc7443d4257d9"
+        },
+        "dataset_inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+        "training_partition": "entire_train",
+        "training_samples": 673,
+        "training_ordered_identifiers_sha256": "e401151210ec03ddb8dba42332cdc8769592502246ca6e4b2214b4c5919c5789"
+      },
+      "historical_reference": {
+        "schema_version": 2,
+        "sha256": "81e31e22959a1f3cf3f80e1129671daa24ce36ba8f92f7191f60f3ae22dae2a5",
+        "provenance": "Verified against the 46 original CSVs in OpenSARShip/models/Test models/trad_CNN and the archived PyTorch runner and notebook. Notebook cells 60 and 61 identify run 11 and supply its six-decimal test cross-entropy and normalized confusion matrix. The exact training duration comes from the final time CSV row. See docs/opensarship_offline_analysis.md.",
+        "training_accuracy_samples": 673
+      }
+    },
+    "HybridCNNLSTM": {
+      "experiment_revision": "e5a26be88dab87c091cff8ed9657f4c29cbda6ca",
+      "campaign_specification_sha256": "207c2e76f7440f78768836d593e88ca110e724fa698d17587e74eedb1d80be9b",
+      "campaign_status_sha256": "e63f5842627215176ac2b6aa93b9e5ffecc6d740d3419825f6834d7d9fab987b",
+      "test_ordered_identifiers_sha256": "58a0d6398f2deb9de7db143cc7a9ba96bf771f44b9e011acaa847b181a3b6211",
+      "evaluation_file_sha256_observed": {
+        "42": {
+          "evaluation.json": "348001024aba14a52dfed0581e6136f73c3c44c02e4d66c3b4f10eedcd278f09",
+          "predictions.csv": "3fcec949a77d30706251b1c17d515e3b47d1e9b98a1bc86e5ef9329d34cc734d"
+        },
+        "43": {
+          "evaluation.json": "1cac6ecf3336bbaddcb050539de1c6780587787b73a65988bc4579efdbbe30d0",
+          "predictions.csv": "2c3a67ad7e07d94f69867b5be6ca779b94c41e2efce12f6ebcf20e021484acd4"
+        },
+        "44": {
+          "evaluation.json": "4697d91b43749d77c0a21d96073d7a46fc95933c2fe064f8b0d2637a6641ebd0",
+          "predictions.csv": "0d7d15e3744ac945123c6d5ec7c487a8df967d1ba7fcbc9b023662749da3e0d7"
+        },
+        "45": {
+          "evaluation.json": "2882d0439fd00743fd6e158f81927ac2efc164a590382bad7086a0ee9f054222",
+          "predictions.csv": "119bad7bde3f95ea8f7138741e966e98a36193cf4762fa605274298728a58126"
+        },
+        "46": {
+          "evaluation.json": "74d389ee90300a96ddafe258dd82a5cd5d8fd3d66dfdbe02a86a4aa26a90cbf4",
+          "predictions.csv": "48e895f21db859e67f4ea3fb65da134ebcd4a15cb44fe1235560e31e92a36acf"
+        },
+        "47": {
+          "evaluation.json": "deb605b97346b0c9231ab6f410b2bd2b79ad7526371508d0e1a9ed36f90da833",
+          "predictions.csv": "3699ceca6718ac2ca3b03f5fd2735bf56f61522b97053ba3eeb45751f59edc99"
+        },
+        "48": {
+          "evaluation.json": "d838bdad60b585ef351230a1bdb73f2691d5019ed2d5d469b4ec13cf36b6bf20",
+          "predictions.csv": "f1f10faf27fbfc8dc41946bddb6979f7afbc83be3c62920e10257dd30a74de37"
+        },
+        "49": {
+          "evaluation.json": "19a56725eb7edcf191cac18ad16da94ead938e5a364638dde143ccb38ca5b599",
+          "predictions.csv": "616fe885ed84ee507041c54031d42332195497679f2a5af2d3ba006a739b08db"
+        },
+        "50": {
+          "evaluation.json": "b13c27f8c979dac50a663cdc23d164cfafc676fe504702392a69581a49329774",
+          "predictions.csv": "406758b6f175abe89ac096ace6d344465ef2218c2a4d06ade1b0fd146fea0c55"
+        },
+        "51": {
+          "evaluation.json": "09bb09fdf843bad367231f00249c50f244f807af5edd5144156401075b8f4282",
+          "predictions.csv": "e2bcef899215b1cb46c0db50ff82fc96c5feb6cbf88f7f73fdb19f4738f82078"
+        },
+        "52": {
+          "evaluation.json": "cd419bddef8b131946b0d0e0735ddf7b8cce8d1ec4572e899eb5c26eb4a5c088",
+          "predictions.csv": "b3d910c4a532f8c6f9fe6e4fc4b5cddb78162e4857526a9c5f35cd5b60bf9222"
+        },
+        "53": {
+          "evaluation.json": "058c992f60a545dd16ae3c59844e8d1bfad7952eab5f95495488b5bb160b42fe",
+          "predictions.csv": "279f8936be1e2d48998aedddee1726c1ca4597f55603bdbbb04b17d09b778703"
+        },
+        "54": {
+          "evaluation.json": "4227b6f6092ca56915103405bdce533fcfd666d579034786e13bd91d16c72fee",
+          "predictions.csv": "1178bd1c375e56b53332a3899952e40098a61ee9ca87d446cc8d6bf9520ad273"
+        },
+        "55": {
+          "evaluation.json": "1d6055e9140b556c0d1d0bd4e25c8510876585accbc9a3032520f5da47d2fce4",
+          "predictions.csv": "06bea4c2e4b8a0da5985f589b417bb3c7abc4f6a0af82e9b9e241600cf372670"
+        },
+        "56": {
+          "evaluation.json": "409118c9ea183fee761f730dbb531f5eb261ba022f931baba85b471e8ad6863f",
+          "predictions.csv": "99b01849c5596d8bafcb85d738224ed3e7478d20494e99412e71af09f9a60c2e"
+        }
+      },
+      "evaluation_environment": {
+        "python": "3.12.3",
+        "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+        "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+        "torchvision": "0.20.0a0",
+        "numpy": "1.26.4",
+        "device": "cpu",
+        "device_name": "aarch64",
+        "cuda_available": false,
+        "cuda_version": "12.8",
+        "cudnn_version": 90700,
+        "dtype": "torch.float32",
+        "amp": false,
+        "tf32": false,
+        "compiled": false,
+        "deterministic_algorithms": true,
+        "cudnn_benchmark": false,
+        "cudnn_deterministic": true,
+        "cublas_workspace_config": ":4096:8",
+        "cpu_threads": 2,
+        "git": {
+          "commit": "e5a26be88dab87c091cff8ed9657f4c29cbda6ca",
+          "dirty": false
+        }
+      },
+      "evaluation_device_requested": "cpu",
+      "evaluation_workers": 0,
+      "training_environment": {
+        "python": "3.12.3",
+        "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+        "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+        "torchvision": "0.20.0a0",
+        "numpy": "1.26.4",
+        "device": "cuda:0",
+        "device_name": "NVIDIA GB10",
+        "cuda_available": true,
+        "cuda_version": "12.8",
+        "cudnn_version": 90700,
+        "dtype": "torch.float32",
+        "amp": false,
+        "tf32": false,
+        "compiled": false,
+        "deterministic_algorithms": true,
+        "cudnn_benchmark": false,
+        "cudnn_deterministic": true,
+        "cublas_workspace_config": ":4096:8",
+        "cpu_threads": 2,
+        "git": {
+          "commit": "e5a26be88dab87c091cff8ed9657f4c29cbda6ca",
+          "dirty": false
+        }
+      },
+      "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+      "validation": {
+        "successful_attempts": 15,
+        "matched_training_artifact_hashes": 75,
+        "validated_evaluations": 15,
+        "predictions_per_evaluation": 169,
+        "matched_ordered_identifiers_and_targets": true,
+        "test_accuracy_absolute_tolerance_percentage_points": 1e-05,
+        "per_class_absolute_tolerance_proportion": 1e-09
+      },
+      "campaign_specification": {
+        "schema_version": 1,
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "model": {
+          "architecture": "HybridCNNLSTM",
+          "in_channels": 1,
+          "conv_channels": [
+            64,
+            64,
+            128
+          ],
+          "kernel_sizes": [
+            18,
+            18,
+            18
+          ],
+          "lstm_hidden_size": 128,
+          "dense_hidden_size": 128,
+          "num_classes": 3,
+          "dropout": 0.5
+        },
+        "protocol": {
+          "partition": "entire_train",
+          "batch_size": 32,
+          "max_epochs": 5000,
+          "shuffle": false,
+          "drop_last": false,
+          "optimizer": "Adam",
+          "learning_rate": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "epsilon": 1e-08,
+          "weight_decay": 0,
+          "amsgrad": false,
+          "lr_factor": 0.2,
+          "lr_patience": 10,
+          "stop_patience": 15,
+          "checkpoint_policy": "training_loss_less_or_equal"
+        },
+        "configuration_sha256": {
+          "campaign": "f476e54ac975fe04080936f41bcf15cf2618ce3ec0dd14a0e7236f46527f9da5",
+          "single_run": "94311144428561440f7a5eb0f5ff0f86f0abc94044a2005709439aaf56a3e224"
+        },
+        "dataset_inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+        "training_partition": "entire_train",
+        "training_samples": 673,
+        "training_ordered_identifiers_sha256": "e401151210ec03ddb8dba42332cdc8769592502246ca6e4b2214b4c5919c5789"
+      },
+      "historical_reference": {
+        "schema_version": 2,
+        "sha256": "954b3620e59851f3d24c23f9cfdf3e50693d94e8c22baca6fe155ed29bf6a92d",
+        "provenance": "Verified against the 46 original CSVs in OpenSARShip/models/Test models/hybrid_CNN_LSTM and the archived PyTorch runner and notebook. Notebook cells 68 and 69 identify run 6 and supply its six-decimal test cross-entropy and normalized confusion matrix. The exact training duration comes from the final time CSV row. See docs/opensarship_offline_analysis.md. Prior verification against Tables 11 and 14 of Toumi et al. (2024) is documented in docs/cnn_lstm_historical_reference.md.",
+        "training_accuracy_samples": 672
+      }
+    }
+  },
+  "shared_reproduced_test_partition": {
+    "samples": 169,
+    "ordered_identifiers_sha256": "58a0d6398f2deb9de7db143cc7a9ba96bf771f44b9e011acaa847b181a3b6211",
+    "ordered_targets_sha256": "55cda070d9516e7482a8caa18286dceb8a9f5db6c0d4583fedf0ba8820115bc8",
+    "matched_ordered_identifiers_and_targets_between_campaigns": true,
+    "class_order": [
+      "Cargo",
+      "Bulk Carrier",
+      "Container Ship"
+    ],
+    "class_support": {
+      "Cargo": 31,
+      "Bulk Carrier": 105,
+      "Container Ship": 33
+    }
+  },
+  "selection_rules": {
+    "historical": "Verified historical notebook representatives by run number",
+    "reproduced": "Stable ascending sort by test correct count after ordering by seed; select index n // 2.",
+    "checkpoint_policy": "training_loss_less_or_equal",
+    "stopping_regime_threshold_epochs": 300
+  },
+  "analysis_code": {
+    "git": {
+      "commit": "9e9c99ba39afd23f468525784aa15d3b2ca373d4",
+      "dirty": false
+    },
+    "analysis_source_file_sha256": {
+      "__init__.py": "85d691b52f5a592b00eb36661f1fc7a55f3c60bbc2721d154f95f0a6a5a3c94e",
+      "artifacts.py": "5760eb4586bf1a29c9c084ede6390140c3ba3a3a38322e28816eb1e80eae5a5f",
+      "campaign.py": "98c1638a48845933e90bb22715918143e771b0419ef8ece2d9121278b75a31c3",
+      "compare.py": "0dadabf0ba497983f1d2d256d812edd22b54c3aa3315b4844e5798f6715c9a9c",
+      "comparison_figures.py": "92f2c0ea3a788aca674686d15a9d188231bea45465d4c8102151cac489a8ecf6",
+      "comparison_report.py": "0d211170c7970b821bf20517fe95c24f0bcfc895827fff4871c6f1bd527ecd0d",
+      "comparison_statistics.py": "f11aa658a150e336c10fc4a18a62fdba741737b5353df7c456e6aa87cb3532b2",
+      "figures.py": "23409f7f404293b7d739724b10edf494ae1490eb73b61284fe388e92598da953",
+      "reference.py": "bdd33602520ca180a5f168016720acc379c8221b2562e42e442a36c6787a34f0",
+      "statistics.py": "67e078b52efbe1ddb8d2964ca22f428ca3300023e2730142b9bd1baeefb40ffa"
+    },
+    "python": "3.13.5",
+    "matplotlib": "3.11.2"
+  }
+}

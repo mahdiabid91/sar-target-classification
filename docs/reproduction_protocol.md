@@ -1,8 +1,13 @@
 # Reproduction protocol
 
+Both OpenSARShip campaigns completed 15 independent DGX Spark fits per
+architecture and their separate held-out evaluations. The schema-v2
+historical references and read-only campaign backups support the completed
+four-way analysis. [Final reproduction results](opensarship_reproduction_results.md) · [Offline analysis guide](opensarship_offline_analysis.md)
+
 Task 8.4a prepared the 15-seed historical CNN-LSTM campaign configuration,
-synthetic campaign checks, DGX runbook and predeclared reporting plan. Full
-training and held-out evaluation remain pending. [CNN-LSTM campaign runbook](cnn_lstm_campaign.md)
+synthetic campaign checks, DGX runbook and predeclared reporting plan.
+[CNN-LSTM campaign runbook](cnn_lstm_campaign.md)
 
 Task 8.3 completed DGX ARM64 regression and bundle checks, deterministic
 synthetic CUDA validation and two matching 10-epoch entire-training pilots.
@@ -54,12 +59,12 @@ there.
 Task 3 update (2026-11-24): the separately stored OpenSARShip dataset is now
 accessible. [XML reconstruction and verification](opensarship_labels.md) records
 successful label reconstruction and supersedes the Task 2 availability limitations
-and proposed next increment below. Earlier observations remain dated audit history.
+below. Earlier observations remain dated audit history.
 
-Reference: Toumi et al., *A Combined CNN-LSTM Network for Ship Classification on
-SAR Images*, Sensors 2024, 24(24), 7954. The supplied paper is
-[`sensors-24-07954-v2.pdf`](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf).
-Metadata and source inspection recorded on 2026-11-22; no historical code executed.
+Toumi et al., *A Combined CNN-LSTM Network for Ship Classification on
+SAR Images*, Sensors 2024, 24(24), 7954. The metadata audit used static
+source inspection on 2026-11-22 and consulted the archive copy at
+`paper/sensors-24-07954-v2.pdf`. [Published article](https://doi.org/10.3390/s24247954)
 
 ## Historical reproduction and corrected methodology
 
@@ -71,8 +76,8 @@ that every published run used these exact files.
 
 A corrected methodology must be reported as a separate experiment with explicit
 deviations and its own results. Changing dropout, recurrent state, batch handling
-or representative-run selection could change the results. This task records
-those issues and implements only metadata ingestion/validation.
+or representative-run selection could change the results. The Task 2 audit
+recorded those issues while implementing metadata ingestion and validation.
 
 ## Recovered splits
 
@@ -120,10 +125,10 @@ do not resolve paths on disk, lowercase names, strip scene prefixes or compare
 basenames alone. This validates identifiers, not image existence or image content.
 
 FUSAR mapping is verified in
-[`Classification_FUSAR-Ship_torch.py`](../../ENSTA_SAR_original_code/dev/classification/FUSAR-Ship/Classification_FUSAR-Ship_torch.py)
+`dev/classification/FUSAR-Ship/Classification_FUSAR-Ship_torch.py`
 (`ship_type_list` / `type_label_list`, lines 94–96), paired with the positional
 label assignment in
-[`FUSAR_preprocessing_torch.py`](../../ENSTA_SAR_original_code/dev/libs/data_preprocessing/FUSAR_preprocessing_torch.py).
+`dev/libs/data_preprocessing/FUSAR_preprocessing_torch.py`.
 
 | Filename code | Label | Historical class name |
 | --- | ---: | --- |
@@ -139,15 +144,16 @@ OpenSARShip fine-grained labels **cannot be inferred from `Cargo_...` filenames*
 The historical class order is Cargo (0), Bulk Carrier (1), Container Ship (2),
 but assigning a sample requires its scene's `Ship.xml`: match filename coordinates
 to `Center_x` and `Center_y`, then read `Elaborated_type`. See
-[`OSS_preprocessing_torch.py`](../../ENSTA_SAR_original_code/dev/libs/data_preprocessing/OSS_preprocessing_torch.py).
-Those XML files and SAR images are absent from the supplied dataset directories.
-No OpenSARShip filename-label heuristic or XML loader is implemented here.
+`dev/libs/data_preprocessing/OSS_preprocessing_torch.py`.
+The Task 2 source snapshot lacked the XML files and SAR images. The later
+dataset audit verified the XML label loader on the recovered split.
+[OpenSARShip label verification](opensarship_labels.md)
 
 ## Historical issues retained for later decisions
 
 - **Disabled dropout:** the active `trad_CNN` defines dropout modules but comments
   out their forward calls in
-  [`arch_abid_torch.py`](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py),
+  `dev/libs/architectures/classification/arch_abid_torch.py`,
   lines 244–261. The hybrid's explicit dropout calls remain active (lines
   385–391); do not describe all dropout as disabled. Its LSTM uses one recurrent
   layer, so its inter-layer dropout setting does not supply recurrent-layer
@@ -173,10 +179,10 @@ No OpenSARShip filename-label heuristic or XML loader is implemented here.
   rather than the best run. Preserve that distinction when interpreting figures;
   a corrected evaluation needs an independently specified selection rule.
 
-These are source-level observations, not measured effects or fixes. No networks,
-training loops or changes to those behaviors are included in this task.
+These source-level observations informed the historical-fidelity implementations.
+Separate experiments would be needed to measure the effects of changing them.
 
-Validation in this workspace used Python 3.13.5 and
+Task 2 validation used Python 3.13.5 and
 `python -m unittest discover -s tests -v` with `PYTHONPATH=src`: all 29 tests passed.
 Pytest was unavailable in both installed Python environments, so its runner was
 not executed and no packages were installed. The new loader also passed metadata
@@ -199,11 +205,8 @@ sample membership and order. A seed chosen now cannot reconstruct undocumented
 historical RNG state. Keep the archive read-only and retain the fingerprint
 snapshot before any future experiment.
 
-## Next increment
+## Completed comparison
 
-Review and synchronize the prepared CNN-LSTM campaign, then train the 15
-independent seeds on the DGX. Real held-out evaluation follows validation
-and freezing of all 15 selected checkpoints. Recover and verify the
-historical hybrid per-run values before offline comparative analysis.
-The published representative target is 70.41%, or 119 correct out of 169.
-[Campaign launch and reporting plan](cnn_lstm_campaign.md)
+The final analysis compares the complete campaigns and both historical
+references. Its matched test identifiers and targets apply to the two
+reproductions. [Results and scientific limitations](opensarship_reproduction_results.md)

@@ -1,7 +1,10 @@
 # OpenSARShip historical references and offline analysis
 
 The offline analyzers validate and summarize the completed OpenSARShip
-campaigns individually or in a four-way comparison. The historical JSONs
+campaigns individually or in a four-way comparison.
+[Final comparison and figures](opensarship_reproduction_results.md)
+
+The historical JSONs
 contain the original observations at CSV precision and their source
 fingerprints. [TraditionalCNN reference](reference/opensarship_cnn.json) · [HybridCNNLSTM reference](reference/opensarship_cnn_lstm.json)
 
@@ -83,8 +86,8 @@ confusion counts. Exact historical full test-loss distributions and aggregate
 class metrics across all 15 runs cannot be derived from the available records.
 Original per-sample predictions, logits, RNG seeds and RNG states are
 unavailable. Analyses of epoch-level historical curves would still need the
-original histories. The existing comparison plan can use the stored
-historical distributions, representative metrics and reproduction backups.
+original histories. The completed comparison uses the stored historical
+distributions, representative metrics and reproduction backups.
 
 ## Run offline
 
@@ -143,7 +146,7 @@ $backups = Join-Path $env:USERPROFILE 'sar_experiment_backups'
     --cnn-lstm-campaign-dir (Join-Path $backups 'opensarship-cnn-lstm-campaign') `
     --cnn-reference docs/reference/opensarship_cnn.json `
     --cnn-lstm-reference docs/reference/opensarship_cnn_lstm.json `
-    --output-dir artifacts/opensarship-comparison-8.5b.3 `
+    --output-dir artifacts/opensarship-comparison-local `
     --figures
 ```
 

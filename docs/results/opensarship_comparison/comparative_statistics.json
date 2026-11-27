@@ -1,0 +1,1381 @@
+{
+  "schema_version": 1,
+  "dataset": "OpenSARShip",
+  "class_order": [
+    "Cargo",
+    "Bulk Carrier",
+    "Container Ship"
+  ],
+  "test_class_support": {
+    "Cargo": 31,
+    "Bulk Carrier": 105,
+    "Container Ship": 33
+  },
+  "groups": {
+    "historical_TraditionalCNN": {
+      "architecture": "TraditionalCNN",
+      "provenance_category": "historical",
+      "run_identifier_type": "historical_run_number",
+      "experiments": 15,
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 1092.3333333333333,
+          "sample_sd": 636.6752554893122,
+          "sample_sd_unit": "epochs",
+          "median": 1268,
+          "minimum": 90,
+          "maximum": 2173
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 1077.3333333333333,
+          "sample_sd": 636.6752554893122,
+          "sample_sd_unit": "epochs",
+          "median": 1253,
+          "minimum": 75,
+          "maximum": 2158
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 0.003874933037679931,
+          "sample_sd": 0.0067414197965759036,
+          "sample_sd_unit": "cross_entropy",
+          "median": 1.771311774819523e-10,
+          "minimum": 0.0,
+          "maximum": 0.01715034828763483
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 15,
+          "mean": 905.318787240982,
+          "sample_sd": 522.4473013307786,
+          "sample_sd_unit": "seconds",
+          "median": 1060.4214696884155,
+          "minimum": 70.39789938926697,
+          "maximum": 1730.6432025432587
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 15,
+          "mean": 118.13333333333334,
+          "sample_sd": 2.799659843283687,
+          "sample_sd_unit": "predictions",
+          "median": 118,
+          "minimum": 113,
+          "maximum": 122
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 69.90138067061145,
+          "sample_sd": 1.6566034575643107,
+          "sample_sd_unit": "percentage_points",
+          "median": 69.8224852071006,
+          "minimum": 66.86390532544378,
+          "maximum": 72.18934911242603
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "cross_entropy",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 100.0,
+          "sample_sd": 0.0,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 100.0,
+          "maximum": 100.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 99.12828114827474,
+          "sample_sd": 1.8676145888313305,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 94.65081787109375,
+          "maximum": 100.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.8253764050672593,
+          "sample_sd": 0.020123350399578712,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.8338134718473639,
+          "minimum": 0.7821988821029663,
+          "maximum": 0.840235902992312
+        }
+      },
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        },
+        "Container Ship": {
+          "support": 33,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        }
+      },
+      "efficiency": {
+        "total_epochs": 16385,
+        "total_training_seconds": 13579.78180861473,
+        "pooled_seconds_per_epoch": 0.8287935189877773,
+        "per_run_seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.8253764050672593,
+          "sample_sd": 0.020123350399578712,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.8338134718473639,
+          "minimum": 0.7821988821029663,
+          "maximum": 0.840235902992312
+        },
+        "trainable_parameters": 10020931
+      }
+    },
+    "reproduced_TraditionalCNN": {
+      "architecture": "TraditionalCNN",
+      "provenance_category": "reproduced",
+      "run_identifier_type": "reproduction_seed",
+      "experiments": 15,
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 810.8,
+          "sample_sd": 623.9015719074375,
+          "sample_sd_unit": "epochs",
+          "median": 1239,
+          "minimum": 61,
+          "maximum": 1502
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 795.8,
+          "sample_sd": 623.9015719074375,
+          "sample_sd_unit": "epochs",
+          "median": 1224,
+          "minimum": 46,
+          "maximum": 1487
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 0.038750127925466345,
+          "sample_sd": 0.0632289063754865,
+          "sample_sd_unit": "cross_entropy",
+          "median": 5.313935324458569e-10,
+          "minimum": 0.0,
+          "maximum": 0.15254894266503982
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 15,
+          "mean": 1244.7278676126773,
+          "sample_sd": 957.6478548374943,
+          "sample_sd_unit": "seconds",
+          "median": 1899.6635141251609,
+          "minimum": 93.96309040300548,
+          "maximum": 2301.316969879903
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 15,
+          "mean": 119.26666666666667,
+          "sample_sd": 2.5485756993344526,
+          "sample_sd_unit": "predictions",
+          "median": 118,
+          "minimum": 116,
+          "maximum": 124
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 70.57199211045365,
+          "sample_sd": 1.508032958186065,
+          "sample_sd_unit": "percentage_points",
+          "median": 69.8224852071006,
+          "minimum": 68.63905325443787,
+          "maximum": 73.37278106508876
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 4.550935783470876,
+          "sample_sd": 2.434570232606439,
+          "sample_sd_unit": "cross_entropy",
+          "median": 6.0517104377408,
+          "minimum": 1.170156009098482,
+          "maximum": 7.134160580719716
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.6757770392482778,
+          "sample_sd": 0.05445214170713501,
+          "sample_sd_unit": "proportion",
+          "median": 0.6555074011263949,
+          "minimum": 0.6188888888888888,
+          "maximum": 0.8037935323383084
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.5974027489163815,
+          "sample_sd": 0.02813317937977196,
+          "sample_sd_unit": "proportion",
+          "median": 0.6055879685971317,
+          "minimum": 0.5348418528174949,
+          "maximum": 0.6300955682337931
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.5856270849819237,
+          "sample_sd": 0.027029489062649393,
+          "sample_sd_unit": "proportion",
+          "median": 0.5845086812828748,
+          "minimum": 0.5415630964018061,
+          "maximum": 0.6348740864869897
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 98.8311045328776,
+          "sample_sd": 2.0177930016408414,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 95.0965805053711,
+          "maximum": 100.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 98.10797373453777,
+          "sample_sd": 3.061409370211668,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 90.49034118652344,
+          "maximum": 100.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 1.5340248948177602,
+          "sample_sd": 0.010132870468854608,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 1.5326158794831344,
+          "minimum": 1.5143670613363942,
+          "maximum": 1.550110840015638
+        }
+      },
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.5761525054466231,
+            "sample_sd": 0.17448828546997436,
+            "sample_sd_unit": "proportion",
+            "median": 0.5,
+            "minimum": 0.4117647058823529,
+            "maximum": 1.0
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.25806451612903225,
+            "sample_sd": 0.0952257065427273,
+            "sample_sd_unit": "proportion",
+            "median": 0.2903225806451613,
+            "minimum": 0.06451612903225806,
+            "maximum": 0.3548387096774194
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.3315809191601169,
+            "sample_sd": 0.09694598363120124,
+            "sample_sd_unit": "proportion",
+            "median": 0.3673469387755102,
+            "minimum": 0.11764705882352941,
+            "maximum": 0.41509433962264153
+          }
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7309416757990695,
+            "sample_sd": 0.02186215226697108,
+            "sample_sd_unit": "proportion",
+            "median": 0.7238805970149254,
+            "minimum": 0.7028985507246377,
+            "maximum": 0.7843137254901961
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.8584126984126984,
+            "sample_sd": 0.04973094654835777,
+            "sample_sd_unit": "proportion",
+            "median": 0.8571428571428571,
+            "minimum": 0.7619047619047619,
+            "maximum": 0.9333333333333333
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7883798320888443,
+            "sample_sd": 0.016609867088048937,
+            "sample_sd_unit": "proportion",
+            "median": 0.7860262008733624,
+            "minimum": 0.7605633802816901,
+            "maximum": 0.8125
+          }
+        },
+        "Container Ship": {
+          "support": 33,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7202369364991408,
+            "sample_sd": 0.06971032824425587,
+            "sample_sd_unit": "proportion",
+            "median": 0.7142857142857143,
+            "minimum": 0.5777777777777777,
+            "maximum": 0.8260869565217391
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.6404040404040404,
+            "sample_sd": 0.06665354718082346,
+            "sample_sd_unit": "proportion",
+            "median": 0.6060606060606061,
+            "minimum": 0.5757575757575758,
+            "maximum": 0.7878787878787878
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.6722474955001834,
+            "sample_sd": 0.01861178677017139,
+            "sample_sd_unit": "proportion",
+            "median": 0.676923076923077,
+            "minimum": 0.6333333333333333,
+            "maximum": 0.7
+          }
+        }
+      },
+      "efficiency": {
+        "total_epochs": 12162,
+        "total_training_seconds": 18670.91801419016,
+        "pooled_seconds_per_epoch": 1.5351848391868246,
+        "per_run_seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 1.5340248948177602,
+          "sample_sd": 0.010132870468854608,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 1.5326158794831344,
+          "minimum": 1.5143670613363942,
+          "maximum": 1.550110840015638
+        },
+        "trainable_parameters": 10020931
+      }
+    },
+    "historical_HybridCNNLSTM": {
+      "architecture": "HybridCNNLSTM",
+      "provenance_category": "historical",
+      "run_identifier_type": "historical_run_number",
+      "experiments": 15,
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 155.33333333333334,
+          "sample_sd": 23.33197274944732,
+          "sample_sd_unit": "epochs",
+          "median": 164,
+          "minimum": 87,
+          "maximum": 183
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 140.33333333333334,
+          "sample_sd": 23.33197274944732,
+          "sample_sd_unit": "epochs",
+          "median": 149,
+          "minimum": 72,
+          "maximum": 168
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 0.0026466215386850194,
+          "sample_sd": 0.0077941495372759505,
+          "sample_sd_unit": "cross_entropy",
+          "median": 0.0005312207235192208,
+          "minimum": 0.00028466324863006065,
+          "maximum": 0.030792416514826032
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 15,
+          "mean": 121.64798278808594,
+          "sample_sd": 17.026309067890942,
+          "sample_sd_unit": "seconds",
+          "median": 128.94924926757812,
+          "minimum": 68.5388822555542,
+          "maximum": 134.74905395507812
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 15,
+          "mean": 119.53333333333333,
+          "sample_sd": 2.263583337058639,
+          "sample_sd_unit": "predictions",
+          "median": 119,
+          "minimum": 115,
+          "maximum": 123
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 70.72978303747534,
+          "sample_sd": 1.3393984242950516,
+          "sample_sd_unit": "percentage_points",
+          "median": 70.41420118343196,
+          "minimum": 68.04733727810651,
+          "maximum": 72.7810650887574
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "cross_entropy",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 0,
+          "mean": null,
+          "sample_sd": null,
+          "sample_sd_unit": "proportion",
+          "median": null,
+          "minimum": null,
+          "maximum": null
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 99.93055572509766,
+          "sample_sd": 0.268956520186227,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 98.95833587646484,
+          "maximum": 100.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 99.96031748453775,
+          "sample_sd": 0.11886991918799426,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 99.55357360839844,
+          "maximum": 100.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.7845141685039805,
+          "sample_sd": 0.021308876394858872,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.787749854001132,
+          "minimum": 0.7363336281698258,
+          "maximum": 0.8170915948933568
+        }
+      },
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        },
+        "Container Ship": {
+          "support": 33,
+          "precision": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 0,
+            "mean": null,
+            "sample_sd": null,
+            "sample_sd_unit": "proportion",
+            "median": null,
+            "minimum": null,
+            "maximum": null
+          }
+        }
+      },
+      "efficiency": {
+        "total_epochs": 2330,
+        "total_training_seconds": 1824.719741821289,
+        "pooled_seconds_per_epoch": 0.7831415200949738,
+        "per_run_seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.7845141685039805,
+          "sample_sd": 0.021308876394858872,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.787749854001132,
+          "minimum": 0.7363336281698258,
+          "maximum": 0.8170915948933568
+        },
+        "trainable_parameters": 6168579
+      }
+    },
+    "reproduced_HybridCNNLSTM": {
+      "architecture": "HybridCNNLSTM",
+      "provenance_category": "reproduced",
+      "run_identifier_type": "reproduction_seed",
+      "experiments": 15,
+      "run_metrics": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 165.8,
+          "sample_sd": 23.12141864159723,
+          "sample_sd_unit": "epochs",
+          "median": 170,
+          "minimum": 129,
+          "maximum": 199
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "n": 15,
+          "mean": 150.8,
+          "sample_sd": 23.12141864159723,
+          "sample_sd_unit": "epochs",
+          "median": 155,
+          "minimum": 114,
+          "maximum": 184
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 0.0005637265715705172,
+          "sample_sd": 0.00041802280455630747,
+          "sample_sd_unit": "cross_entropy",
+          "median": 0.0003872717790205978,
+          "minimum": 0.00018449126402702166,
+          "maximum": 0.0015973191719397038
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 15,
+          "mean": 148.4237872287631,
+          "sample_sd": 20.57352848994587,
+          "sample_sd_unit": "seconds",
+          "median": 152.89003779389895,
+          "minimum": 116.54488729313016,
+          "maximum": 176.9942381840665
+        },
+        "correct": {
+          "unit": "predictions",
+          "n": 15,
+          "mean": 120.4,
+          "sample_sd": 2.6939084723024385,
+          "sample_sd_unit": "predictions",
+          "median": 121,
+          "minimum": 114,
+          "maximum": 125
+        },
+        "accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 71.24260355029585,
+          "sample_sd": 1.594028681835762,
+          "sample_sd_unit": "percentage_points",
+          "median": 71.59763313609467,
+          "minimum": 67.45562130177515,
+          "maximum": 73.96449704142012
+        },
+        "test_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 15,
+          "mean": 2.6847913771691405,
+          "sample_sd": 0.4327272978616022,
+          "sample_sd_unit": "cross_entropy",
+          "median": 2.6783711402373904,
+          "minimum": 2.1307851118448924,
+          "maximum": 3.584091931405152
+        },
+        "macro_precision": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.6637663487096741,
+          "sample_sd": 0.025170669598065357,
+          "sample_sd_unit": "proportion",
+          "median": 0.6645614035087719,
+          "minimum": 0.6073853989813243,
+          "maximum": 0.7155330882352942
+        },
+        "macro_f1": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.6268510460200427,
+          "sample_sd": 0.01564490071763533,
+          "sample_sd_unit": "proportion",
+          "median": 0.6304544393068983,
+          "minimum": 0.5926257437387574,
+          "maximum": 0.648242141515684
+        },
+        "balanced_accuracy": {
+          "unit": "proportion",
+          "n": 15,
+          "mean": 0.607771105835622,
+          "sample_sd": 0.015095600320999015,
+          "sample_sd_unit": "proportion",
+          "median": 0.6104827072569008,
+          "minimum": 0.5831401573337057,
+          "maximum": 0.6324908066843551
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 100.0,
+          "sample_sd": 0.0,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 100.0,
+          "maximum": 100.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percent",
+          "n": 15,
+          "mean": 100.0,
+          "sample_sd": 0.0,
+          "sample_sd_unit": "percentage_points",
+          "median": 100.0,
+          "minimum": 100.0,
+          "maximum": 100.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.8953245304644911,
+          "sample_sd": 0.005176488325097887,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.8936997546286254,
+          "minimum": 0.8894182823319924,
+          "maximum": 0.908444144008609
+        }
+      },
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.4643743474783992,
+            "sample_sd": 0.04035188184095302,
+            "sample_sd_unit": "proportion",
+            "median": 0.47368421052631576,
+            "minimum": 0.4090909090909091,
+            "maximum": 0.5294117647058824
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.30752688172043013,
+            "sample_sd": 0.02064324107813497,
+            "sample_sd_unit": "proportion",
+            "median": 0.2903225806451613,
+            "minimum": 0.2903225806451613,
+            "maximum": 0.3548387096774194
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.3690591194201997,
+            "sample_sd": 0.019557771403214023,
+            "sample_sd_unit": "proportion",
+            "median": 0.37037037037037035,
+            "minimum": 0.33962264150943394,
+            "maximum": 0.4074074074074074
+          }
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7387130004523658,
+            "sample_sd": 0.01050518107746016,
+            "sample_sd_unit": "proportion",
+            "median": 0.7398373983739838,
+            "minimum": 0.72,
+            "maximum": 0.7542372881355932
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.8450793650793651,
+            "sample_sd": 0.028450234266592482,
+            "sample_sd_unit": "proportion",
+            "median": 0.8476190476190476,
+            "minimum": 0.7904761904761904,
+            "maximum": 0.9047619047619048
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7881074021289135,
+            "sample_sd": 0.014547447466997841,
+            "sample_sd_unit": "proportion",
+            "median": 0.7873303167420814,
+            "minimum": 0.7579908675799086,
+            "maximum": 0.8154506437768241
+          }
+        },
+        "Container Ship": {
+          "support": 33,
+          "precision": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7882116981982573,
+            "sample_sd": 0.05485058589685211,
+            "sample_sd_unit": "proportion",
+            "median": 0.8,
+            "minimum": 0.6774193548387096,
+            "maximum": 0.8846153846153846
+          },
+          "recall": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.6707070707070707,
+            "sample_sd": 0.041083748796174185,
+            "sample_sd_unit": "proportion",
+            "median": 0.696969696969697,
+            "minimum": 0.6060606060606061,
+            "maximum": 0.7272727272727273
+          },
+          "f1": {
+            "unit": "proportion",
+            "n": 15,
+            "mean": 0.7233866165110149,
+            "sample_sd": 0.03473891363425473,
+            "sample_sd_unit": "proportion",
+            "median": 0.7301587301587301,
+            "minimum": 0.65625,
+            "maximum": 0.7796610169491526
+          }
+        }
+      },
+      "efficiency": {
+        "total_epochs": 2487,
+        "total_training_seconds": 2226.3568084314466,
+        "pooled_seconds_per_epoch": 0.8951977516813215,
+        "per_run_seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "n": 15,
+          "mean": 0.8953245304644911,
+          "sample_sd": 0.005176488325097887,
+          "sample_sd_unit": "seconds_per_epoch",
+          "median": 0.8936997546286254,
+          "minimum": 0.8894182823319924,
+          "maximum": 0.908444144008609
+        },
+        "trainable_parameters": 6168579
+      }
+    }
+  },
+  "reproduction_fidelity": {
+    "TraditionalCNN": {
+      "direction": "Reproduced minus historical",
+      "metric_differences": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "mean": -281.5333333333333,
+          "median": -29,
+          "sample_sd": -12.773683581874707,
+          "minimum": -29,
+          "maximum": -671
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "mean": -281.5333333333333,
+          "median": -29,
+          "sample_sd": -12.773683581874707,
+          "minimum": -29,
+          "maximum": -671
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "mean": 0.03487519488778641,
+          "median": 3.5426235496390465e-10,
+          "sample_sd": 0.0564874865789106,
+          "minimum": 0.0,
+          "maximum": 0.13539859437740498
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "mean": 339.40908037169527,
+          "median": 839.2420444367453,
+          "sample_sd": 435.20055350671566,
+          "minimum": 23.565191013738513,
+          "maximum": 570.6737673366442
+        },
+        "correct": {
+          "unit": "predictions",
+          "mean": 1.1333333333333258,
+          "median": 0,
+          "sample_sd": -0.2510841439492344,
+          "minimum": 3,
+          "maximum": 2
+        },
+        "accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": 0.6706114398422045,
+          "median": 0.0,
+          "sample_sd": -0.14857049937824574,
+          "minimum": 1.7751479289940875,
+          "maximum": 1.1834319526627297
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": -1.1688954671223968,
+          "median": 0.0,
+          "sample_sd": 2.0177930016408414,
+          "minimum": -4.903419494628906,
+          "maximum": 0.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": -1.0203074137369725,
+          "median": 0.0,
+          "sample_sd": 1.1937947813803373,
+          "minimum": -4.1604766845703125,
+          "maximum": 0.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "mean": 0.7086484897505009,
+          "median": 0.6988024076357705,
+          "sample_sd": -0.009990479930724104,
+          "minimum": 0.7321681792334279,
+          "maximum": 0.709874937023326
+        }
+      },
+      "test_accuracy_ranges_pct": {
+        "historical": {
+          "minimum": 66.86390532544378,
+          "maximum": 72.18934911242603
+        },
+        "reproduced": {
+          "minimum": 68.63905325443787,
+          "maximum": 73.37278106508876
+        }
+      }
+    },
+    "HybridCNNLSTM": {
+      "direction": "Reproduced minus historical",
+      "metric_differences": {
+        "stopping_epoch": {
+          "unit": "epochs",
+          "mean": 10.466666666666669,
+          "median": 6,
+          "sample_sd": -0.21055410785008988,
+          "minimum": 42,
+          "maximum": 16
+        },
+        "best_epoch": {
+          "unit": "epochs",
+          "mean": 10.466666666666669,
+          "median": 6,
+          "sample_sd": -0.21055410785008988,
+          "minimum": 42,
+          "maximum": 16
+        },
+        "best_training_loss": {
+          "unit": "cross_entropy",
+          "mean": -0.0020828949671145023,
+          "median": -0.00014394894449862295,
+          "sample_sd": -0.007376126732719643,
+          "minimum": -0.000100171984603039,
+          "maximum": -0.029195097342886327
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "mean": 26.775804440677163,
+          "median": 23.94078852632083,
+          "sample_sd": 3.5472194220549262,
+          "minimum": 48.00600503757596,
+          "maximum": 42.245184228988364
+        },
+        "correct": {
+          "unit": "predictions",
+          "mean": 0.8666666666666742,
+          "median": 2,
+          "sample_sd": 0.43032513524379956,
+          "minimum": -1,
+          "maximum": 2
+        },
+        "accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": 0.512820512820511,
+          "median": 1.1834319526627155,
+          "sample_sd": 0.25463025754071045,
+          "minimum": -0.5917159763313578,
+          "maximum": 1.1834319526627155
+        },
+        "best_train_accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": 0.06944427490233807,
+          "median": 0.0,
+          "sample_sd": -0.268956520186227,
+          "minimum": 1.0416641235351562,
+          "maximum": 0.0
+        },
+        "final_train_accuracy_pct": {
+          "unit": "percentage_points",
+          "mean": 0.039682515462246215,
+          "median": 0.0,
+          "sample_sd": -0.11886991918799426,
+          "minimum": 0.4464263916015625,
+          "maximum": 0.0
+        },
+        "seconds_per_epoch": {
+          "unit": "seconds_per_epoch",
+          "mean": 0.11081036196051064,
+          "median": 0.10594990062749343,
+          "sample_sd": -0.016132388069760986,
+          "minimum": 0.15308465416216654,
+          "maximum": 0.09135254911525215
+        }
+      },
+      "test_accuracy_ranges_pct": {
+        "historical": {
+          "minimum": 68.04733727810651,
+          "maximum": 72.7810650887574
+        },
+        "reproduced": {
+          "minimum": 67.45562130177515,
+          "maximum": 73.96449704142012
+        }
+      }
+    }
+  },
+  "architecture_efficiency": {
+    "historical": {
+      "environment_scope": "Original OpenSARShip experiment environment",
+      "timing_boundary": "Final cumulative CSV time through the last training batch, before the terminal stop check and CSV export.",
+      "cnn_to_hybrid_total_duration_ratio": 7.4421191908958475,
+      "cnn_to_hybrid_epoch_count_ratio": 7.032188841201717,
+      "cnn_to_hybrid_pooled_seconds_per_epoch_ratio": 1.0582934217142097,
+      "decomposed_total_duration_ratio": 7.442119190895848,
+      "decomposition_absolute_residual": 8.881784197001252e-16,
+      "epoch_count_reduction_pct": 85.7796765334147,
+      "training_duration_reduction_pct": 86.56296715560094,
+      "parameter_reduction_pct": 38.443054841910396
+    },
+    "reproduced": {
+      "environment_scope": "Modern DGX Spark training environment",
+      "timing_boundary": "Device-synchronized perf_counter elapsed time from just before the epoch loop through the last training batch. Includes intervening checkpoint saves and history writes. Excludes setup, final-epoch bookkeeping and held-out evaluation.",
+      "cnn_to_hybrid_total_duration_ratio": 8.386309841927151,
+      "cnn_to_hybrid_epoch_count_ratio": 4.890229191797347,
+      "cnn_to_hybrid_pooled_seconds_per_epoch_ratio": 1.7149114106950192,
+      "decomposed_total_duration_ratio": 8.386309841927151,
+      "decomposition_absolute_residual": 0.0,
+      "epoch_count_reduction_pct": 79.55106068080909,
+      "training_duration_reduction_pct": 88.07580427090203,
+      "parameter_reduction_pct": 38.443054841910396
+    }
+  },
+  "reproduced_class_comparison": {
+    "direction": "Reproduced HybridCNNLSTM minus reproduced TraditionalCNN",
+    "run_metric_differences": {
+      "test_cross_entropy": {
+        "unit": "cross_entropy",
+        "mean": -1.8661444063017352,
+        "median": -3.3733392975034096,
+        "sample_sd": -2.0018429347448365,
+        "minimum": 0.9606291027464104,
+        "maximum": -3.5500686493145643
+      },
+      "macro_precision": {
+        "unit": "percentage_points",
+        "mean": -1.2010690538603708,
+        "median": 0.9054002382376969,
+        "sample_sd": -2.9281472109069657,
+        "minimum": -1.1503489907564557,
+        "maximum": -8.826044410301426
+      },
+      "macro_f1": {
+        "unit": "percentage_points",
+        "mean": 2.944829710366126,
+        "median": 2.4866470709766553,
+        "sample_sd": -1.2488278662136632,
+        "minimum": 5.7783890921262575,
+        "maximum": 1.8146573281890954
+      },
+      "balanced_accuracy": {
+        "unit": "percentage_points",
+        "mean": 2.2144020853698265,
+        "median": 2.5974025974025983,
+        "sample_sd": -1.1933888741650378,
+        "minimum": 4.157706093189962,
+        "maximum": -0.23832798026346413
+      }
+    },
+    "per_class_differences": {
+      "Cargo": {
+        "precision": {
+          "unit": "percentage_points",
+          "mean": -11.177815796822394,
+          "median": -2.631578947368424,
+          "sample_sd": -13.413640362902136,
+          "minimum": -0.26737967914438054,
+          "maximum": -47.05882352941176
+        },
+        "recall": {
+          "unit": "percentage_points",
+          "mean": 4.9462365591397885,
+          "median": 0.0,
+          "sample_sd": -7.4582465464592325,
+          "minimum": 22.580645161290324,
+          "maximum": 0.0
+        },
+        "f1": {
+          "unit": "percentage_points",
+          "mean": 3.747820026008281,
+          "median": 0.30234315948601265,
+          "sample_sd": -7.738821222798722,
+          "minimum": 22.197558268590452,
+          "maximum": -0.7686932215234143
+        }
+      },
+      "Bulk Carrier": {
+        "precision": {
+          "unit": "percentage_points",
+          "mean": 0.7771324653296219,
+          "median": 1.5956801359058415,
+          "sample_sd": -1.135697118951092,
+          "minimum": 1.710144927536228,
+          "maximum": -3.007643735460286
+        },
+        "recall": {
+          "unit": "percentage_points",
+          "mean": -1.3333333333333308,
+          "median": -0.952380952380949,
+          "sample_sd": -2.1280712281765286,
+          "minimum": 2.857142857142858,
+          "maximum": -2.857142857142858
+        },
+        "f1": {
+          "unit": "percentage_points",
+          "mean": -0.027242995993081998,
+          "median": 0.13041158687190357,
+          "sample_sd": -0.20624196210510953,
+          "minimum": -0.2572512701781493,
+          "maximum": 0.295064377682408
+        }
+      },
+      "Container Ship": {
+        "precision": {
+          "unit": "percentage_points",
+          "mean": 6.797476169911654,
+          "median": 8.571428571428575,
+          "sample_sd": -1.4859742347403762,
+          "minimum": 9.964157706093191,
+          "maximum": 5.852842809364544
+        },
+        "recall": {
+          "unit": "percentage_points",
+          "mean": 3.0303030303030276,
+          "median": 9.090909090909093,
+          "sample_sd": -2.5569798384649274,
+          "minimum": 3.0303030303030276,
+          "maximum": -6.060606060606055
+        },
+        "f1": {
+          "unit": "percentage_points",
+          "mean": 5.113912101083152,
+          "median": 5.323565323565315,
+          "sample_sd": 1.6127126864083339,
+          "minimum": 2.2916666666666696,
+          "maximum": 7.966101694915261
+        }
+      }
+    },
+    "macro_mean_difference_contributions": {
+      "macro_f1": {
+        "class_contribution_percentage_points": {
+          "Cargo": 1.2492733420027602,
+          "Bulk Carrier": -0.009080998664360665,
+          "Container Ship": 1.7046373670277173
+        },
+        "largest_absolute_contributors": [
+          "Container Ship",
+          "Cargo",
+          "Bulk Carrier"
+        ]
+      },
+      "balanced_accuracy": {
+        "class_contribution_percentage_points": {
+          "Cargo": 1.6487455197132628,
+          "Bulk Carrier": -0.4444444444444436,
+          "Container Ship": 1.0101010101010093
+        },
+        "largest_absolute_contributors": [
+          "Cargo",
+          "Container Ship",
+          "Bulk Carrier"
+        ]
+      }
+    }
+  }
+}

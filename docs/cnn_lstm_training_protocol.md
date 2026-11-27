@@ -3,9 +3,9 @@
 Task 8.2a implements the final OpenSARShip CNN-LSTM training procedure and
 validates it on Windows CPU with synthetic tensors and generated TIFF/XML
 inputs. Task 8.2b implemented and validated held-out evaluation on synthetic
-inputs. DGX validation, real-data CNN-LSTM training and evaluation, and
-reproduction of the published 70.41% accuracy are pending.
-[Model architecture](cnn_lstm_architecture.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md)
+inputs. The subsequent 15-seed DGX campaign and held-out evaluation are
+complete.
+[Model architecture](cnn_lstm_architecture.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md) · [Reproduction results](opensarship_reproduction_results.md)
 
 ## Historical source and settings
 
@@ -16,7 +16,16 @@ configuration and loop, and held-out test code in the script. Cell indices
 are zero-based. The earlier five-run candidate used 28×28 kernels and a
 validation split. The final loop uses 18×18 kernels and the ordered
 `entire_train` partition, which combines the recovered training and
-validation rows. [Architecture script](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py) · [Architecture notebook](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.ipynb) · [OpenSARShip runner](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py) · [OpenSARShip notebook](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb)
+validation rows.
+
+The source paths below are relative to the historical archive.
+
+- Architecture script and notebook under
+  `dev/libs/architectures/classification/arch_abid_torch.py` and
+  `dev/libs/architectures/classification/arch_abid_torch.ipynb`.
+- Training script and notebook under
+  `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py` and
+  `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb`.
 
 | Setting | Verified final behavior | Runner lines |
 | --- | --- | --- |
@@ -54,7 +63,7 @@ optimizer update. The initial tensors already have no gradient history.
 This deliberately links different image samples across batches by batch
 position. Changing order or batch composition can therefore change the result.
 Every epoch has a new zero state. Checkpoints store model parameters only.
-[Runner, lines 879–924](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py)
+`dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py` (lines 879–924)
 
 The sequential loader retains the final batch. The recurrent engine skips it
 if its size differs from the configured full batch size, before transferring
@@ -170,7 +179,8 @@ mode. After reshaping the final nine rows to CHW images, the runner appends
 the carried state and slices the output back to the nine real logits before
 mean cross-entropy, argmax and per-class counts. The representative-run loss
 is the sum of batch means weighted by the real batch sizes divided by 169.
-Overall accuracy divides total correct by all 169 real labels. [Runner, lines 1240–1286 and 1294–1356](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py)
+Overall accuracy divides total correct by all 169 real labels.
+See runner lines 1240–1286 and 1294–1356.
 
 Task 8.2b uses the recorded model factory, parameter restoration, sequential
 loader, metric aggregation and existing prediction and report schemas. The

@@ -98,12 +98,12 @@ unrounded CSV durations.
 
 ## Reference compatibility and limitations
 
-The reference uses schema v2, as does the traditional CNN reference. The
-same CLI accepts both these references and legacy v1 files. The
-reference's campaign fields still identify reproduction seeds 42-56 and the
+The four-way comparison requires both schema-v2 references. The
+single-campaign analyzer also accepts legacy v1 files. The
+reference's campaign fields identify reproduction seeds 42–56 and the
 frozen revision from the CNN-LSTM backup's campaign specification. Original
 run numbers identify CSVs. The original seeds and their mapping are unknown.
-[Shared schema and offline analysis guide](opensarship_offline_analysis.md)
+[Shared schema and offline analysis guide](opensarship_offline_analysis.md) · [Completed four-way comparison](opensarship_reproduction_results.md)
 
 The notebook gives representative test cross-entropy to six decimals and
 retains a normalized confusion matrix in cell 69. The row supports and

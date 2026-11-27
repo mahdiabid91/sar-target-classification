@@ -1,5 +1,9 @@
 # OpenSARShip CNN reproduction results
 
+This earlier report covers the single-campaign CNN analysis. The final
+comparison includes both architectures and both experimental periods.
+[Four-way reproduction results](opensarship_reproduction_results.md)
+
 The independently trained OpenSARShip CNN reproduced the **69.82%** median
 test accuracy reported in Table 14. Both sets of 15 runs had a median of
 **118 correct out of 169** (69.8224852071006%). Mean test accuracy was 69.9014%
@@ -15,9 +19,11 @@ the correct counts and stopping epochs in historical run order from the prior
 Task 3.1 audit of recovered ENSTA training CSVs and evaluation results. That
 audit also identified run 11 as the historical representative. The external
 historical source files were disconnected during this analysis. The
-representative loss and duration have approximate precision. Historical seed
-values, runtime details, per-run test losses, predictions, confusion matrices
-and class-level results are unavailable for this comparison. [Prior artifact audit](preprocessing.md#recovered-historical-runs-task-31)
+original report used the representative loss and duration at the precision
+then available. The later schema-v2 recovery supplies the exact CSV duration
+and the representative confusion counts. Historical seeds, full runtime
+details, per-run test losses and per-run class-level results are unavailable.
+[Prior artifact audit](preprocessing.md#recovered-historical-runs-task-31) · [Schema-v2 source verification](opensarship_offline_analysis.md#source-verification)
 
 The reproduction uses the historical image-level OpenSARShip split of 538
 training, 135 validation and 169 test patches. Each final fit uses the ordered

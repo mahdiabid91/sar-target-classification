@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "groups": {
+    "historical_TraditionalCNN": {
+      "group": "historical_TraditionalCNN",
+      "architecture": "TraditionalCNN",
+      "provenance_category": "historical",
+      "run_identifier_type": "historical_run_number",
+      "run_identifier": 11,
+      "selection": {
+        "method": "Verified historical notebook representative"
+      },
+      "samples": 169,
+      "correct": 118,
+      "accuracy_pct": 69.8224852071006,
+      "test_cross_entropy": 6.965834,
+      "best_training_loss": 3.542623549639046e-10,
+      "best_epoch": 1627,
+      "stopping_epoch": 1642,
+      "training_seconds": 1375.10400557518,
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "correct": 10,
+          "precision": 0.5,
+          "recall": 0.3225806451612903,
+          "f1": 0.39215686274509803
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "correct": 89,
+          "precision": 0.7295081967213115,
+          "recall": 0.8476190476190476,
+          "f1": 0.7841409691629956
+        },
+        "Container Ship": {
+          "support": 33,
+          "correct": 19,
+          "precision": 0.7037037037037037,
+          "recall": 0.5757575757575758,
+          "f1": 0.6333333333333333
+        }
+      },
+      "macro_precision": 0.6444039668083384,
+      "macro_f1": 0.6032103884138089,
+      "balanced_accuracy": 0.5819857561793046,
+      "trainable_parameters": 10020931,
+      "class_order": [
+        "Cargo",
+        "Bulk Carrier",
+        "Container Ship"
+      ],
+      "confusion_matrix": [
+        [
+          10,
+          20,
+          1
+        ],
+        [
+          9,
+          89,
+          7
+        ],
+        [
+          1,
+          13,
+          19
+        ]
+      ],
+      "confusion_row_normalized": [
+        [
+          0.3225806451612903,
+          0.6451612903225806,
+          0.03225806451612903
+        ],
+        [
+          0.08571428571428572,
+          0.8476190476190476,
+          0.06666666666666667
+        ],
+        [
+          0.030303030303030304,
+          0.3939393939393939,
+          0.5757575757575758
+        ]
+      ],
+      "confusion_source": "Integer counts recovered from notebook output",
+      "test_cross_entropy_source": "Historical notebook output, six decimal places"
+    },
+    "reproduced_TraditionalCNN": {
+      "group": "reproduced_TraditionalCNN",
+      "architecture": "TraditionalCNN",
+      "provenance_category": "reproduced",
+      "run_identifier_type": "reproduction_seed",
+      "run_identifier": 56,
+      "selection": {
+        "method": "Stable ascending sort by test correct count after ordering by seed; select index n // 2.",
+        "zero_based_index": 7,
+        "seeds_tied_at_selected_accuracy": [
+          43,
+          49,
+          54,
+          56
+        ],
+        "prior_numpy_observation": {
+          "expression": "i_median = np.argsort(test_perf)[len(test_perf) // 2]",
+          "numpy_version": "1.26.4",
+          "observed_seed": 56,
+          "platform": "NVIDIA DGX Spark"
+        },
+        "matches_prior_numpy_seed": true,
+        "purpose": "Descriptive reporting of a test-ranked experiment."
+      },
+      "samples": 169,
+      "correct": 118,
+      "accuracy_pct": 69.8224852071006,
+      "test_cross_entropy": 6.464569402164256,
+      "best_training_loss": 0.0,
+      "best_epoch": 1487,
+      "stopping_epoch": 1502,
+      "training_seconds": 2301.316969879903,
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "correct": 7,
+          "precision": 0.4117647058823529,
+          "recall": 0.22580645161290322,
+          "f1": 0.2916666666666667
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "correct": 92,
+          "precision": 0.7131782945736435,
+          "recall": 0.8761904761904762,
+          "f1": 0.7863247863247863
+        },
+        "Container Ship": {
+          "support": 33,
+          "correct": 19,
+          "precision": 0.8260869565217391,
+          "recall": 0.5757575757575758,
+          "f1": 0.6785714285714286
+        }
+      },
+      "macro_precision": 0.6503433189925785,
+      "macro_f1": 0.5855209605209606,
+      "balanced_accuracy": 0.5592515011869851,
+      "trainable_parameters": 10020931,
+      "class_order": [
+        "Cargo",
+        "Bulk Carrier",
+        "Container Ship"
+      ],
+      "confusion_matrix": [
+        [
+          7,
+          24,
+          0
+        ],
+        [
+          9,
+          92,
+          4
+        ],
+        [
+          1,
+          13,
+          19
+        ]
+      ],
+      "confusion_row_normalized": [
+        [
+          0.22580645161290322,
+          0.7741935483870968,
+          0.0
+        ],
+        [
+          0.08571428571428572,
+          0.8761904761904762,
+          0.0380952380952381
+        ],
+        [
+          0.030303030303030304,
+          0.3939393939393939,
+          0.5757575757575758
+        ]
+      ],
+      "confusion_source": "Integer counts reconstructed from saved hard predictions",
+      "test_cross_entropy_source": "Saved evaluation report"
+    },
+    "historical_HybridCNNLSTM": {
+      "group": "historical_HybridCNNLSTM",
+      "architecture": "HybridCNNLSTM",
+      "provenance_category": "historical",
+      "run_identifier_type": "historical_run_number",
+      "run_identifier": 6,
+      "selection": {
+        "method": "Verified historical notebook representative"
+      },
+      "samples": 169,
+      "correct": 119,
+      "accuracy_pct": 70.41420118343196,
+      "test_cross_entropy": 2.512446,
+      "best_training_loss": 0.00038506482682159005,
+      "best_epoch": 151,
+      "stopping_epoch": 166,
+      "training_seconds": 132.6126480102539,
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "correct": 10,
+          "precision": 0.5,
+          "recall": 0.3225806451612903,
+          "f1": 0.39215686274509803
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "correct": 88,
+          "precision": 0.7272727272727273,
+          "recall": 0.8380952380952381,
+          "f1": 0.7787610619469026
+        },
+        "Container Ship": {
+          "support": 33,
+          "correct": 21,
+          "precision": 0.75,
+          "recall": 0.6363636363636364,
+          "f1": 0.6885245901639344
+        }
+      },
+      "macro_precision": 0.6590909090909091,
+      "macro_f1": 0.619814171618645,
+      "balanced_accuracy": 0.5990131732067216,
+      "trainable_parameters": 6168579,
+      "class_order": [
+        "Cargo",
+        "Bulk Carrier",
+        "Container Ship"
+      ],
+      "confusion_matrix": [
+        [
+          10,
+          21,
+          0
+        ],
+        [
+          10,
+          88,
+          7
+        ],
+        [
+          0,
+          12,
+          21
+        ]
+      ],
+      "confusion_row_normalized": [
+        [
+          0.3225806451612903,
+          0.6774193548387096,
+          0.0
+        ],
+        [
+          0.09523809523809523,
+          0.8380952380952381,
+          0.06666666666666667
+        ],
+        [
+          0.0,
+          0.36363636363636365,
+          0.6363636363636364
+        ]
+      ],
+      "confusion_source": "Integer counts recovered from notebook output",
+      "test_cross_entropy_source": "Historical notebook output, six decimal places"
+    },
+    "reproduced_HybridCNNLSTM": {
+      "group": "reproduced_HybridCNNLSTM",
+      "architecture": "HybridCNNLSTM",
+      "provenance_category": "reproduced",
+      "run_identifier_type": "reproduction_seed",
+      "run_identifier": 48,
+      "selection": {
+        "method": "Stable ascending sort by test correct count after ordering by seed; select index n // 2.",
+        "zero_based_index": 7,
+        "seeds_tied_at_selected_accuracy": [
+          48,
+          50,
+          53,
+          55
+        ],
+        "prior_numpy_observation": null,
+        "matches_prior_numpy_seed": null,
+        "purpose": "Descriptive reporting of a test-ranked experiment."
+      },
+      "samples": 169,
+      "correct": 121,
+      "accuracy_pct": 71.59763313609467,
+      "test_cross_entropy": 2.7918542038054155,
+      "best_training_loss": 0.00019820143688708145,
+      "best_epoch": 176,
+      "stopping_epoch": 191,
+      "training_seconds": 172.06832828489132,
+      "per_class": {
+        "Cargo": {
+          "support": 31,
+          "correct": 11,
+          "precision": 0.4782608695652174,
+          "recall": 0.3548387096774194,
+          "f1": 0.4074074074074074
+        },
+        "Bulk Carrier": {
+          "support": 105,
+          "correct": 87,
+          "precision": 0.75,
+          "recall": 0.8285714285714286,
+          "f1": 0.7873303167420814
+        },
+        "Container Ship": {
+          "support": 33,
+          "correct": 23,
+          "precision": 0.7666666666666667,
+          "recall": 0.696969696969697,
+          "f1": 0.7301587301587301
+        }
+      },
+      "macro_precision": 0.664975845410628,
+      "macro_f1": 0.641632151436073,
+      "balanced_accuracy": 0.6267932784061817,
+      "trainable_parameters": 6168579,
+      "class_order": [
+        "Cargo",
+        "Bulk Carrier",
+        "Container Ship"
+      ],
+      "confusion_matrix": [
+        [
+          11,
+          19,
+          1
+        ],
+        [
+          12,
+          87,
+          6
+        ],
+        [
+          0,
+          10,
+          23
+        ]
+      ],
+      "confusion_row_normalized": [
+        [
+          0.3548387096774194,
+          0.6129032258064516,
+          0.03225806451612903
+        ],
+        [
+          0.11428571428571428,
+          0.8285714285714286,
+          0.05714285714285714
+        ],
+        [
+          0.0,
+          0.30303030303030304,
+          0.696969696969697
+        ]
+      ],
+      "confusion_source": "Integer counts reconstructed from saved hard predictions",
+      "test_cross_entropy_source": "Saved evaluation report"
+    }
+  }
+}

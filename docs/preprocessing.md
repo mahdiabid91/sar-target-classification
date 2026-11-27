@@ -167,7 +167,7 @@ In particular, `trad_CNN/model_test_11.pt` corresponds to 1642 epochs, 1375.104 
 accuracy and loss 2.512446. All eight representative records match Table 14 at its
 published precision. Per-run test losses are not stored in the CSV histories.
 
-## Remaining limits and next increment
+## Limits and next step recorded in Task 4
 
 Numerical preprocessing equivalence is established for these recovered images,
 manifests, labels and tensor fingerprints in the recorded environment. It does
@@ -178,8 +178,7 @@ equivalence does not resolve every model's training provenance.
 
 Disabled CNN dropout, carried recurrent state, incomplete-batch handling and
 test-ranked representative selection remain historical methodology issues.
-Checkpoint recovery/evaluation and model implementation have not been performed.
-Review these numerical results before choosing the next increment: a CPU-only
-architecture specification and synthetic forward-shape validation, with historical
-and corrected behavior kept explicit. Whole-model checkpoint recovery would
-require its own controlled, separately reviewed procedure.
+The preprocessing audit preceded model reconstruction and proposed CPU
+architecture and forward validation as the next step. The later reproduction
+used fresh fits and recovered historical results from saved records.
+[Completed OpenSARShip reproduction](opensarship_reproduction_results.md)

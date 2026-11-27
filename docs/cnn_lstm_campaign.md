@@ -1,6 +1,11 @@
 # OpenSARShip CNN-LSTM training campaign
 
-Task 8.4a prepares 15 independent training runs of the historical
+The 15-seed DGX training campaign and the separate CPU evaluation pass are
+complete. The final analysis uses the frozen campaign revision
+`e5a26be88dab87c091cff8ed9657f4c29cbda6ca`.
+[Four-way reproduction results](opensarship_reproduction_results.md)
+
+Task 8.4a prepared 15 independent training runs of the historical
 6,168,579-parameter CNN-LSTM. The schema-v1 campaign uses the adjacent
 single-run configuration for the model and training protocol. The two
 10-epoch DGX pilots are outside the campaign, including the pilot with

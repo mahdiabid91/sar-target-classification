@@ -1,10 +1,9 @@
 # Historical OpenSARShip CNN-LSTM evaluation
 
 Task 8.2b implements the historical held-out evaluation and verifies it on
-synthetic inputs on Windows CPU. The hybrid architecture and recurrent training
-are complete. DGX validation, real-data CNN-LSTM training and evaluation, and
-reproduction of the published 70.41% accuracy are pending.
-[Architecture](cnn_lstm_architecture.md) · [Training protocol](cnn_lstm_training_protocol.md)
+synthetic inputs on Windows CPU. The subsequent full campaign used this
+CPU protocol for all 15 held-out evaluations.
+[Architecture](cnn_lstm_architecture.md) · [Training protocol](cnn_lstm_training_protocol.md) · [Reproduction results](opensarship_reproduction_results.md)
 
 ## Historical source and settings
 
@@ -13,7 +12,9 @@ uses zero-based cells 51 and 53 for loading and batching, cell 65 for the final
 architecture, cell 66 for all-checkpoint testing and cell 68 for representative
 testing. The active Python syntax trees of cells 65, 66 and 68 match the script.
 The saved notebook records a test tensor of shape `(169, 16385)`, with 16,384
-pixels and one class label per row. [Runner](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py) · [Notebook](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb)
+pixels and one class label per row. The script and notebook are in the
+historical archive at `dev/classification/OpenSARShip/` under the name
+`Classification_OpenSARShip_torch`.
 
 | Source | Verified behavior |
 | --- | --- |
@@ -30,7 +31,7 @@ test loops use `model.eval()` with no `no_grad` or inference context. The
 reconstruction uses `eval()` and `torch.inference_mode()` so both dropout calls
 are disabled and no autograd graph is built. It restores a restricted,
 parameter-only `state_dict`. The archive deserializes whole model objects.
-[Active architecture](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py)
+`dev/libs/architectures/classification/arch_abid_torch.py`
 
 Paper Table 11 and notebook cell 68 agree on class supports of 31 Cargo, 105
 Bulk Carrier and 33 Container Ship. The notebook records 119 correct out of 169
@@ -38,7 +39,7 @@ and cross-entropy 2.512446 for the representative run. Table 14 reports these
 as 70.41% and 2.5124. The paper describes a softmax in Section 3.3.1. The active
 architecture and runner feed raw logits directly to cross-entropy. The source
 also supplies the CPU, recurrent-state and padding details used here.
-[Archived paper](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf) · [Verified OpenSARShip split](opensarship_verification.json)
+[Published article](https://doi.org/10.3390/s24247954) · [Verified OpenSARShip split](opensarship_verification.json)
 
 ## Evaluation pass and metrics
 
@@ -152,7 +153,7 @@ validation and two independent 10-epoch entire-training pilots. The
 CUDA-trained synthetic checkpoint restored exactly on CPU and repeated
 synthetic CPU evaluations agreed. [DGX validation and pilot evidence](cnn_lstm_dgx_validation.md)
 
-Task 8.4a prepared the training-only campaign. Use the separate CPU
-evaluation step after all 15 training checkpoints have been validated and
-frozen. Offline comparison requires the verified historical hybrid per-run
-reference, which is pending recovery. [Campaign runbook and reporting plan](cnn_lstm_campaign.md)
+The campaign validated and froze all 15 training checkpoints before the
+separate CPU evaluation pass. The offline comparison uses the verified
+schema-v2 historical hybrid reference and the saved evaluation reports and
+predictions. [Campaign runbook](cnn_lstm_campaign.md) · [Historical hybrid reference](cnn_lstm_historical_reference.md) · [Completed comparison](opensarship_reproduction_results.md)

@@ -4,18 +4,20 @@
 **6,168,579 trainable parameters**. Task 8.1 verifies the architecture, forward
 and backward computations, and parameter checkpoints. Task 8.2a implements
 and verifies the final recurrent training loop on synthetic inputs. Task 8.2b
-does the same for held-out evaluation. DGX validation, real-data training and
-evaluation, and reproduction of the published accuracy are pending.
-[Training protocol](cnn_lstm_training_protocol.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md)
+does the same for held-out evaluation. DGX validation and the 15-run
+reproduction and held-out evaluation are complete.
+[Training protocol](cnn_lstm_training_protocol.md) · [Evaluation protocol](cnn_lstm_evaluation_protocol.md) · [Reproduction results](opensarship_reproduction_results.md)
 
 ## Source evidence
+
+File paths below are relative to the external historical archive.
 
 - `arch_abid_torch.py:18` defines `relu_activation` as `nn.ReLU()`. Lines 340–416
   contain the active `hybrid_CNN_LSTM`, including `forward`, `init_hidden` and the
   module-global configuration. Its syntax tree matches architecture notebook
   cell 20. The earlier commented hybrid definition, commented dropout calls and
   unreachable second return do not determine the model's behavior.
-  [Architecture script](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py) · [Architecture notebook](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.ipynb)
+  `dev/libs/architectures/classification/arch_abid_torch.py` · `dev/libs/architectures/classification/arch_abid_torch.ipynb`
 - `Classification_OpenSARShip_torch.py:89–94` sets the patch size, batch size and
   class order. The final training configuration at lines 818–825 and 831–848 uses
   18×18 kernels and the architecture's default dropout. Lines 1221–1228 repeat
@@ -24,13 +26,13 @@ evaluation, and reproduction of the published accuracy are pending.
   parameters. Lines 465–495 and notebook cells 31–32 describe a five-run
   model-selection configuration with 28×28 kernels and 11,850,499 parameters.
   Notebook indices are zero-based.
-  [OpenSARShip runner](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py) · [OpenSARShip notebook](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb)
+  `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py` · `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb`
 - `OSS_preprocessing_torch.py:38–97` builds float32 image rows from TIFF band
   index 1, pads and center-crops the images, and normalizes the one-channel input
   with mean and standard deviation 0.5. It sets labels from the runner's ship
   type list, in index order Cargo (0), Bulk Carrier (1), Container Ship (2).
   `OpenSARShipDataset` exposes the preprocessed images directly as CHW tensors.
-  [Archived preprocessing](../../ENSTA_SAR_original_code/dev/libs/data_preprocessing/OSS_preprocessing_torch.py) · [Preprocessing verification](preprocessing.md)
+  `dev/libs/data_preprocessing/OSS_preprocessing_torch.py` · [Preprocessing verification](preprocessing.md)
 - The paper's Section 3.3.1 and Figure 3 describe the channel sequence and
   the recurrent output flattening. Table 9 agrees with the final kernel and
   layer widths. Figure 3 depicts dropout in the convolutional blocks, and
@@ -41,7 +43,7 @@ evaluation, and reproduction of the published accuracy are pending.
   (line 61), despite calling the model output probabilities in test comments.
   Table 14 rounds the parameter count to 6.17 million and reports 70.41% test
   accuracy. Notebook cell 68 records 119/169 for the representative historical
-  run. [Archived paper](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf) · [Published article](https://www.mdpi.com/1424-8220/24/24/7954)
+  run. [Published article](https://doi.org/10.3390/s24247954)
 
 ## Architecture
 
@@ -201,11 +203,12 @@ measured shape and finiteness only. [Synthetic test suite](../tests/test_cnn_lst
 | Dense hidden dimensions | 256, 128 | 128 |
 | Active dropout | None | 0.5 on full LSTM output and after FC1/ReLU |
 | Trainable parameters | 10,020,931 | 6,168,579 |
-| Published OpenSARShip test accuracy | 69.82% | 70.41% |
-| Reproduced OpenSARShip test accuracy | 69.82% | Pending |
+| Historical median OpenSARShip test accuracy | 69.82% | 70.41% |
+| Reproduced median OpenSARShip test accuracy | 69.82% | 71.60% |
 
-Published figures are from Table 14. The reproduced CNN number is the median
-of 15 fresh runs. [Published results](https://www.mdpi.com/1424-8220/24/24/7954) · [CNN architecture](cnn_architecture.md) · [CNN reproduction results](cnn_reproduction_results.md)
+The historical medians are the representative accuracies in Table 14.
+Each reproduced median summarizes 15 fresh runs.
+[Published results](https://doi.org/10.3390/s24247954) · [CNN architecture](cnn_architecture.md) · [Four-way reproduction results](opensarship_reproduction_results.md)
 
 ## Training and evaluation
 

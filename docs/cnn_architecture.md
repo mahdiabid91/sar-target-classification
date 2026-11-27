@@ -6,11 +6,13 @@ PyTorch code and the saved final-run configuration.
 
 ## Source evidence
 
+File paths below are relative to the external historical archive.
+
 - `arch_abid_torch.py:18` defines the ReLU used by the model. Lines 227–268
   contain the active class. The earlier commented class and inactive pooling,
   dropout, and alternate activation comments do not determine the forward pass.
   The active class in notebook cell 14 has the same Python syntax tree as the
-  script, and notebook cell 1 defines the ReLU. [Script](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.py) · [Notebook](../../ENSTA_SAR_original_code/dev/libs/architectures/classification/arch_abid_torch.ipynb)
+  script, and notebook cell 1 defines the ReLU. `dev/libs/architectures/classification/arch_abid_torch.py` · `dev/libs/architectures/classification/arch_abid_torch.ipynb`
 - `Classification_OpenSARShip_torch.py:89–94` gives the image size and classes.
   Lines 650–651 and 675–681 set one input channel and the final architecture.
   Lines 701–704 instantiate the model and count parameters. Notebook cells
@@ -18,14 +20,14 @@ PyTorch code and the saved final-run configuration.
   evaluation configuration repeats it at lines 1038 and 1065–1071 and in
   notebook cell 57. The five-run model-selection configuration at lines
   300–305 has different channels and kernels. Notebook indices are zero-based.
-  [Script](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py) · [Notebook](../../ENSTA_SAR_original_code/dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb)
+  `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.py` · `dev/classification/OpenSARShip/Classification_OpenSARShip_torch.ipynb`
 - The paper's Table 4 gives 20×20 kernels, channels `(64,128,128)` and first
   dense width 256 for OpenSARShip. Table 14 reports the CNN parameter count as
   10.02 million. Table 1 describes an initial design with dropout, including
   25% in the convolution blocks and 50% in the dense blocks. The archived
   class constructs dropout modules at those rates and comments out all of
   their forward calls. The reconstructed model omits those unused modules.
-  [Paper, Tables 1, 4 and 14](../../ENSTA_SAR_original_code/paper/sensors-24-07954-v2.pdf)
+  [Paper, Tables 1, 4 and 14](https://doi.org/10.3390/s24247954)
 
 ## Architecture
 
