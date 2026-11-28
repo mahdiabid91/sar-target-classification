@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "model": {
+    "architecture": "HybridCNNLSTM",
+    "in_channels": 1,
+    "conv_channels": [64, 64, 128],
+    "kernel_sizes": [18, 18, 18],
+    "lstm_hidden_size": 128,
+    "dense_hidden_size": 128,
+    "num_classes": 3,
+    "dropout": 0.5
+  },
+  "protocol": {
+    "partition": "train",
+    "validation_partition": "validation",
+    "batch_size": 32,
+    "max_epochs": 10,
+    "shuffle": false,
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "betas": [0.9, 0.999],
+    "epsilon": 1e-08,
+    "weight_decay": 0,
+    "amsgrad": false,
+    "monitor": "validation_loss",
+    "checkpoint_comparison": "strict",
+    "min_delta": 0,
+    "lr_factor": 0.2,
+    "lr_patience": 10,
+    "stop_patience": 15
+  },
+  "policies": {
+    "train": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    },
+    "validation": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    },
+    "test": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    }
+  },
+  "execution": {
+    "seed": 42,
+    "device": "cuda:0",
+    "workers": 0,
+    "output_dir": "runs/opensarship-cnn-lstm-pilot-w",
+    "deterministic": true,
+    "cache_samples": true,
+    "dtype": "float32"
+  },
+  "loss": {
+    "name": "cross_entropy",
+    "weighting": "inverse_frequency_power",
+    "exponent": 0.4,
+    "normalization": "training_sample_mean"
+  }
+}
