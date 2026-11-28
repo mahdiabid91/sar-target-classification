@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from sar_classification.data.dataset import OpenSARShipDataset
 
-from .config import validate_device
+from .config import CorrectedExperiment, validate_device
 
 
 def resolve_device(request: str) -> torch.device:
@@ -129,6 +129,9 @@ def make_dataset(config, dataset_root, archive_root, partition):
         partition=partition,
         channels=config.model.in_channels,
         validate_all_splits=False,
+        require_historical_count=(
+            not isinstance(config, CorrectedExperiment) or partition == "test"
+        ),
     )
 
 

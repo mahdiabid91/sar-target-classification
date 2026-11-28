@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import pickle
 import re
@@ -10,9 +11,11 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import ClassVar
 
 from ._campaign_artifacts import fingerprint, json_record, validate_artifacts
 from ._campaign_lock import campaign_lock, start_trainer
@@ -75,13 +78,27 @@ class Campaign:
     training_path: Path
     seeds: tuple[int, ...]
     config: Experiment
+    schema_version: ClassVar[int] = _VERSION
+    trainer: ClassVar[str] = "sar_classification.train"
+
+    def effective_config(self, seed, run):
+        return replace(
+            self.config,
+            execution=replace(self.config.execution, seed=seed, output_dir=str(run)),
+        )
+
+    def specification_fields(self, root):
+        return {}
+
+    def attempt_fields(self, seed, run):
+        return {}
 
     def command(self, seed, bundle, run):
         execution = self.config.execution
         return [
             sys.executable,
             "-m",
-            "sar_classification.train",
+            self.trainer,
             "--config",
             str(self.training_path),
             "--dataset-root",
@@ -103,18 +120,16 @@ class Campaign:
         ]
 
 
-def load_campaign(path):
-    path = Path(path).resolve()
-    data = json.loads(
-        path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
-    )
-    _check_keys(data, _CONFIG_KEYS, "campaign")
-    if type(data["schema_version"]) is not int or data["schema_version"] != _VERSION:
-        raise ValueError("Unsupported campaign schema_version")
-    for flag in ("sequential", "fresh_initialization", "training_only"):
-        if data[flag] is not True:
-            raise ValueError(f"{flag} must be true")
-    seeds = data["seeds"]
+@dataclass(frozen=True)
+class CampaignOperations:
+    provenance: Callable
+    runtime: Callable
+    validate: Callable
+    read_record: Callable = json_record
+    recheck_runtime: bool = False
+
+
+def _validate_seeds(seeds):
     if (
         not isinstance(seeds, list)
         or not seeds
@@ -123,6 +138,22 @@ def load_campaign(path):
         raise ValueError("seeds must be a nonempty list of unsigned 32-bit integers")
     if len(set(seeds)) != len(seeds):
         raise ValueError("Campaign seeds must be unique")
+    return tuple(seeds)
+
+
+def _load_campaign_settings(path, version):
+    """Parse the options common to both independently versioned protocols."""
+    path = Path(path).resolve()
+    data = json.loads(
+        path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+    )
+    _check_keys(data, _CONFIG_KEYS, "campaign")
+    if type(data["schema_version"]) is not int or data["schema_version"] != version:
+        raise ValueError("Unsupported campaign schema_version")
+    for flag in ("sequential", "fresh_initialization", "training_only"):
+        if data[flag] is not True:
+            raise ValueError(f"{flag} must be true")
+    seeds = _validate_seeds(data["seeds"])
     name = data["training_config"]
     if not isinstance(name, str) or not name.strip():
         raise ValueError("training_config must name a relative JSON configuration")
@@ -137,13 +168,10 @@ def load_campaign(path):
         raise ValueError(
             "training_config must refer to a file within the config directory"
         )
-    config = load_config(training_path)
-    require_legacy_config(config)
-    if (
-        type(data["max_epochs"]) is not int
-        or data["max_epochs"] != config.protocol.max_epochs
-    ):
-        raise ValueError("Campaign max_epochs must match the single-run configuration")
+    return path, training_path, seeds, data
+
+
+def _execution_overrides(config, data):
     execution = replace(
         config.execution,
         **{
@@ -153,8 +181,23 @@ def load_campaign(path):
     )
     if execution.device in ("auto", "cuda"):
         raise ValueError("Campaign device must be cpu or an explicit cuda:N")
+    return execution
+
+
+def load_campaign(path):
+    path, training_path, seeds, data = _load_campaign_settings(path, _VERSION)
+    config = load_config(training_path)
+    require_legacy_config(config)
+    if (
+        type(data["max_epochs"]) is not int
+        or data["max_epochs"] != config.protocol.max_epochs
+    ):
+        raise ValueError("Campaign max_epochs must match the single-run configuration")
     return Campaign(
-        path, training_path, tuple(seeds), replace(config, execution=execution)
+        path,
+        training_path,
+        seeds,
+        replace(config, execution=_execution_overrides(config, data)),
     )
 
 
@@ -245,17 +288,21 @@ def _provenance(campaign, bundle):
     }
 
 
-def _runtime(campaign, provenance):
-    execution = campaign.config.execution
+def _probe_runtime(execution, source):
     probe = subprocess.run(
-        [sys.executable, "-c", _PROBE, json.dumps(asdict(execution))],
+        [sys.executable, "-c", source, json.dumps(asdict(execution))],
         check=False,
         capture_output=True,
         text=True,
     )
     if probe.returncode:
         raise ValueError(f"Runtime provenance probe failed: {probe.stderr.strip()}")
-    environment = json.loads(probe.stdout)
+    return json.loads(probe.stdout)
+
+
+def _runtime(campaign, provenance):
+    execution = campaign.config.execution
+    environment = _probe_runtime(execution, _PROBE)
     expected = {
         "git": provenance["git"],
         "device": execution.device,
@@ -299,9 +346,9 @@ def _artifact_locations(relative):
 
 def _available_environment(run):
     path = run / "environment.json"
-    if path.is_symlink():
-        return None
     try:
+        if path.resolve() != path:
+            return None
         environment = json_record(path)
         json.dumps(environment, allow_nan=False)
     except (OSError, TypeError, ValueError):
@@ -332,20 +379,21 @@ def _save_status(path, status, state, *, error=None, invalid_seed=None):
     _write_record(path, status)
 
 
-def _open_campaign(campaign, root, provenance):
+def _open_campaign(campaign, root, provenance, operations):
     spec_path, status_path = root / "campaign.json", root / "status.json"
     effective = json.loads(json.dumps(asdict(campaign.config)))
     del effective["execution"]["seed"], effective["execution"]["output_dir"]
     spec = {
-        "schema_version": _VERSION,
+        "schema_version": campaign.schema_version,
         "seeds": list(campaign.seeds),
         "effective_single_run": effective,
         "sequential": True,
         "fresh_initialization": True,
         "training_only": True,
         "provenance": provenance,
+        **campaign.specification_fields(root),
     }
-    if not spec_path.exists():
+    if not (spec_path.exists() or spec_path.is_symlink()):
         if {entry.name for entry in root.iterdir()} - {
             ".campaign.lock",
             "campaign.json.tmp",
@@ -355,12 +403,14 @@ def _open_campaign(campaign, root, provenance):
             )
         _write_record(spec_path, {**spec, "created_at": _timestamp()})
     else:
-        frozen = json_record(spec_path)
-        if not isinstance(frozen.pop("created_at", None), str) or frozen != spec:
+        frozen = operations.read_record(spec_path)
+        if not isinstance(frozen.pop("created_at", None), str) or json.dumps(
+            frozen, sort_keys=True, allow_nan=False
+        ) != json.dumps(spec, sort_keys=True, allow_nan=False):
             raise ValueError("Frozen campaign configuration or provenance has changed")
 
     spec_hash = fingerprint(spec_path)
-    if not status_path.exists():
+    if not (status_path.exists() or status_path.is_symlink()):
         if {entry.name for entry in root.iterdir()} - {
             ".campaign.lock",
             "campaign.json",
@@ -368,25 +418,33 @@ def _open_campaign(campaign, root, provenance):
         }:
             raise ValueError(f"Existing campaign artifacts have no status file: {root}")
         status = {
-            "schema_version": _VERSION,
+            "schema_version": campaign.schema_version,
             "specification_sha256": spec_hash,
             "runs": {str(seed): [] for seed in campaign.seeds},
         }
         _save_status(status_path, status, "pending")
         return status_path, status
-    status = json_record(status_path)
+    status = operations.read_record(status_path)
+    _validate_status(status, campaign.schema_version, spec_hash, campaign.seeds)
+    return status_path, status
+
+
+def _validate_status(status, version, spec_hash, seeds):
     if (
-        status.get("schema_version") != _VERSION
+        type(status.get("schema_version")) is not int
+        or status["schema_version"] != version
         or status.get("specification_sha256") != spec_hash
         or not isinstance(status.get("runs"), dict)
-        or list(status["runs"]) != list(map(str, campaign.seeds))
+        or list(status["runs"]) != list(map(str, seeds))
     ):
         raise ValueError("Campaign status disagrees with the frozen specification")
     for seed, attempts in status["runs"].items():
         if not isinstance(attempts, list) or any(
             not isinstance(attempt, dict)
-            or attempt.get("seed") != int(seed)
-            or attempt.get("attempt") != number
+            or type(attempt.get("seed")) is not int
+            or attempt["seed"] != int(seed)
+            or type(attempt.get("attempt")) is not int
+            or attempt["attempt"] != number
             or attempt.get("status")
             not in {"running", "interrupted", "failed", "completed"}
             or (
@@ -396,7 +454,6 @@ def _open_campaign(campaign, root, provenance):
             for number, attempt in enumerate(attempts, 1)
         ):
             raise ValueError(f"Invalid attempt records for seed {seed}")
-    return status_path, status
 
 
 class _Interrupted(KeyboardInterrupt):
@@ -428,7 +485,9 @@ def _run_training(command, stdout, stderr, lock):
         raise
 
 
-def _run_attempt(campaign, seed, bundle, root, status_path, status, lock, provenance):
+def _run_attempt(
+    campaign, seed, bundle, root, status_path, status, lock, provenance, operations
+):
     attempts = status["runs"][str(seed)]
     number = len(attempts) + 1
     relative = _attempt_paths(seed, number)
@@ -441,6 +500,7 @@ def _run_attempt(campaign, seed, bundle, root, status_path, status, lock, proven
         "seed": seed,
         "attempt": number,
         **_artifact_locations(relative),
+        **campaign.attempt_fields(seed, run),
         "environment": None,
         "started_at": _timestamp(),
         "ended_at": None,
@@ -474,10 +534,10 @@ def _run_attempt(campaign, seed, bundle, root, status_path, status, lock, proven
             error = f"Training process exited with code {code}"
             result = 128 - code if code < 0 else code
         else:
-            current = _provenance(campaign, bundle)
+            current = operations.provenance(campaign, bundle)
             if current != {key: provenance[key] for key in current}:
                 raise ValueError("Campaign provenance changed during training")
-            record.update(validate_artifacts(run, campaign.config, seed, provenance))
+            record.update(operations.validate(run, campaign.config, seed, provenance))
             record["status"] = "completed"
             result = 0
     except KeyboardInterrupt as exc:
@@ -506,7 +566,49 @@ def _run_attempt(campaign, seed, bundle, root, status_path, status, lock, proven
     return result
 
 
-def _continue(campaign, bundle, root, status_path, status, lock, provenance, retry):
+def _check_completed_attempt(root, seed, attempt, config, provenance, validate):
+    if type(attempt["returncode"]) is not int or attempt["returncode"] != 0:
+        raise ValueError("Completed attempt has no successful subprocess record")
+    if not attempt["artifact_sha256"]:
+        raise ValueError("Completed attempt has no artifact fingerprints")
+    duration = attempt.get("duration_seconds")
+    if (
+        type(duration) not in (int, float)
+        or not 0 <= duration < math.inf
+        or attempt.get("error") is not None
+        or any(
+            not isinstance(attempt.get(key), str) or not attempt[key].strip()
+            for key in ("started_at", "ended_at")
+        )
+    ):
+        raise ValueError("Invalid completed attempt timings or error status")
+    relative = _attempt_paths(seed, attempt["attempt"])
+    run = root / relative
+    if run.resolve() != run:
+        raise ValueError(f"Completed run path has changed: {run}")
+    if any(
+        attempt.get(key) != value
+        for key, value in _artifact_locations(relative).items()
+    ):
+        raise ValueError("Completed attempt has inconsistent artifact locations")
+    for key in ("stdout", "stderr"):
+        log = root / attempt[key]
+        if log.resolve() != log or not log.is_file():
+            raise ValueError(f"Missing or relocated subprocess log: {log}")
+    checked = validate(run, config, seed, provenance, attempt["artifact_sha256"])
+    if any(
+        key not in attempt
+        or json.dumps(attempt[key], sort_keys=True, allow_nan=False)
+        != json.dumps(value, sort_keys=True, allow_nan=False)
+        for key, value in checked.items()
+    ):
+        raise ValueError("Completed attempt bookkeeping disagrees with its artifacts")
+    return checked
+
+
+def _continue(
+    campaign, bundle, root, status_path, status, lock, provenance, retry, operations
+):
     for seed in campaign.seeds:
         attempts = status["runs"][str(seed)]
         if not attempts:
@@ -528,30 +630,9 @@ def _continue(campaign, bundle, root, status_path, status, lock, provenance, ret
             _save_status(status_path, status, "interrupted", error=last["error"])
         if last["status"] == "completed":
             try:
-                if last["returncode"] != 0 or not last["artifact_sha256"]:
-                    raise ValueError(
-                        "Completed attempt has no successful validation record"
-                    )
-                if run.resolve() != run:
-                    raise ValueError(f"Completed run path has changed: {run}")
-                if any(
-                    last.get(key) != value
-                    for key, value in _artifact_locations(relative).items()
-                ):
-                    raise ValueError(
-                        "Completed attempt has inconsistent artifact locations"
-                    )
-                for key in ("stdout", "stderr"):
-                    log = root / last[key]
-                    if log.resolve() != log or not log.is_file():
-                        raise ValueError(f"Missing or relocated subprocess log: {log}")
-                checked = validate_artifacts(
-                    run, campaign.config, seed, provenance, last["artifact_sha256"]
+                _check_completed_attempt(
+                    root, seed, last, campaign.config, provenance, operations.validate
                 )
-                if any(last.get(key) != value for key, value in checked.items()):
-                    raise ValueError(
-                        "Completed attempt bookkeeping disagrees with its artifacts"
-                    )
             except _ARTIFACT_ERRORS as exc:
                 _save_status(
                     status_path, status, "blocked", error=str(exc), invalid_seed=seed
@@ -578,13 +659,25 @@ def _continue(campaign, bundle, root, status_path, status, lock, provenance, ret
                 f"Seed {seed} has a {last['status']} attempt. "
                 f"Use --retry-incomplete {seed} to start a fresh attempt."
             )
-        if _provenance(campaign, bundle) != frozen_inputs:
+        current = operations.provenance(campaign, bundle)
+        if current != frozen_inputs or (
+            operations.recheck_runtime
+            and operations.runtime(campaign, current) != provenance["environment"]
+        ):
             _save_status(
                 status_path, status, "blocked", error="Campaign provenance changed"
             )
             raise ValueError("Campaign provenance changed before launching a run")
         result = _run_attempt(
-            campaign, seed, bundle, root, status_path, status, lock, provenance
+            campaign,
+            seed,
+            bundle,
+            root,
+            status_path,
+            status,
+            lock,
+            provenance,
+            operations,
         )
         if result:
             return result
@@ -594,23 +687,45 @@ def _continue(campaign, bundle, root, status_path, status, lock, provenance, ret
 
 def run_campaign(campaign, bundle, root, *, retry=None):
     require_legacy_config(campaign.config)
+    return _run_campaign(
+        campaign,
+        bundle,
+        root,
+        retry,
+        CampaignOperations(_provenance, _runtime, validate_artifacts),
+    )
+
+
+def _run_campaign(campaign, bundle, root, retry, operations):
     bundle, root = Path(bundle).resolve(), Path(root).resolve()
     _check_locations(campaign, bundle, root)
-    provenance = _provenance(campaign, bundle)
+    provenance = operations.provenance(campaign, bundle)
     root.mkdir(parents=True, exist_ok=True)
     lock_path = root / ".campaign.lock"
     if lock_path.is_symlink():
         raise ValueError(f"Campaign lock must be a regular file: {lock_path}")
     with campaign_lock(lock_path) as lock:
-        provenance["environment"] = _runtime(campaign, provenance)
-        status_path, status = _open_campaign(campaign, root, provenance)
+        provenance["environment"] = operations.runtime(campaign, provenance)
+        status_path, status = _open_campaign(campaign, root, provenance, operations)
         return _continue(
-            campaign, bundle, root, status_path, status, lock, provenance, retry
+            campaign,
+            bundle,
+            root,
+            status_path,
+            status,
+            lock,
+            provenance,
+            retry,
+            operations,
         )
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    return _main(argv, load_campaign, run_campaign, __doc__)
+
+
+def _main(argv, load, run, description, *, dry_run_note=None):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--config", type=Path, required=True, help="Campaign JSON")
     parser.add_argument(
         "--bundle-root",
@@ -635,9 +750,11 @@ def main(argv=None):
         parser.error("--dry-run cannot be combined with --retry-incomplete")
     previous = {}
     try:
-        campaign = load_campaign(args.config)
+        campaign = load(args.config)
         bundle, root = args.bundle_root.resolve(), args.output_dir.resolve()
         if args.dry_run:
+            if dry_run_note:
+                print(dry_run_note)
             quote = subprocess.list2cmdline if os.name == "nt" else shlex.join
             for seed in campaign.seeds:
                 print(
@@ -648,7 +765,7 @@ def main(argv=None):
             return 0
         for signum in set(_STOP_SIGNALS):
             previous[signum] = signal.signal(signum, _interrupt)
-        return run_campaign(campaign, bundle, root, retry=args.retry_incomplete)
+        return run(campaign, bundle, root, retry=args.retry_incomplete)
     except KeyboardInterrupt as exc:
         print(str(exc) or "Campaign interrupted", file=sys.stderr)
         return 128 + getattr(exc, "signum", signal.SIGINT)

@@ -21,6 +21,7 @@ from .config import require_corrected_config
 from .corrected_artifacts import (
     ARTIFACT_SCHEMA_VERSION,
     CHECKPOINT_NAME,
+    HISTORY_FIELDS,
     MONITOR_SOURCES,
     fitting_fingerprints,
     load_completed_run,
@@ -47,7 +48,7 @@ from .runtime import (
 )
 
 
-def _phase_input(dataset_root, archive_root, dataset, loader_seed):
+def _phase_input(dataset_root, archive_root, dataset, loader_seed=None):
     labels = tuple(dataset.label_at(i) for i in range(len(dataset)))
     record = {
         **input_record(dataset_root, archive_root, dataset),
@@ -55,8 +56,9 @@ def _phase_input(dataset_root, archive_root, dataset, loader_seed):
             f"{identifier}\t{label}"
             for identifier, label in zip(dataset.identifiers, labels, strict=True)
         ),
-        "loader_seed": loader_seed,
     }
+    if loader_seed is not None:
+        record["loader_seed"] = loader_seed
     return record, labels
 
 
@@ -132,41 +134,6 @@ def _validate_fitting_policies(config):
         )
 
 
-_HISTORY_FIELDS = (
-    "epoch",
-    "optimization_objective",
-    "objective_numerator",
-    "objective_denominator",
-    "unweighted_training_ce",
-    "unweighted_ce_numerator",
-    "unweighted_ce_denominator",
-    "processed_samples",
-    "expected_samples",
-    "correct_predictions",
-    "train_accuracy_pct",
-    "validation_ce",
-    "validation_accuracy_pct",
-    "validation_macro_f1",
-    "validation_balanced_accuracy",
-    "monitor",
-    "monitored_loss",
-    "learning_rate",
-    "best_epoch",
-    "best_loss",
-    "patience_reference_loss",
-    "stale_before",
-    "stale_after",
-    "checkpoint_updated",
-    "patience_reset",
-    "lr_reduced",
-    "should_stop",
-    "run_stop_reason",
-    "training_seconds",
-    "validation_seconds",
-    "epoch_seconds",
-)
-
-
 def _train(
     config, train_loader, score_validation, model, criterion, device, run, summary
 ):
@@ -181,7 +148,7 @@ def _train(
         history = files.enter_context(
             (run / "history.csv").open("x", newline="", encoding="utf-8")
         )
-        writer = csv.DictWriter(history, _HISTORY_FIELDS)
+        writer = csv.DictWriter(history, HISTORY_FIELDS)
         writer.writeheader()
         if score_validation is not None:
             validation_history = files.enter_context(

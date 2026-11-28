@@ -30,6 +30,7 @@ class OpenSARShipDataset(Dataset):
         channels: int = 1,
         *,
         validate_all_splits: bool = True,
+        require_historical_count: bool = True,
     ):
         validate_channels(channels)
         if validate_all_splits:
@@ -40,7 +41,11 @@ class OpenSARShipDataset(Dataset):
                 raise ValueError(f"Unknown partition: {partition}")
             self.identifiers = splits.partitions[partition]
         else:
-            self.identifiers = read_opensarship_torch_partition(archive_root, partition)
+            self.identifiers = read_opensarship_torch_partition(
+                archive_root,
+                partition,
+                require_historical_count=require_historical_count,
+            )
         self.root = Path(dataset_root)
         self.channels = channels
         self.partition = partition

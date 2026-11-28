@@ -400,6 +400,11 @@ def load_config(path: Path) -> Experiment | CorrectedExperiment:
         object_pairs_hook=_unique_object,
         parse_constant=_reject_constant,
     )
+    return parse_config(data)
+
+
+def parse_config(data) -> Experiment | CorrectedExperiment:
+    """Resolve a decoded experiment configuration."""
     required = {"model", "protocol", "execution"}
     corrected = isinstance(data, dict) and "schema_version" in data
     if corrected:

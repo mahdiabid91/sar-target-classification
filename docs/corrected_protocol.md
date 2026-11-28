@@ -371,9 +371,20 @@ the run ineligible if the summary still says `running`. Evaluation checks
 the schema, hashes and selected checkpoint metadata before restricted
 restoration and writes only beneath its new `evaluation/` directory.
 
-Task 8.6.3c can use this single-run contract to integrate corrected campaign
-execution, comprehensive artifact and history replay checks, retries and
-frozen campaign provenance. Hyperparameter selection and fixed-budget
-retraining are separate work. Synthetic CPU verification establishes
-implementation behavior. Scientific comparisons require controlled
-experiments on the actual dataset.
+## Corrected campaigns and offline validation
+
+Use `sar_classification.campaign_corrected` to freeze a schema-v2
+experiment template, run independent fitting processes in seed order and
+validate each attempt before marking it complete. The campaign validates
+resolved class weights, training accounting, controller decisions,
+validation metrics, selected predictions and checkpoint tensors. It
+publishes its own schema-3 specification and status using the shared
+campaign lifecycle. Use `sar_classification.analysis.corrected_campaign`
+to aggregate completed attempts offline. The analyzer uses checkpoint
+metadata and SHA-256 without loading tensors.
+
+The campaign and analyzer use only fitting and configured validation
+inputs. The separate corrected test evaluator remains available for an
+explicit test invocation. Campaign verification covers synthetic CPU data.
+DGX verification belongs to Task 8.6.4 and the controlled experiments to
+Task 8.6.5. [Corrected campaign guide](corrected_campaign.md)

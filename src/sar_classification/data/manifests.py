@@ -213,22 +213,27 @@ class HistoricalManifests:
     partitions: Mapping[str, tuple[str, ...]]
 
 
-def read_opensarship_torch_partition(
-    archive_root: str | Path, partition: str
-) -> tuple[str, ...]:
-    """Read one previously audited OpenSARShip partition in isolation."""
+def opensarship_torch_manifest(archive_root: str | Path, partition: str) -> Path:
     generation = HistoricalSplit.OPENSARSHIP_TORCH
-    expected = _EXPECTED_COUNTS[generation]
-    if partition not in expected:
+    if partition not in _EXPECTED_COUNTS[generation]:
         raise ValueError(f"Unknown partition: {partition}")
     stem = "valid" if partition == "validation" else partition
-    path = Path(archive_root) / "data" / generation.value / f"{stem}_split.txt"
+    return Path(archive_root) / "data" / generation.value / f"{stem}_split.txt"
+
+
+def read_opensarship_torch_partition(
+    archive_root: str | Path, partition: str, *, require_historical_count=True
+) -> tuple[str, ...]:
+    """Read one OpenSARShip partition in isolation, preserving manifest order."""
+    path = opensarship_torch_manifest(archive_root, partition)
     identifiers = read_manifest(path)
     validate_unique(identifiers, partition=partition)
-    if len(identifiers) != expected[partition]:
-        raise ManifestError(
-            f"{path}: expected {expected[partition]} samples, got {len(identifiers)}"
-        )
+    if require_historical_count:
+        expected = _EXPECTED_COUNTS[HistoricalSplit.OPENSARSHIP_TORCH][partition]
+        if len(identifiers) != expected:
+            raise ManifestError(
+                f"{path}: expected {expected} samples, got {len(identifiers)}"
+            )
     return identifiers
 
 
