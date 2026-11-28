@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -44,6 +45,15 @@ _RUN_METRICS = {
     "parameter_count": "parameters",
     "checkpoint_bytes": "bytes",
 }
+
+
+@dataclass(frozen=True)
+class CompletedCampaign:
+    specification: dict
+    specification_sha256: str
+    status: dict
+    status_sha256: str
+    attempts: dict
 
 
 def _per_run(seed, attempt, checked, config):
@@ -125,7 +135,7 @@ def _validated_attempts(root, status, frozen, config, seeds):
         if PureWindowsPath(original).is_absolute()
         else PurePosixPath(original)
     )
-    rows, identities = [], []
+    attempts = {}
     for seed in seeds:
         attempt = status["runs"][str(seed)][-1]
         relative = shared._attempt_paths(seed, attempt["attempt"])
@@ -147,20 +157,12 @@ def _validated_attempts(root, status, frozen, config, seeds):
             raise ValueError(
                 f"Seed {seed}: completed-run validation failed: {exc}"
             ) from exc
-        rows.append(_per_run(seed, attempt, checked, config))
-        identities.append(
-            {
-                "seed": seed,
-                "attempt": attempt["attempt"],
-                "run_dir": attempt["run_dir"],
-                "artifact_sha256": checked["artifact_sha256"],
-            }
-        )
-    return rows, identities
+        attempts[seed] = checked
+    return attempts
 
 
-def analyze(campaign_dir, output_dir):
-    """Read only complete campaign artifacts and publish results in a fresh directory."""
+def load_completed_campaign(campaign_dir):
+    """Validate a relocated campaign and return its CPU-checked attempt records."""
     root = Path(campaign_dir).resolve()
     spec_path = required_file(root, "campaign.json")
     status_path = required_file(root, "status.json")
@@ -188,11 +190,31 @@ def analyze(campaign_dir, output_dir):
         "Campaign status does not confirm a valid completed campaign",
     )
 
-    rows, attempts = _validated_attempts(root, status, frozen, config, seeds)
+    attempts = _validated_attempts(root, status, frozen, config, seeds)
     require(
         fingerprint(spec_path) == spec_hash and fingerprint(status_path) == status_hash,
         "Campaign metadata changed during offline validation",
     )
+    return CompletedCampaign(frozen, spec_hash, status, status_hash, attempts), config
+
+
+def analyze(campaign_dir, output_dir):
+    """Read only complete campaign artifacts and publish results in a fresh directory."""
+    root = Path(campaign_dir).resolve()
+    completed, config = load_completed_campaign(root)
+    frozen = completed.specification
+    rows, attempts = [], []
+    for seed, checked in completed.attempts.items():
+        attempt = completed.status["runs"][str(seed)][-1]
+        rows.append(_per_run(seed, attempt, checked, config))
+        attempts.append(
+            {
+                "seed": seed,
+                "attempt": attempt["attempt"],
+                "run_dir": attempt["run_dir"],
+                "artifact_sha256": checked["artifact_sha256"],
+            }
+        )
     provenance = {
         "schema_version": _SCHEMA_VERSION,
         "analysis_code": {
@@ -214,8 +236,8 @@ def analyze(campaign_dir, output_dir):
         },
         "campaign_directory": str(root),
         "original_campaign_directory": frozen["campaign_directory"],
-        "campaign_specification_sha256": spec_hash,
-        "campaign_status_sha256": status_hash,
+        "campaign_specification_sha256": completed.specification_sha256,
+        "campaign_status_sha256": completed.status_sha256,
         "campaign_inputs": {
             "dataset_inventory_sha256": frozen["provenance"][
                 "dataset_inventory_sha256"
