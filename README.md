@@ -41,6 +41,41 @@ the retrospective 300-epoch threshold.*
 *Ratios are calculated separately for the historical and DGX environments.
 Hardware, software and timing boundaries differ across periods.*
 
+## Controlled methodological ablation on OpenSARShip
+
+The historical reproduction preserved the original fitting and evaluation
+rules. The ablation revisited those rules on a common split of 538 fitting
+and 135 validation images to measure how they affect model behavior,
+class-level performance and fitting cost. Ten arms (four CNN and six
+CNN-LSTM) produced 30 runs with matched seeds 42, 43 and 44. The corrected
+arms initialize recurrent state independently for each image, process the
+final batch, and use validation cross-entropy (CE) to control checkpointing,
+learning-rate reductions and stopping. An optional fitting objective uses
+normalized class weights. All validation scoring uses unweighted CE.
+
+| Change | Observed validation result |
+| --- | --- |
+| Require strict improvement (both models, H → S) | The scientific histories agreed across 599 matched epochs. Neither model encountered an exact tie in monitored loss. |
+| Use independent recurrent states (CNN-LSTM, S → I) | Mean macro F1 rose **4.26 pp**, with different effects across seeds. |
+| Control fitting with validation CE (CNN-LSTM, B → V) | Mean validation CE fell **67.81%** and total fitting time fell **76.74%**. Mean accuracy, macro F1 and balanced accuracy also fell. |
+| Weight the fitting loss (both models, V → W) | Mean macro F1 fell **7.10 pp** for CNN and rose **2.07 pp** for CNN-LSTM. Mean accuracy fell **1.98 pp** for both. |
+
+[![Matched changes in validation loss, classification metrics and fitting cost for all eight ablation contrasts](docs/results/opensarship_ablation/figures/paired_effects.svg)](docs/results/opensarship_ablation/figures/paired_effects.svg)
+
+*Each marker is a matched-seed change. Diamonds show means. Select the
+figure for a larger view.*
+
+[![Fitting and validation loss by epoch for three matched seeds under training- and validation-based control](docs/results/opensarship_ablation/figures/convergence_trajectories.svg)](docs/results/opensarship_ablation/figures/convergence_trajectories.svg)
+
+*Circles mark selected checkpoints, squares mark stopping epochs and
+triangles mark learning-rate reductions. Select the figure for a larger view.*
+
+The offline CPU analysis verified 270 registered artifact hashes and 20
+frozen configuration blobs from the completed campaigns. These descriptive
+comparisons use a shared validation set. Independent corrected test
+evaluation and architecture selection remain future work.
+[Frozen protocol](docs/corrected_ablation_protocol.md) · [Detailed results and regeneration instructions](docs/opensarship_ablation_results.md) · [Scientific outputs](docs/results/opensarship_ablation/)
+
 ## Reproducibility
 
 - The modular PyTorch models and configuration-driven CLIs preserve the
