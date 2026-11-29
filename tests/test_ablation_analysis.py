@@ -47,10 +47,10 @@ _STAMP = "2026-01-01T00:00:00+00:00"
 _COUNTS = {"train": [99, 335, 104], "validation": [25, 84, 26]}
 
 
-def _fixture_inputs():
+def _fixture_inputs(counts_by_partition=_COUNTS):
     inputs, files, partitions = {}, {}, {}
     for phase, (partition, counts) in zip(
-        ("fitting", "validation"), _COUNTS.items(), strict=True
+        ("fitting", "validation"), counts_by_partition.items(), strict=True
     ):
         targets = [label for label, count in enumerate(counts) for _ in range(count)]
         ids = [f"{partition}/Patch_Cal/ship_x{i}_y0.tif" for i in range(len(targets))]
@@ -155,8 +155,9 @@ def _specification(architecture, arm, *, windows):
     }, partitions
 
 
-def _scoring(targets, epoch, seed):
-    predictions = targets if epoch >= 3 else [1] * len(targets)
+def _scoring(targets, epoch, seed, *, predictions=None, loss_sum=None):
+    if predictions is None:
+        predictions = targets if epoch >= 3 else [1] * len(targets)
     scores = classification_metrics(targets, predictions, OPENSARSHIP_CLASSES)
     per_class = scores["per_class"].values()
     correct = sum(
@@ -164,7 +165,8 @@ def _scoring(targets, epoch, seed):
         for target, prediction in zip(targets, predictions, strict=True)
     )
     n = len(targets)
-    loss_sum = n * (0.25 if epoch == 3 else 0.75) + (seed - 42)
+    if loss_sum is None:
+        loss_sum = n * (0.25 if epoch == 3 else 0.75) + (seed - 42)
     return {
         "epoch": epoch,
         "unweighted_cross_entropy": loss_sum / n,
@@ -180,11 +182,11 @@ def _scoring(targets, epoch, seed):
     }, predictions
 
 
-def _histories(config, seed, validation_targets):
+def _histories(config, seed, validation_targets, fitting_samples, score_fn):
     control = config.make_control()
     scheduler = SimpleNamespace(param_groups=[{"lr": config.protocol.learning_rate}])
-    processed, denominator = training_coverage(config, 538)
-    correct = 177
+    processed, denominator = training_coverage(config, fitting_samples)
+    correct = min(177, processed)
     policy = config.policies.train
     accuracy = (
         float32(float32(100 * correct) / float32(processed))
@@ -192,9 +194,9 @@ def _histories(config, seed, validation_targets):
         else 100 * correct / processed
     )
     history, validation, predictions = [], [], []
-    for epoch in range(1, 30):
+    for epoch in range(1, min(29, config.protocol.max_epochs) + 1):
         control.begin_epoch(scheduler)
-        score, predicted = _scoring(validation_targets, epoch, seed)
+        score, predicted = score_fn(validation_targets, epoch, seed)
         validation.append(score)
         predictions.append(predicted)
         ce_sum = processed * (0.5 if epoch == 2 else 0.625)
@@ -216,7 +218,7 @@ def _histories(config, seed, validation_targets):
                 "unweighted_ce_numerator": ce_sum,
                 "unweighted_ce_denominator": processed,
                 "processed_samples": processed,
-                "expected_samples": 538,
+                "expected_samples": fitting_samples,
                 "correct_predictions": correct,
                 "train_accuracy_pct": accuracy,
                 "validation_ce": score["unweighted_cross_entropy"],
@@ -227,7 +229,11 @@ def _histories(config, seed, validation_targets):
                 "monitored_loss": monitored,
                 "learning_rate": scheduler.param_groups[0]["lr"],
                 **asdict(control.last_decision),
-                "run_stop_reason": "early_stopping" if control.should_stop else "",
+                "run_stop_reason": "early_stopping"
+                if control.should_stop
+                else "max_epochs"
+                if epoch == config.protocol.max_epochs
+                else "",
                 "training_seconds": 0.5,
                 "validation_seconds": 0.125,
                 "epoch_seconds": 0.75,
@@ -238,7 +244,17 @@ def _histories(config, seed, validation_targets):
     return history, validation, predictions, control
 
 
-def _write_attempt(root, config, provenance, partitions, seed, number):
+def _write_attempt(
+    root,
+    config,
+    provenance,
+    partitions,
+    seed,
+    number,
+    *,
+    score_fn=_scoring,
+    parameter_count=None,
+):
     relative = shared._attempt_paths(seed, number)
     locations = shared._artifact_locations(relative)
     for key in ("stdout", "stderr"):
@@ -257,8 +273,9 @@ def _write_attempt(root, config, provenance, partitions, seed, number):
         run / "environment.json",
         {**provenance["environment"], "seed": seed, "inputs": inputs},
     )
+    fitting_samples = provenance["inputs"]["fitting"]["samples"]
     loss = resolve_fitting_loss(
-        config.loss, partitions["fitting"][1], 538, torch.float32
+        config.loss, partitions["fitting"][1], fitting_samples, torch.float32
     )
     write_json(
         run / "resolved_loss.json",
@@ -269,7 +286,9 @@ def _write_attempt(root, config, provenance, partitions, seed, number):
         },
     )
     validation_ids, targets = partitions["validation"]
-    history, scoring, predictions, controller = _histories(config, seed, targets)
+    history, scoring, predictions, controller = _histories(
+        config, seed, targets, fitting_samples, score_fn
+    )
     with (run / "history.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, HISTORY_FIELDS)
         writer.writeheader()
@@ -317,9 +336,13 @@ def _write_attempt(root, config, provenance, partitions, seed, number):
             "status": "completed",
             "completed_epochs": epochs,
             "seed": seed,
-            "parameter_count": 10_020_931
-            if config.model.architecture == "TraditionalCNN"
-            else 6_168_579,
+            "parameter_count": parameter_count
+            if parameter_count is not None
+            else (
+                10_020_931
+                if config.model.architecture == "TraditionalCNN"
+                else 6_168_579
+            ),
             "stopping_reason": "early_stopping"
             if controller.should_stop
             else "max_epochs",

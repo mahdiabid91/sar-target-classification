@@ -437,11 +437,14 @@ def aggregate(groups):
     }
 
 
-def paired(earlier, later):
+def paired(earlier, later, *, seeds=SEEDS):
     """Summarize signed changes across corresponding seeds."""
+    require(
+        set(earlier) == set(later) == set(seeds), "Paired arms require the same seeds"
+    )
     deltas, relative = {}, {}
     for key, unit in METRIC_UNITS.items():
-        pairs = {seed: (earlier[seed].row[key], later[seed].row[key]) for seed in SEEDS}
+        pairs = {seed: (earlier[seed].row[key], later[seed].row[key]) for seed in seeds}
         deltas[key] = _statistics(
             {seed: _difference(*pair, unit) for seed, pair in pairs.items()},
             _delta_unit(unit),
