@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "training_config": "opensarship_model_selection_screening_l5_unweighted.json",
+  "seeds": [
+    45,
+    46
+  ],
+  "max_epochs": 100,
+  "device": "cuda:0",
+  "workers": 0,
+  "deterministic": true,
+  "cache_samples": true,
+  "sequential": true,
+  "fresh_initialization": true,
+  "training_only": true
+}

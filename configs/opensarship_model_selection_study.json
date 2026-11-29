@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "protocol_id": "opensarship-8.6.6-v1",
+  "study_id": "opensarship-model-selection",
+  "campaign_naming": {
+    "prefix": "opensarship-model-selection",
+    "git_config_directory": "configs"
+  },
+  "families": {
+    "CNN": {
+      "reference": "C0"
+    },
+    "CNN-LSTM": {
+      "reference": "L0"
+    }
+  },
+  "candidates": [
+    {
+      "id": "C0",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          20,
+          20,
+          20
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C1",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C2",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C3",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C4",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C5",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "hidden_dims": [
+          128,
+          64
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C6",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "hidden_dims": [
+          128,
+          64
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "C7",
+      "family": "CNN",
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          32,
+          64
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "hidden_dims": [
+          64,
+          32
+        ],
+        "num_classes": 3
+      }
+    },
+    {
+      "id": "L0",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          18,
+          18,
+          18
+        ],
+        "lstm_hidden_size": 128,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L1",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "lstm_hidden_size": 128,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L2",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 128,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L3",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "lstm_hidden_size": 128,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L4",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "lstm_hidden_size": 64,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L5",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 64,
+        "dense_hidden_size": 64,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L6",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "lstm_hidden_size": 64,
+        "dense_hidden_size": 64,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    },
+    {
+      "id": "L7",
+      "family": "CNN-LSTM",
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          32,
+          32,
+          64
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 32,
+        "dense_hidden_size": 64,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    }
+  ],
+  "stages": {
+    "screening": {
+      "seeds": [
+        45,
+        46
+      ],
+      "max_epochs": 100,
+      "objectives": [
+        "unweighted"
+      ],
+      "run_count": 32
+    },
+    "confirmation": {
+      "seeds": [
+        47,
+        48,
+        49
+      ],
+      "max_epochs": 300,
+      "objectives": [
+        "unweighted",
+        "weighted"
+      ],
+      "run_count": 36
+    }
+  },
+  "common": {
+    "protocol": {
+      "partition": "train",
+      "validation_partition": "validation",
+      "batch_size": 32,
+      "shuffle": false,
+      "optimizer": "Adam",
+      "learning_rate": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "epsilon": 1e-08,
+      "weight_decay": 0,
+      "amsgrad": false,
+      "monitor": "validation_loss",
+      "checkpoint_comparison": "strict",
+      "min_delta": 0,
+      "lr_factor": 0.2,
+      "lr_patience": 10,
+      "stop_patience": 15
+    },
+    "policies": {
+      "train": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      },
+      "validation": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      },
+      "test": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      }
+    },
+    "execution": {
+      "device": "cuda:0",
+      "workers": 0,
+      "deterministic": true,
+      "cache_samples": true,
+      "dtype": "float32"
+    },
+    "validation_objective": "unweighted"
+  },
+  "fitting_objectives": {
+    "unweighted": {
+      "name": "cross_entropy",
+      "weighting": "none"
+    },
+    "weighted": {
+      "name": "cross_entropy",
+      "weighting": "inverse_frequency_power",
+      "exponent": 0.4,
+      "normalization": "training_sample_mean"
+    }
+  },
+  "inputs": {
+    "class_order": [
+      "Cargo",
+      "Bulk Carrier",
+      "Container Ship"
+    ],
+    "dataset_inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+    "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+    "fitting": {
+      "partition": "train",
+      "samples": 538,
+      "ordered_identifiers_sha256": "2ed5ee0e060be7c021c2b48832a720abf93c3a70e8e2fedd81cd6c2d3b9dd848",
+      "ordered_identifier_labels_sha256": "23671a7df87ad1b100f5be50f48ff58c8592ec996d2ee24895dd866c01504fde",
+      "class_counts": [
+        99,
+        335,
+        104
+      ]
+    },
+    "validation": {
+      "partition": "validation",
+      "samples": 135,
+      "ordered_identifiers_sha256": "c10e953382fe31922363f20c10c43d24c55cbb010969dab308da8ea14573a02b",
+      "ordered_identifier_labels_sha256": "068d5fbe7a7e2598176bcc8ffbff6ced43e37e727b3ac72fef21a0e91b5a6f85",
+      "class_counts": [
+        25,
+        84,
+        26
+      ]
+    }
+  },
+  "selection": {
+    "name": "validation-ce-band-v1",
+    "ce_tolerance": 0.01,
+    "sensitivity_tolerances": [
+      0.0,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "boundary": "Inclusive, using exact decimal arithmetic on round-trip mean and tolerance values",
+    "tie_break": [
+      "mean validation macro F1 descending",
+      "trainable parameters ascending",
+      "candidate ID ascending (ASCII lexicographic)",
+      "unweighted before weighted"
+    ]
+  }
+}

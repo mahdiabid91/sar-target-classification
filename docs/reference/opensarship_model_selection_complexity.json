@@ -1,0 +1,2445 @@
+{
+  "candidates": {
+    "C0": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 426009600,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 25664,
+          "trainable_parameters": 25664
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 3568435200,
+          "output_shapes": [
+            [
+              128,
+              33,
+              33
+            ]
+          ],
+          "parameters": 3276928,
+          "trainable_parameters": 3276928
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              128,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 530841600,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 6553728,
+          "trainable_parameters": 6553728
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              512
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              256
+            ]
+          ],
+          "parameters": 131328,
+          "trainable_parameters": 131328
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        }
+      },
+      "mac_reduction_fraction": 0.0,
+      "mac_reduction_per_image": 0,
+      "macs_per_image": 4525450624,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          20,
+          20,
+          20
+        ],
+        "num_classes": 3
+      },
+      "parameters": 10020931,
+      "parameters_by_kind": {
+        "convolution": 9856320,
+        "dense": 164611,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 20041862,
+        "fp32": 40083724,
+        "idealized_int8": 10020931
+      },
+      "trainable_parameter_reduction": 0,
+      "trainable_parameter_reduction_fraction": 0.0,
+      "trainable_parameters": 10020931
+    },
+    "C1": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 272646144,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 16448,
+          "trainable_parameters": 16448
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 2283798528,
+          "output_shapes": [
+            [
+              128,
+              33,
+              33
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              128,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 339738624,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 4194432,
+          "trainable_parameters": 4194432
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              512
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              256
+            ]
+          ],
+          "parameters": 131328,
+          "trainable_parameters": 131328
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        }
+      },
+      "mac_reduction_fraction": 0.3599869359661806,
+      "mac_reduction_per_image": 1629103104,
+      "macs_per_image": 2896347520,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "num_classes": 3
+      },
+      "parameters": 6472771,
+      "parameters_by_kind": {
+        "convolution": 6308160,
+        "dense": 164611,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 12945542,
+        "fp32": 25891084,
+        "idealized_int8": 6472771
+      },
+      "trainable_parameter_reduction": 3548160,
+      "trainable_parameter_reduction_fraction": 0.35407488585641395,
+      "trainable_parameters": 6472771
+    },
+    "C2": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 153363456,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 9280,
+          "trainable_parameters": 9280
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 1284636672,
+          "output_shapes": [
+            [
+              128,
+              33,
+              33
+            ]
+          ],
+          "parameters": 1179776,
+          "trainable_parameters": 1179776
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              128,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 191102976,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 2359424,
+          "trainable_parameters": 2359424
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              512
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              256
+            ]
+          ],
+          "parameters": 131328,
+          "trainable_parameters": 131328
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        }
+      },
+      "mac_reduction_fraction": 0.6399767750509877,
+      "mac_reduction_per_image": 2896183296,
+      "macs_per_image": 1629267328,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "num_classes": 3
+      },
+      "parameters": 3713091,
+      "parameters_by_kind": {
+        "convolution": 3548480,
+        "dense": 164611,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 7426182,
+        "fp32": 14852364,
+        "idealized_int8": 3713091
+      },
+      "trainable_parameter_reduction": 6307840,
+      "trainable_parameter_reduction_fraction": 0.6294664637447359,
+      "trainable_parameters": 3713091
+    },
+    "C3": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 68161536,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4160,
+          "trainable_parameters": 4160
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 570949632,
+          "output_shapes": [
+            [
+              128,
+              33,
+              33
+            ]
+          ],
+          "parameters": 524416,
+          "trainable_parameters": 524416
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              128,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 84934656,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 1048704,
+          "trainable_parameters": 1048704
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              512
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              256
+            ]
+          ],
+          "parameters": 131328,
+          "trainable_parameters": 131328
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        }
+      },
+      "mac_reduction_fraction": 0.8399695172544214,
+      "mac_reduction_per_image": 3801240576,
+      "macs_per_image": 724210048,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "num_classes": 3
+      },
+      "parameters": 1741891,
+      "parameters_by_kind": {
+        "convolution": 1577280,
+        "dense": 164611,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 3483782,
+        "fp32": 6967564,
+        "idealized_int8": 1741891
+      },
+      "trainable_parameter_reduction": 8279040,
+      "trainable_parameter_reduction_fraction": 0.8261747336649659,
+      "trainable_parameters": 1741891
+    },
+    "C4": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 136323072,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 8224,
+          "trainable_parameters": 8224
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 570949632,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 524352,
+          "trainable_parameters": 524352
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 169869312,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              512
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              256
+            ]
+          ],
+          "parameters": 131328,
+          "trainable_parameters": 131328
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        }
+      },
+      "mac_reduction_fraction": 0.806139473636648,
+      "mac_reduction_per_image": 3648144384,
+      "macs_per_image": 877306240,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "num_classes": 3
+      },
+      "parameters": 2794467,
+      "parameters_by_kind": {
+        "convolution": 2629856,
+        "dense": 164611,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 5588934,
+        "fp32": 11177868,
+        "idealized_int8": 2794467
+      },
+      "trainable_parameter_reduction": 7226464,
+      "trainable_parameter_reduction_fraction": 0.7211369881700612,
+      "trainable_parameters": 2794467
+    },
+    "C5": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 76681728,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4640,
+          "trainable_parameters": 4640
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 321159168,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 294976,
+          "trainable_parameters": 294976
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 47775744,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 589888,
+          "trainable_parameters": 589888
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 8192,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 8256,
+          "trainable_parameters": 8256
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 192,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 195,
+          "trainable_parameters": 195
+        }
+      },
+      "mac_reduction_fraction": 0.9015218971484241,
+      "mac_reduction_per_image": 4079792832,
+      "macs_per_image": 445657792,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "hidden_dims": [
+          128,
+          64
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "num_classes": 3
+      },
+      "parameters": 930851,
+      "parameters_by_kind": {
+        "convolution": 889504,
+        "dense": 41347,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 1861702,
+        "fp32": 3723404,
+        "idealized_int8": 930851
+      },
+      "trainable_parameter_reduction": 9090080,
+      "trainable_parameter_reduction_fraction": 0.907109329462502,
+      "trainable_parameters": 930851
+    },
+    "C6": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 34080768,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 2080,
+          "trainable_parameters": 2080
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 142737408,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 131136,
+          "trainable_parameters": 131136
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 21233664,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 262208,
+          "trainable_parameters": 262208
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 32768,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 32896,
+          "trainable_parameters": 32896
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 8192,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 8256,
+          "trainable_parameters": 8256
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 192,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 195,
+          "trainable_parameters": 195
+        }
+      },
+      "mac_reduction_fraction": 0.9562269023664858,
+      "mac_reduction_per_image": 4327357632,
+      "macs_per_image": 198092992,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "hidden_dims": [
+          128,
+          64
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "num_classes": 3
+      },
+      "parameters": 436771,
+      "parameters_by_kind": {
+        "convolution": 395424,
+        "dense": 41347,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 873542,
+        "fp32": 1747084,
+        "idealized_int8": 436771
+      },
+      "trainable_parameter_reduction": 9584160,
+      "trainable_parameter_reduction_fraction": 0.9564141295853649,
+      "trainable_parameters": 436771
+    },
+    "C7": {
+      "family": "CNN",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 76681728,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4640,
+          "trainable_parameters": 4640
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 160579584,
+          "output_shapes": [
+            [
+              32,
+              33,
+              33
+            ]
+          ],
+          "parameters": 147488,
+          "trainable_parameters": 147488
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              32,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 23887872,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 294976,
+          "trainable_parameters": 294976
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              256
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 16384,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 16448,
+          "trainable_parameters": 16448
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 2048,
+          "output_shapes": [
+            [
+              32
+            ]
+          ],
+          "parameters": 2080,
+          "trainable_parameters": 2080
+        },
+        "fc3": {
+          "input_shapes": [
+            [
+              32
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 96,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 99,
+          "trainable_parameters": 99
+        }
+      },
+      "mac_reduction_fraction": 0.9422891257248639,
+      "mac_reduction_per_image": 4264282912,
+      "macs_per_image": 261167712,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "conv_channels": [
+          32,
+          32,
+          64
+        ],
+        "hidden_dims": [
+          64,
+          32
+        ],
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "num_classes": 3
+      },
+      "parameters": 465731,
+      "parameters_by_kind": {
+        "convolution": 447104,
+        "dense": 18627,
+        "lstm": 0
+      },
+      "reference_id": "C0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 931462,
+        "fp32": 1862924,
+        "idealized_int8": 465731
+      },
+      "trainable_parameter_reduction": 9555200,
+      "trainable_parameter_reduction_fraction": 0.953524178541894,
+      "trainable_parameters": 465731
+    },
+    "L0": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 345067776,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 20800,
+          "trainable_parameters": 20800
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 1445216256,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 1327168,
+          "trainable_parameters": 1327168
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 214990848,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 2654336,
+          "trainable_parameters": 2654336
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              16384
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 2097152,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              128,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 8650752,
+          "output_shapes": [
+            [
+              128,
+              128
+            ]
+          ],
+          "parameters": 68608,
+          "trainable_parameters": 68608
+        }
+      },
+      "mac_reduction_fraction": 0.0,
+      "mac_reduction_per_image": 0,
+      "macs_per_image": 2016023168,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "dense_hidden_size": 128,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          18,
+          18,
+          18
+        ],
+        "lstm_hidden_size": 128,
+        "num_classes": 3
+      },
+      "parameters": 6168579,
+      "parameters_by_kind": {
+        "convolution": 4002304,
+        "dense": 2097667,
+        "lstm": 68608
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 12337158,
+        "fp32": 24674316,
+        "idealized_int8": 6168579
+      },
+      "trainable_parameter_reduction": 0,
+      "trainable_parameter_reduction_fraction": 0.0,
+      "trainable_parameters": 6168579
+    },
+    "L1": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 272646144,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 16448,
+          "trainable_parameters": 16448
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 1141899264,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 1048640,
+          "trainable_parameters": 1048640
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 169869312,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              16384
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 2097152,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              128,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 8650752,
+          "output_shapes": [
+            [
+              128,
+              128
+            ]
+          ],
+          "parameters": 68608,
+          "trainable_parameters": 68608
+        }
+      },
+      "mac_reduction_fraction": 0.2087576009443955,
+      "mac_reduction_per_image": 420860160,
+      "macs_per_image": 1595163008,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "dense_hidden_size": 128,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "lstm_hidden_size": 128,
+        "num_classes": 3
+      },
+      "parameters": 5328643,
+      "parameters_by_kind": {
+        "convolution": 3162368,
+        "dense": 2097667,
+        "lstm": 68608
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 10657286,
+        "fp32": 21314572,
+        "idealized_int8": 5328643
+      },
+      "trainable_parameter_reduction": 839936,
+      "trainable_parameter_reduction_fraction": 0.13616361239760405,
+      "trainable_parameters": 5328643
+    },
+    "L2": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 153363456,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 9280,
+          "trainable_parameters": 9280
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 642318336,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 589888,
+          "trainable_parameters": 589888
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 95551488,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 1179776,
+          "trainable_parameters": 1179776
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              16384
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 2097152,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              128,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 8650752,
+          "output_shapes": [
+            [
+              128,
+              128
+            ]
+          ],
+          "parameters": 68608,
+          "trainable_parameters": 68608
+        }
+      },
+      "mac_reduction_fraction": 0.552593649558694,
+      "mac_reduction_per_image": 1114041600,
+      "macs_per_image": 901981568,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "dense_hidden_size": 128,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 128,
+        "num_classes": 3
+      },
+      "parameters": 3945219,
+      "parameters_by_kind": {
+        "convolution": 1778944,
+        "dense": 2097667,
+        "lstm": 68608
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 7890438,
+        "fp32": 15780876,
+        "idealized_int8": 3945219
+      },
+      "trainable_parameter_reduction": 2223360,
+      "trainable_parameter_reduction_fraction": 0.36043309164071663,
+      "trainable_parameters": 3945219
+    },
+    "L3": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 68161536,
+          "output_shapes": [
+            [
+              64,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4160,
+          "trainable_parameters": 4160
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              64,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 285474816,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 262208,
+          "trainable_parameters": 262208
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 42467328,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 524416,
+          "trainable_parameters": 524416
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              16384
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 2097152,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              128,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 8650752,
+          "output_shapes": [
+            [
+              128,
+              128
+            ]
+          ],
+          "parameters": 68608,
+          "trainable_parameters": 68608
+        }
+      },
+      "mac_reduction_fraction": 0.7981908271403357,
+      "mac_reduction_per_image": 1609171200,
+      "macs_per_image": 406851968,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "dense_hidden_size": 128,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "lstm_hidden_size": 128,
+        "num_classes": 3
+      },
+      "parameters": 2957059,
+      "parameters_by_kind": {
+        "convolution": 790784,
+        "dense": 2097667,
+        "lstm": 68608
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 5914118,
+        "fp32": 11828236,
+        "idealized_int8": 2957059
+      },
+      "trainable_parameter_reduction": 3211520,
+      "trainable_parameter_reduction_fraction": 0.5206255768143684,
+      "trainable_parameters": 2957059
+    },
+    "L4": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 136323072,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 8224,
+          "trainable_parameters": 8224
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 570949632,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 524352,
+          "trainable_parameters": 524352
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 169869312,
+          "output_shapes": [
+            [
+              128,
+              9,
+              9
+            ]
+          ],
+          "parameters": 2097280,
+          "trainable_parameters": 2097280
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              8192
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 1048576,
+          "output_shapes": [
+            [
+              128
+            ]
+          ],
+          "parameters": 1048704,
+          "trainable_parameters": 1048704
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              128
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 384,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 387,
+          "trainable_parameters": 387
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              128,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 2228224,
+          "output_shapes": [
+            [
+              128,
+              64
+            ]
+          ],
+          "parameters": 17920,
+          "trainable_parameters": 17920
+        }
+      },
+      "mac_reduction_fraction": 0.5632891456929924,
+      "mac_reduction_per_image": 1135603968,
+      "macs_per_image": 880419200,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "dense_hidden_size": 128,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          16,
+          16,
+          16
+        ],
+        "lstm_hidden_size": 64,
+        "num_classes": 3
+      },
+      "parameters": 3696867,
+      "parameters_by_kind": {
+        "convolution": 2629856,
+        "dense": 1049091,
+        "lstm": 17920
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 7393734,
+        "fp32": 14787468,
+        "idealized_int8": 3696867
+      },
+      "trainable_parameter_reduction": 2471712,
+      "trainable_parameter_reduction_fraction": 0.40069390373374486,
+      "trainable_parameters": 3696867
+    },
+    "L5": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 76681728,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4640,
+          "trainable_parameters": 4640
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 321159168,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 294976,
+          "trainable_parameters": 294976
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 47775744,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 589888,
+          "trainable_parameters": 589888
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              4096
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 262144,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 262208,
+          "trainable_parameters": 262208
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 192,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 195,
+          "trainable_parameters": 195
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              64,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 1114112,
+          "output_shapes": [
+            [
+              64,
+              64
+            ]
+          ],
+          "parameters": 17920,
+          "trainable_parameters": 17920
+        }
+      },
+      "mac_reduction_fraction": 0.7782797861180135,
+      "mac_reduction_per_image": 1569030080,
+      "macs_per_image": 446993088,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "dense_hidden_size": 64,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 64,
+        "num_classes": 3
+      },
+      "parameters": 1169827,
+      "parameters_by_kind": {
+        "convolution": 889504,
+        "dense": 262403,
+        "lstm": 17920
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 2339654,
+        "fp32": 4679308,
+        "idealized_int8": 1169827
+      },
+      "trainable_parameter_reduction": 4998752,
+      "trainable_parameter_reduction_fraction": 0.8103571341146802,
+      "trainable_parameters": 1169827
+    },
+    "L6": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 34080768,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 2080,
+          "trainable_parameters": 2080
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 142737408,
+          "output_shapes": [
+            [
+              64,
+              33,
+              33
+            ]
+          ],
+          "parameters": 131136,
+          "trainable_parameters": 131136
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              64,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 21233664,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 262208,
+          "trainable_parameters": 262208
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              4096
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 262144,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 262208,
+          "trainable_parameters": 262208
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 192,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 195,
+          "trainable_parameters": 195
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              64,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 1114112,
+          "output_shapes": [
+            [
+              64,
+              64
+            ]
+          ],
+          "parameters": 17920,
+          "trainable_parameters": 17920
+        }
+      },
+      "mac_reduction_fraction": 0.9010783749088344,
+      "mac_reduction_per_image": 1816594880,
+      "macs_per_image": 199428288,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          32,
+          64,
+          64
+        ],
+        "dense_hidden_size": 64,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          8,
+          8,
+          8
+        ],
+        "lstm_hidden_size": 64,
+        "num_classes": 3
+      },
+      "parameters": 675747,
+      "parameters_by_kind": {
+        "convolution": 395424,
+        "dense": 262403,
+        "lstm": 17920
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 1351494,
+        "fp32": 2702988,
+        "idealized_int8": 675747
+      },
+      "trainable_parameter_reduction": 5492832,
+      "trainable_parameter_reduction_fraction": 0.8904533767015061,
+      "trainable_parameters": 675747
+    },
+    "L7": {
+      "family": "CNN-LSTM",
+      "layers": {
+        "conv1": {
+          "input_shapes": [
+            [
+              1,
+              128,
+              128
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 76681728,
+          "output_shapes": [
+            [
+              32,
+              129,
+              129
+            ]
+          ],
+          "parameters": 4640,
+          "trainable_parameters": 4640
+        },
+        "conv2": {
+          "input_shapes": [
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 160579584,
+          "output_shapes": [
+            [
+              32,
+              33,
+              33
+            ]
+          ],
+          "parameters": 147488,
+          "trainable_parameters": 147488
+        },
+        "conv3": {
+          "input_shapes": [
+            [
+              32,
+              8,
+              8
+            ]
+          ],
+          "kind": "convolution",
+          "macs_per_image": 23887872,
+          "output_shapes": [
+            [
+              64,
+              9,
+              9
+            ]
+          ],
+          "parameters": 294976,
+          "trainable_parameters": 294976
+        },
+        "fc1": {
+          "input_shapes": [
+            [
+              2048
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 131072,
+          "output_shapes": [
+            [
+              64
+            ]
+          ],
+          "parameters": 131136,
+          "trainable_parameters": 131136
+        },
+        "fc2": {
+          "input_shapes": [
+            [
+              64
+            ]
+          ],
+          "kind": "dense",
+          "macs_per_image": 192,
+          "output_shapes": [
+            [
+              3
+            ]
+          ],
+          "parameters": 195,
+          "trainable_parameters": 195
+        },
+        "lstm": {
+          "input_shapes": [
+            [
+              64,
+              4
+            ]
+          ],
+          "kind": "lstm",
+          "macs_per_image": 294912,
+          "output_shapes": [
+            [
+              64,
+              32
+            ]
+          ],
+          "parameters": 4864,
+          "trainable_parameters": 4864
+        }
+      },
+      "mac_reduction_fraction": 0.8702518085347718,
+      "mac_reduction_per_image": 1754447808,
+      "macs_per_image": 261575360,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "conv_channels": [
+          32,
+          32,
+          64
+        ],
+        "dense_hidden_size": 64,
+        "dropout": 0.5,
+        "in_channels": 1,
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "lstm_hidden_size": 32,
+        "num_classes": 3
+      },
+      "parameters": 583299,
+      "parameters_by_kind": {
+        "convolution": 447104,
+        "dense": 131331,
+        "lstm": 4864
+      },
+      "reference_id": "L0",
+      "theoretical_parameter_storage_bytes": {
+        "fp16": 1166598,
+        "fp32": 2333196,
+        "idealized_int8": 583299
+      },
+      "trainable_parameter_reduction": 5585280,
+      "trainable_parameter_reduction_fraction": 0.9054402967036654,
+      "trainable_parameters": 583299
+    }
+  },
+  "families": {
+    "CNN": {
+      "reference": "C0"
+    },
+    "CNN-LSTM": {
+      "reference": "L0"
+    }
+  },
+  "mac_convention": {
+    "excluded": [
+      "bias additions",
+      "activations",
+      "pooling",
+      "dropout",
+      "LSTM elementwise state updates",
+      "data movement"
+    ],
+    "images": 1,
+    "included": [
+      "convolution kernels",
+      "linear weights",
+      "LSTM input and recurrent gate matrices"
+    ],
+    "input_shape": [
+      1,
+      128,
+      128
+    ],
+    "method": "One MAC per weight multiply-accumulate at each output position or step"
+  },
+  "schema_version": 1,
+  "study_id": "opensarship-model-selection",
+  "study_sha256": "221a00427091cdee563cb5030d2086970718f2728e556369551bc7fd2ba021ec"
+}
