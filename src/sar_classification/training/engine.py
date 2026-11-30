@@ -155,7 +155,9 @@ def _require_batch_mean(criterion):
         raise ValueError("Sample-weighted epoch metrics require a batch-mean loss")
 
 
-def _update_batch(output, labels, criterion, optimizer, totals, batch, diagnostic):
+def _update_batch(
+    output, labels, criterion, optimizer, totals, batch, diagnostic, step_optimizer
+):
     loss = criterion(output, labels)
     value = _check_loss(loss, batch, "training")
     if diagnostic:
@@ -167,7 +169,10 @@ def _update_batch(output, labels, criterion, optimizer, totals, batch, diagnosti
             ce = F.cross_entropy(output.detach(), labels)
             unweighted = _check_loss(ce, batch, "unweighted training diagnostic")
     loss.backward()
-    optimizer.step()
+    if step_optimizer is None:
+        optimizer.step()
+    else:
+        step_optimizer(optimizer, labels.size(0))
     totals.add(value, output.detach().argmax(1), labels)
     return unweighted * labels.size(0) if diagnostic else 0.0
 
@@ -295,6 +300,7 @@ def _train_batches(
     ignore_index=None,
     feature_dtype=None,
     record_unweighted_ce=False,
+    step_optimizer=None,
 ):
     batch_size, processed = _batch_plan(loader, policy, samples)
     forward = _BatchForward(model, policy, batch_size, training=True)
@@ -316,6 +322,7 @@ def _train_batches(
             totals,
             batch,
             record_unweighted_ce,
+            step_optimizer,
         )
     if samples is None:
         samples = processed = len(loader.sampler)
@@ -373,8 +380,9 @@ def train_epoch_with_policy(
     *,
     policy: ExecutionPolicy,
     record_unweighted_ce=False,
+    step_optimizer=None,
 ) -> EpochMetrics:
-    """Train one phase using complete-partition coverage and explicit tail rules."""
+    """Train one epoch. A supplied step_optimizer(optimizer, batch_size) owns the step."""
     ignore_index = _policy_ignore_index(criterion)
     _require_policy_loader(model, loader, policy, training=True)
     if isinstance(criterion, SampleMeanWeightedCrossEntropy):
@@ -390,6 +398,7 @@ def train_epoch_with_policy(
         ignore_index=ignore_index,
         feature_dtype=model_dtype(model),
         record_unweighted_ce=record_unweighted_ce,
+        step_optimizer=step_optimizer,
     )
 
 

@@ -122,16 +122,20 @@ def make_optimizer(model, protocol):
     )
 
 
-def make_dataset(config, dataset_root, archive_root, partition):
+def make_dataset(
+    config, dataset_root, archive_root, partition, *, require_historical_count=None
+):
+    if require_historical_count is None:
+        require_historical_count = (
+            not isinstance(config, CorrectedExperiment) or partition == "test"
+        )
     return OpenSARShipDataset(
         dataset_root,
         archive_root,
         partition=partition,
         channels=config.model.in_channels,
         validate_all_splits=False,
-        require_historical_count=(
-            not isinstance(config, CorrectedExperiment) or partition == "test"
-        ),
+        require_historical_count=require_historical_count,
     )
 
 

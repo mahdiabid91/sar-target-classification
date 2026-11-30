@@ -155,19 +155,23 @@ class Protocol:
 
 
 def _validate_fitting_settings(settings):
-    if settings.optimizer != "Adam":
-        raise ValueError("optimizer must be Adam")
     for name in ("batch_size", "max_epochs", "lr_patience", "stop_patience"):
         _integer(name, getattr(settings, name))
     if settings.lr_patience >= settings.stop_patience:
         raise ValueError("lr_patience must be less than stop_patience")
+    if not 0 < _number("lr_factor", settings.lr_factor) < 1:
+        raise ValueError("lr_factor must be between 0 and 1")
+    _validate_adam_settings(settings)
+
+
+def _validate_adam_settings(settings):
+    if settings.optimizer != "Adam":
+        raise ValueError("optimizer must be Adam")
     for name in ("learning_rate", "epsilon"):
         if _number(name, getattr(settings, name)) <= 0:
             raise ValueError(f"{name} must be positive")
     if _number("weight_decay", settings.weight_decay) < 0:
         raise ValueError("weight_decay must be nonnegative")
-    if not 0 < _number("lr_factor", settings.lr_factor) < 1:
-        raise ValueError("lr_factor must be between 0 and 1")
     if not isinstance(settings.betas, (list, tuple)) or len(settings.betas) != 2:
         raise ValueError("betas must contain two values")
     if not all(0 <= _number("betas", b) < 1 for b in settings.betas):
@@ -394,13 +398,27 @@ def _reject_constant(token):
     raise ValueError(f"Nonfinite configuration number: {token}")
 
 
-def load_config(path: Path) -> Experiment | CorrectedExperiment:
-    data = json.loads(
+def _read_config_json(path):
+    return json.loads(
         Path(path).read_text(encoding="utf-8"),
         object_pairs_hook=_unique_object,
         parse_constant=_reject_constant,
     )
-    return parse_config(data)
+
+
+def load_config(path: Path) -> Experiment | CorrectedExperiment:
+    return parse_config(_read_config_json(path))
+
+
+def _parse_model(model):
+    architecture = model.get("architecture") if isinstance(model, dict) else None
+    if architecture == "TraditionalCNN":
+        model_config = ModelConfig
+    elif architecture == "HybridCNNLSTM":
+        model_config = HybridModelConfig
+    else:
+        raise ValueError("model.architecture must be TraditionalCNN or HybridCNNLSTM")
+    return _parse_section(model, model_config, "model")
 
 
 def parse_config(data) -> Experiment | CorrectedExperiment:
@@ -417,15 +435,7 @@ def parse_config(data) -> Experiment | CorrectedExperiment:
             raise ValueError("Invalid keys in configuration schema version 2")
     else:
         _check_keys(data, required, "config")
-    model = data["model"]
-    architecture = model.get("architecture") if isinstance(model, dict) else None
-    if architecture == "TraditionalCNN":
-        model_config = ModelConfig
-    elif architecture == "HybridCNNLSTM":
-        model_config = HybridModelConfig
-    else:
-        raise ValueError("model.architecture must be TraditionalCNN or HybridCNNLSTM")
-    model = _parse_section(model, model_config, "model")
+    model = _parse_model(data["model"])
     if not corrected:
         return Experiment(
             model,
