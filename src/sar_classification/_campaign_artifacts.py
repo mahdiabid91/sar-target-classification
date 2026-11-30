@@ -47,6 +47,15 @@ def fingerprint(path):
     return digest.hexdigest()
 
 
+def record_sha256(record):
+    """Fingerprint a JSON record independently of formatting and line endings."""
+    return hashlib.sha256(
+        json.dumps(
+            record, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+    ).hexdigest()
+
+
 def json_record(path):
     record = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(record, dict):

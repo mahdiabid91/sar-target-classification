@@ -80,6 +80,7 @@ class Campaign:
     config: Experiment
     schema_version: ClassVar[int] = _VERSION
     trainer: ClassVar[str] = "sar_classification.train"
+    checkpoint_name: ClassVar[str] = "best_model.pt"
 
     def effective_config(self, seed, run):
         return replace(
@@ -93,7 +94,7 @@ class Campaign:
     def attempt_fields(self, seed, run):
         return {}
 
-    def command(self, seed, bundle, run):
+    def execution_command(self, seed, bundle, run):
         execution = self.config.execution
         return [
             sys.executable,
@@ -113,6 +114,12 @@ class Campaign:
             execution.device,
             "--workers",
             str(execution.workers),
+        ]
+
+    def command(self, seed, bundle, run):
+        execution = self.config.execution
+        return [
+            *self.execution_command(seed, bundle, run),
             "--max-epochs",
             str(self.config.protocol.max_epochs),
             "--deterministic" if execution.deterministic else "--no-deterministic",
@@ -127,6 +134,12 @@ class CampaignOperations:
     validate: Callable
     read_record: Callable = json_record
     recheck_runtime: bool = False
+    refresh_provenance: Callable | None = None
+
+    def current_provenance(self, campaign, bundle, frozen):
+        if self.refresh_provenance is None:
+            return self.provenance(campaign, bundle)
+        return self.refresh_provenance(campaign, bundle, frozen)
 
 
 def _validate_seeds(seeds):
@@ -147,7 +160,12 @@ def _load_campaign_settings(path, version):
     data = json.loads(
         path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
     )
-    _check_keys(data, _CONFIG_KEYS, "campaign")
+    training_path, seeds = _parse_campaign_settings(path, data, version, _CONFIG_KEYS)
+    return path, training_path, seeds, data
+
+
+def _parse_campaign_settings(path, data, version, keys):
+    _check_keys(data, keys, "campaign")
     if type(data["schema_version"]) is not int or data["schema_version"] != version:
         raise ValueError("Unsupported campaign schema_version")
     for flag in ("sequential", "fresh_initialization", "training_only"):
@@ -168,7 +186,7 @@ def _load_campaign_settings(path, version):
         raise ValueError(
             "training_config must refer to a file within the config directory"
         )
-    return path, training_path, seeds, data
+    return training_path, seeds
 
 
 def _execution_overrides(config, data):
@@ -334,13 +352,13 @@ def _attempt_paths(seed, number):
     return Path(f"seed-{seed:04d}") / f"attempt-{number:03d}"
 
 
-def _artifact_locations(relative):
+def _artifact_locations(relative, checkpoint_name=Campaign.checkpoint_name):
     logs = Path("logs") / relative
     return {
         "run_dir": relative.as_posix(),
         "stdout": (logs / "stdout.log").as_posix(),
         "stderr": (logs / "stderr.log").as_posix(),
-        "checkpoint": (relative / "best_model.pt").as_posix(),
+        "checkpoint": (relative / checkpoint_name).as_posix(),
     }
 
 
@@ -499,7 +517,7 @@ def _run_attempt(
     record = {
         "seed": seed,
         "attempt": number,
-        **_artifact_locations(relative),
+        **_artifact_locations(relative, campaign.checkpoint_name),
         **campaign.attempt_fields(seed, run),
         "environment": None,
         "started_at": _timestamp(),
@@ -534,7 +552,7 @@ def _run_attempt(
             error = f"Training process exited with code {code}"
             result = 128 - code if code < 0 else code
         else:
-            current = operations.provenance(campaign, bundle)
+            current = operations.current_provenance(campaign, bundle, provenance)
             if current != {key: provenance[key] for key in current}:
                 raise ValueError("Campaign provenance changed during training")
             record.update(operations.validate(run, campaign.config, seed, provenance))
@@ -566,7 +584,16 @@ def _run_attempt(
     return result
 
 
-def _check_completed_attempt(root, seed, attempt, config, provenance, validate):
+def _check_completed_attempt(
+    root,
+    seed,
+    attempt,
+    config,
+    provenance,
+    validate,
+    *,
+    checkpoint_name=Campaign.checkpoint_name,
+):
     if type(attempt["returncode"]) is not int or attempt["returncode"] != 0:
         raise ValueError("Completed attempt has no successful subprocess record")
     if not attempt["artifact_sha256"]:
@@ -588,7 +615,7 @@ def _check_completed_attempt(root, seed, attempt, config, provenance, validate):
         raise ValueError(f"Completed run path has changed: {run}")
     if any(
         attempt.get(key) != value
-        for key, value in _artifact_locations(relative).items()
+        for key, value in _artifact_locations(relative, checkpoint_name).items()
     ):
         raise ValueError("Completed attempt has inconsistent artifact locations")
     for key in ("stdout", "stderr"):
@@ -631,7 +658,13 @@ def _continue(
         if last["status"] == "completed":
             try:
                 _check_completed_attempt(
-                    root, seed, last, campaign.config, provenance, operations.validate
+                    root,
+                    seed,
+                    last,
+                    campaign.config,
+                    provenance,
+                    operations.validate,
+                    checkpoint_name=campaign.checkpoint_name,
                 )
             except _ARTIFACT_ERRORS as exc:
                 _save_status(
@@ -659,7 +692,7 @@ def _continue(
                 f"Seed {seed} has a {last['status']} attempt. "
                 f"Use --retry-incomplete {seed} to start a fresh attempt."
             )
-        current = operations.provenance(campaign, bundle)
+        current = operations.current_provenance(campaign, bundle, provenance)
         if current != frozen_inputs or (
             operations.recheck_runtime
             and operations.runtime(campaign, current) != provenance["environment"]

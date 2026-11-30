@@ -208,10 +208,172 @@ verification is needed to bind the recorded order and labels to the
 original manifest, TIFF and XML bytes. Aggregate counts alone do not
 identify the samples processed.
 
-Task 8.6.7b.2b will add the campaign specifications, input-file fingerprints,
-subprocess integration, locking, attempt status, explicit retries and
-completed-attempt revalidation. Terminal-checkpoint scoring and study
-aggregation are later work. Production configurations, the independently
-verified combined-input label digest, and deterministic real-data pilots
-remain part of DGX preflight and production acceptance. Local validation
-uses synthetic CPU inputs.
+## Single-run CLI
+
+Use the same configuration as the Python API. The optional execution
+overrides are `--output-dir`, `--seed`, `--device` and `--workers`.
+The configuration controls the budget, dtype, determinism, caching and
+terminal checkpoint role. Success prints the published run summary.
+Fitting errors exit nonzero and leave the available run diagnostics in place.
+
+```sh
+python -m sar_classification.train_fixed_budget --config "synthetic run.json" --dataset-root "synthetic bundle/OpenSARShip" --archive-root "synthetic bundle/historical_archive" --output-dir "synthetic run 59" --seed 59 --device cpu --workers 0
+```
+
+## Campaign configuration and commands
+
+The campaign JSON requires exactly these fields. This example uses the
+nine-sample, three-epoch single-run configuration above with a small
+`TraditionalCNN` or `HybridCNNLSTM` model.
+
+```json
+{
+  "schema_version": 1,
+  "fitting_mode": "fixed_budget",
+  "training_config": "synthetic run.json",
+  "seeds": [59, 57],
+  "device": "cpu",
+  "workers": 0,
+  "sequential": true,
+  "fresh_initialization": true,
+  "training_only": true
+}
+```
+
+`training_config` names a single-run file relative to the campaign config
+directory. Both configs must be Git-tracked for execution, and the source
+tree must be clean. Seeds are unique unsigned 32-bit integers and run in the
+declared order. Select `cpu` or an explicit `cuda:N` for the campaign.
+The campaign overrides device and worker count. Each attempt supplies its
+seed and fresh output path. The remaining settings come from the single-run
+configuration. CUDA campaigns use the existing Docker image provenance
+requirements in `scripts/dgx_run.sh`.
+
+The bundle contains `OpenSARShip/`, `historical_archive/` and an optional
+`inventory.json`. Choose disjoint campaign output and bundle directories.
+Output inside the source repository must be Git-ignored.
+
+```sh
+python -m sar_classification.campaign_fixed_budget --config "synthetic campaign.json" --bundle-root "synthetic bundle" --output-dir "artifacts/synthetic-campaign" --dry-run
+python -m sar_classification.campaign_fixed_budget --config "synthetic campaign.json" --bundle-root "synthetic bundle" --output-dir "artifacts/synthetic-campaign"
+python -m sar_classification.campaign_fixed_budget --config "synthetic campaign.json" --bundle-root "synthetic bundle" --output-dir "artifacts/synthetic-campaign" --retry-incomplete 59
+```
+
+Dry run reads the two configuration files and prints first-attempt commands
+with `sys.executable` in seed order, using platform-appropriate quoting.
+It opens no fitting files, starts no processes, makes no CUDA runtime probe,
+loads no checkpoints, acquires no locks and writes no campaign files.
+
+## Campaign specification and fitting-input provenance
+
+The immutable `campaign.json` records the versioned campaign and run schemas,
+terminal checkpoint role, original campaign path, ordered seeds, effective
+single-run template, Git revision and clean state, Docker image ID when
+available, and the runtime and dependency versions verified by a separate
+probe. The effective template omits the seed and output path supplied to each
+attempt. The provenance includes SHA-256 for both raw configuration files
+and their canonical JSON records. `status.json` binds the mutable attempt
+registry to the raw SHA-256 of `campaign.json`. A changed configuration,
+runtime, source revision or input fingerprint makes an existing campaign
+incompatible with the current invocation.
+
+The campaign parent discovers fitting order and labels independently of
+the fitting subprocess. It hashes the original configured manifest, retains
+the ordered identifiers, resolves the labels from the referenced XML and
+hashes each TIFF. The manifest and XML parsers use the same bytes the parent
+fingerprints. If an inventory is present, the parent records its hash and
+checks the records for those files. The mapping at `provenance.input_files`
+uses bundle-relative POSIX paths with file kinds, sizes and raw SHA-256.
+`provenance.fitting_manifest` identifies the manifest entry in that mapping.
+`input_files_sha256` hashes the canonical mapping as sorted, compact UTF-8 JSON.
+`inputs.fitting` records both ordered sequences, their digests, class order,
+counts and resolved roots.
+
+Files must resolve within their original bundle paths. The preflight checks
+manifest uniqueness, identifier shape, file availability, annotation validity
+and the configured sample count. Before launching each subprocess and before
+accepting its completion, the supervisor rehashes the relevant files by
+bytes. Matching manifest and XML fingerprints let it reuse the independently
+parsed metadata across attempts. It treats records for other partitions as
+inventory metadata and only opens files in the configured fitting partition.
+
+The original `entire_train` manifest is the fitting input for Strategy B.
+The frozen study expects 673 TIFFs, 22 XMLs and one manifest, for 696 files.
+The class counts in Cargo, Bulk Carrier, Container Ship order are
+`[124, 419, 130]`. Actual production input verification and the ordered
+identifier-label digest remain DGX preflight work.
+
+## Attempts, locking and acceptance
+
+```text
+artifacts/synthetic-campaign/
+  .campaign.lock
+  campaign.json
+  status.json
+  seed-0059/
+    attempt-001/
+      config.json
+      environment.json
+      resolved_loss.json
+      history.csv
+      terminal_model.pt
+      summary.json
+  seed-0057/
+    attempt-001/
+      … same six scientific files …
+  logs/
+    seed-0059/attempt-001/{stdout,stderr}.log
+    seed-0057/attempt-001/{stdout,stderr}.log
+```
+
+Each attempt starts a fresh Python subprocess with a new model and Adam
+state. A shared exclusive lock stays held by the trainer even if the
+supervisor exits. The subprocess inherits the open file descriptor on Linux
+and the exclusive file handle on Windows. Another supervisor can recover stale
+running records only after the original lock is released. Recovery records
+when the interruption was detected. An abrupt supervisor exit can leave
+the actual end time, duration and return code unknown.
+
+The supervisor atomically records attempt status, the effective config,
+log paths, timings and actual subprocess return code. A zero exit opens the
+acceptance checks. The parent runs full `validate_fixed_budget_run`
+validation with the exact seed and original attempt output path, the
+independently verified identifiers, labels and class counts, loader
+settings derived from the effective config, and the probed runtime with the
+attempt's seed. It performs restricted CPU checkpoint restoration and
+checks model parameter count, exact state keys, shapes, dtypes and
+finiteness. It registers all six artifact SHA-256 fingerprints, including
+the summary, and the terminal checkpoint path, role, epoch, size and hash.
+The budget and terminal epoch derive from the effective single-run config.
+
+A nonzero exit, changed fitting bytes or failed validation stops the
+campaign and preserves the available diagnostics. A running attempt
+recovered after a supervisor exit is interrupted even if it published a
+terminal checkpoint and a completed single-run summary. Supply
+`--retry-incomplete SEED` to retry a failed or interrupted seed in
+`attempt-002` or its next sequential directory. The retry uses the same
+frozen inputs, seed, runtime and configuration with fresh initialization.
+The previous directory and logs remain available. Unknown and already
+completed seeds are ineligible for retry. Execution resumes its seed order
+after a successful retry.
+
+Before skipping a completed seed, the supervisor repeats full validation
+against its original attempt identity and all six registered hashes. A
+corrupted completed attempt blocks execution. The public
+`sar_classification.campaign_fixed_budget.read_campaign_metadata` function
+reads the bound specification and status for later analysis without opening
+bundle inputs or checkpoint files.
+
+`duration_seconds` measures attempt wall time, including the subprocess and
+its parent-side validation. Campaign creation and status update timestamps
+record a separate campaign span. The run's `training_seconds` and
+`total_fitting_seconds` use the fitting boundaries described above and
+exclude portions of artifact validation and publication. Strategy A uses
+its own timing boundaries. Campaign eligibility verifies consistency with
+the recorded configuration, inputs and artifacts. Independent authentication
+of the original optimization trajectory requires evidence beyond these records.
+
+The historical and corrected runners retain their configuration, status,
+checkpoint naming and offline analysis contracts. Terminal-checkpoint
+evaluation, offline fixed-budget aggregation, final production configs and
+deterministic real-data pilots are later tasks.

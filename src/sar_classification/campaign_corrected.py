@@ -9,6 +9,7 @@ from typing import ClassVar
 
 from . import campaign as shared
 from ._campaign_artifacts import fingerprint
+from ._campaign_inputs import input_files as _input_files
 from .data.manifests import (
     find_partition_overlaps,
     normalize_identifier,
@@ -20,7 +21,6 @@ from .training.corrected_artifacts import (
     ARTIFACT_SCHEMA_VERSION,
     read_record,
     require,
-    required_file,
     same_record,
     sha256_digest,
 )
@@ -87,50 +87,6 @@ def load_campaign(path):
     return CorrectedCampaign(path, training_path, seeds, config)
 
 
-def _input_files(bundle):
-    inventory_path = bundle / "inventory.json"
-    records = None
-    inventory_hash = None
-    if inventory_path.exists() or inventory_path.is_symlink():
-        data = read_record(inventory_path)
-        inventory_hash = fingerprint(inventory_path)
-        require(
-            data.keys() == {"files"} and isinstance(data["files"], list),
-            "Invalid bundle inventory",
-        )
-        records = {}
-        for entry in data["files"]:
-            name = entry["path"]
-            require(
-                isinstance(name, str)
-                and name not in records
-                and name == normalize_identifier(name),
-                f"Invalid or duplicate bundle inventory path: {name!r}",
-            )
-            records[name] = entry
-    verified = {}
-
-    def verify(relative, kind):
-        name = relative.as_posix()
-        if name in verified:
-            require(verified[name]["kind"] == kind, f"Input kind conflicts for {name}")
-            return
-        path = required_file(bundle, relative)
-        record = {
-            "kind": kind,
-            "bytes": path.stat().st_size,
-            "sha256": fingerprint(path),
-        }
-        if records is not None:
-            require(
-                same_record(records.get(name), {"path": name, **record}),
-                f"Used input differs from bundle inventory: {name}",
-            )
-        verified[name] = record
-
-    return inventory_hash, verified, verify
-
-
 def _verify_phase(bundle, config, dataset, archive, partition, verify):
     manifest = opensarship_torch_manifest(archive, partition)
     verify(manifest.relative_to(bundle), "manifest")
@@ -144,7 +100,7 @@ def _verify_phase(bundle, config, dataset, archive, partition, verify):
     return record, inputs.identifiers
 
 
-def _provenance(campaign, bundle):
+def _source_identity(campaign):
     git = shared._git_record()
     require(
         isinstance(git["commit"], str)
@@ -161,6 +117,11 @@ def _provenance(campaign, bundle):
         not campaign.config.execution.device.startswith("cuda") or image is not None,
         "Launch a CUDA campaign through scripts/dgx_run.sh for image provenance",
     )
+    return {"git": git, "docker_image_id": image}
+
+
+def _provenance(campaign, bundle):
+    source = _source_identity(campaign)
     configuration_sha256 = {
         "campaign": fingerprint(campaign.path),
         "single_run": fingerprint(campaign.training_path),
@@ -200,8 +161,7 @@ def _provenance(campaign, bundle):
         )
         require(not overlaps, f"Fitting and validation identifiers overlap: {overlaps}")
     return {
-        "git": git,
-        "docker_image_id": image,
+        **source,
         "configuration_sha256": configuration_sha256,
         "dataset_inventory_sha256": inventory_hash,
         "dataset_root": str(dataset),

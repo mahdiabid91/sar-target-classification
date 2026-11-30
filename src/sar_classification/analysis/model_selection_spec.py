@@ -1,11 +1,10 @@
 """Versioned study specification and frozen protocol for staged model selection."""
 
-import json
 import re
 from dataclasses import asdict, dataclass
-from hashlib import sha256
 from pathlib import Path, PurePosixPath
 
+from .._campaign_artifacts import record_sha256
 from ..campaign import _validate_seeds
 from ..data.opensarship import OPENSARSHIP_CLASSES
 from ..training.config import LossConfig, parse_config
@@ -25,15 +24,6 @@ SYNTHETIC = "synthetic-v1"
 STAGES = {"screening": OBJECTIVES[:1], "confirmation": OBJECTIVES}
 FAMILIES = {"CNN": ("C", "TraditionalCNN"), "CNN-LSTM": ("L", "HybridCNNLSTM")}
 PROMOTIONS_PER_FAMILY = 2
-
-
-def record_sha256(record):
-    """Fingerprint a JSON record independently of formatting and line endings."""
-    return sha256(
-        json.dumps(
-            record, sort_keys=True, separators=(",", ":"), allow_nan=False
-        ).encode("utf-8")
-    ).hexdigest()
 
 
 def _keys(record, names, label):
