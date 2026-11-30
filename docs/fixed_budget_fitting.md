@@ -1,6 +1,6 @@
 # Fixed-budget fitting
 
-Task 8.6.7b.1 adds a single-run Python API for the fitting layer of Strategy B.
+The single-run Python API fits and persists the artifacts for Strategy B.
 The scientific settings are defined in the
 [frozen final fitting protocol](opensarship_final_fitting_protocol.md).
 
@@ -77,32 +77,141 @@ and every actual optimizer group's LR, calls `optimizer.step()` and increments
 the counter after the call returns. It checks every group's LR again after
 the step. Historical and corrected callers use the original step path by default.
 
-The engine counts processed observations from actual target rows. For each
-epoch, the runner checks both observed totals against the declared budget.
-The synthetic example makes one Adam update for each of the batches of size
-4, 4 and 1 in each epoch. CNN-LSTM initializes fresh state for each batch.
-Cross-entropy and accuracy are diagnostics. Each sample is visited once per
-epoch, and the singleton's Adam update uses the gradient from one observation.
+The engine counts processed observations from actual target rows. The runner
+checks the observed updates and observations against the declared budget each
+epoch. The synthetic example makes one Adam update for each of the batches of
+size 4, 4 and 1. CNN-LSTM initializes fresh state for each batch. The singleton
+contributes one update using the gradient from one observation.
 
-After all epochs, count checks and finite-state checks succeed, the runner
-serializes the final CPU state dictionary with the existing checkpoint writer
-in a staging directory. It computes the serialized size and SHA-256 before
-atomically publishing `terminal_model.pt` with role `terminal`. Publication
-uses a same-filesystem hard link and requires hard-link support. The output
-directory must be new and outside both input roots. A competing file at the
-terminal path causes publication to fail while preserving the existing bytes.
-Failures before publication raise an exception and can leave the new run
-directory in place.
+## Artifact schema v1
 
-`FixedBudgetResult` contains the checkpoint role, path, epoch, size and
-SHA-256, the actual update and observation totals, training and total fitting
-durations, and the in-memory history. Each history row records the epoch and
-cumulative counts, fitting cross-entropy, accuracy percent, LR and training
-duration. The portable tests instrument Adam and the ordered loader for both
-architectures and compare terminal tensors across seeded CPU runs.
+`summary.json` identifies the contract with `artifact_schema_version=1`,
+`fitting_mode="fixed_budget"` and `config_schema_version=1`. A completed run
+contains exactly these six files.
 
-Versioned persisted histories and completion records, provenance and artifact
-registration, completed-run validation, campaign locking and retries belong to
-Task 8.6.7b.2. Later tasks cover checkpoint resolution for evaluation, offline
-analysis, production configuration and DGX verification. This layer's
-acceptance uses synthetic CPU inputs.
+| File | Contents |
+| --- | --- |
+| `config.json` | Effective configuration with all defaults resolved. It round-trips through `load_fixed_budget_config`. |
+| `environment.json` | Runtime settings and the fitting input record at `inputs.fitting`. |
+| `resolved_loss.json` | The versioned resolved unweighted cross-entropy criterion, fitting counts, dtype, unit weights and the same fitting input record. |
+| `history.csv` | One row per fully completed and checked epoch, in epoch order. |
+| `terminal_model.pt` | The CPU state dictionary at the exact terminal epoch. |
+| `summary.json` | Run status, seed, completed epochs, expected and observed budgets, completion reason, parameter count, durations, checkpoint metadata and raw SHA-256 fingerprints. |
+
+The runtime uses the corrected environment convention. It records Python,
+PyTorch, torchvision, NumPy, imageio and tifffile versions, the operating system,
+requested and resolved device, requested and actual dtype, seed, determinism,
+TF32, AMP, cuDNN benchmark and determinism settings, CUDA and cuDNN versions,
+CPU thread count, CUBLAS workspace setting, Git revision and dirty state, and
+the Docker image identifier when supplied by `SAR_DGX_IMAGE_ID`. The fitting
+entry point requires autocast to be disabled on the fitting device.
+
+The fitting input record uses the resolved dataset and archive roots,
+configured partition, actual sample count, and original ordered manifest
+identifiers. It associates each identifier with its zero-based XML class index
+in the order Cargo, Bulk Carrier, Container Ship. The identifier SHA-256 covers
+the original identifier strings joined with LF and encoded as UTF-8. The
+identifier-label digest covers the same rows and encoding with each row formed
+as `identifier<TAB>label`. Neither digest adds a trailing LF. Class counts and
+the loss derive from those fitting labels. The record also includes the loader
+seed, batch size, worker count, cache setting, order and tail settings, and
+recurrent-state and metric policy. The runner checks the actual loader's
+sequential sampling and generator and checks the cached labels against the
+ordered dataset labels when caching is enabled. The `entire_train` input uses
+the original combined manifest directly. The runner opens only the fitting
+manifest and performs fitting only.
+
+## History and completion
+
+| History fields | Units and accounting |
+| --- | --- |
+| `epoch` | One-based epoch number. |
+| `optimizer_updates`, `cumulative_optimizer_updates` | Successful optimizer calls in the epoch and through that epoch. The counter advances only after `optimizer.step()` returns. |
+| `processed_observations`, `cumulative_processed_observations` | Actual target rows in the epoch and through that epoch, including the last batch. |
+| `correct_predictions` | Integer count of matching predictions and labels from the epoch's fitting batches. |
+| `fitting_ce_numerator`, `fitting_ce_denominator`, `fitting_ce` | Sum of batch-mean cross-entropies multiplied by actual batch sizes, divided by the number of processed observations. |
+| `fitting_accuracy_pct` | `100 * correct_predictions / processed_observations`, in percent. |
+| `learning_rate` | Adam rate used for the epoch. Each parameter group's rate is checked before and after updates. |
+| `training_seconds` | Elapsed fitting time for the epoch in seconds. |
+
+Cross-entropy and accuracy describe the online fitting batches. They use
+predictions from the training forward pass before each update. The runner
+flushes each validated history row before starting the next epoch.
+`FixedBudgetResult` retains its checkpoint, totals, duration and history
+attributes. `FixedBudgetEpoch` retains the existing fields and adds
+`correct_predictions`, `fitting_ce_numerator` and `fitting_ce_denominator`.
+The run directory is available through `result.checkpoint_path.parent`.
+
+The output directory must be new and outside both input roots. The runner
+starts it with an atomic `running` summary. After the full budget and
+finite-state checks pass, it stages the terminal state dictionary and computes
+its SHA-256 and serialized size. It publishes the checkpoint with a same-file-system
+hard link, which requires hard-link support and preserves any competing file
+at the terminal path. The completed summary carries the reason
+`fixed_budget_satisfied` and the checkpoint's `role`, `filename`,
+`terminal_epoch`, `sha256` and `serialized_size_bytes`. `training_seconds`
+sums the epoch durations. `total_fitting_seconds` covers setup through terminal
+serialization and fingerprinting in staging. The runner publishes the
+`completed` summary atomically after checkpoint publication, scientific
+artifact fingerprinting and consistency checks against the run's records.
+The summary fingerprints the five other files. A registry can fingerprint
+the completed summary separately.
+
+An exception records `failed`, or `interrupted` for a caught keyboard
+interrupt, along with the error and completed epoch count. The runner
+re-raises the original exception. If the process stops before the failure
+write, the last atomic summary may still say `running`. The flushed CSV rows
+preserve available diagnostics, including when setup, an optimizer step or
+checkpoint serialization fails. A terminal file may remain if summary
+publication fails. Completion requires the valid `completed` record and all
+associated evidence. Each new attempt requires a fresh directory.
+
+## Completed-run validation
+
+`sar_classification.training.fixed_budget_artifacts` exports
+`validate_fixed_budget_run`. For offline inspection of a completed run, use
+metadata mode.
+
+```python
+from sar_classification.training.fixed_budget_artifacts import validate_fixed_budget_run
+
+checked = validate_fixed_budget_run(
+    result.checkpoint_path.parent,
+    tensors=False,
+    expected_config=config,
+)
+print(checked["terminal_checkpoint"], checked["observed_optimizer_updates"])
+```
+
+Both modes check the exact artifact inventory and hashes, strictly parsed
+effective config, runtime and fitting-input consistency, ordered identifiers
+and labels, resolved loss, complete sequential history, metric arithmetic,
+constant LR, exact budget, durations, model parameter count, and terminal
+checkpoint role, epoch, filename and size. The returned mapping includes the
+summary fields, effective config, environment, resolved loss, typed epoch rows
+and `artifact_sha256` for all six files.
+
+Metadata mode checks the checkpoint's file bytes by size and SHA-256 and
+derives the parameter count from a model on the meta device. It does not
+deserialize checkpoint tensors or reopen input data. It cannot establish
+tensor validity or authenticate the optimization trajectory. The default
+`tensors=True` additionally restores the state dictionary on CPU with
+`weights_only=True`, checks exact keys, shapes and execution dtypes, loads
+strictly, and checks that all state tensors are finite.
+
+Independent expectations can be supplied as a `FixedBudgetConfig` in
+`expected_config`, field mappings in `expected_input` and `expected_runtime`,
+and a complete six-file fingerprint mapping in `recorded_hashes`. The stored
+output path in the effective config refers to the original run, so metadata
+validation also works on a copied artifact directory. Independent input
+verification is needed to bind the recorded order and labels to the
+original manifest, TIFF and XML bytes. Aggregate counts alone do not
+identify the samples processed.
+
+Task 8.6.7b.2b will add the campaign specifications, input-file fingerprints,
+subprocess integration, locking, attempt status, explicit retries and
+completed-attempt revalidation. Terminal-checkpoint scoring and study
+aggregation are later work. Production configurations, the independently
+verified combined-input label digest, and deterministic real-data pilots
+remain part of DGX preflight and production acceptance. Local validation
+uses synthetic CPU inputs.
