@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from .._campaign_artifacts import fingerprint
@@ -215,10 +216,7 @@ def _check_promotion_seal(record):
     )
 
 
-def verify_promotion_manifest(
-    study, manifest_path, screening_campaign_root, *, git_root=_REPO
-):
-    """Verify a screening record by replaying the decision from its source artifacts."""
+def _read_promotion(study, manifest_path):
     record = read_record(Path(manifest_path).resolve())
     _check_promotion_seal(record)
     decision = record["decision"]
@@ -227,16 +225,28 @@ def verify_promotion_manifest(
         and decision.get("study_specification_sha256") == study.sha256,
         "Promotion manifest belongs to a different study specification",
     )
+    return record
+
+
+def _verify_promotion_decision(record, replayed_decision):
+    require(
+        same_record(record["decision"], replayed_decision),
+        "Promotion manifest is stale or disagrees with verified screening decisions",
+    )
+
+
+def verify_promotion_manifest(
+    study, manifest_path, screening_campaign_root, *, git_root=_REPO
+):
+    """Verify a screening record by replaying the decision from its source artifacts."""
+    record = _read_promotion(study, manifest_path)
     groups, evidence, artifacts = read_stage(
         study, "screening", screening_campaign_root, git_root=git_root
     )
     verified = _promotion_decision(
         study, evidence, artifacts, _documents(study, "screening", groups)
     )
-    require(
-        same_record(decision, verified),
-        "Promotion manifest is stale or disagrees with verified screening decisions",
-    )
+    _verify_promotion_decision(record, verified)
     return record
 
 
@@ -330,6 +340,78 @@ def _output_path(output_dir, inputs):
     return output
 
 
+@dataclass(frozen=True)
+class StageReplay:
+    results: dict
+    rows: list
+    artifacts: list
+
+
+def _replay_stage(study, stage, campaign_root, *, promotion=None, git_root=_REPO):
+    shortlist = (
+        {
+            family: [entry["candidate_id"] for entry in entries]
+            for family, entries in promotion["decision"]["shortlist"].items()
+        }
+        if promotion is not None
+        else None
+    )
+    groups, evidence, artifacts = read_stage(
+        study, stage, campaign_root, shortlist=shortlist, git_root=git_root
+    )
+    results = _documents(study, stage, groups)
+    code = _analysis_code()
+    if promotion is None:
+        decision = _promotion_decision(study, evidence, artifacts, results)
+        results["promotion_manifest"] = _seal_promotion(decision, code)
+    else:
+        verify_cross_stage_inputs(
+            promotion["decision"]["screening_provenance"]["frozen_fitting_provenance"],
+            evidence["frozen_fitting_provenance"],
+        )
+        results.update(
+            _confirmation_outputs(
+                study, groups, evidence, promotion, results["selection_decisions"]
+            )
+        )
+    results["provenance"] = _with_schema(
+        study_specification_sha256=study.sha256, analysis_code=code, **evidence
+    )
+    rows = [
+        {
+            "candidate_id": cid,
+            "objective": objective,
+            "campaign": study.campaign_name(stage, cid, objective),
+            **run.row,
+        }
+        for (cid, objective), runs in groups.items()
+        for run in runs.values()
+    ]
+    return StageReplay(results, rows, artifacts)
+
+
+def _document_text(record):
+    return json.dumps(record, indent=2, allow_nan=False) + "\n"
+
+
+def _write_document(path, record):
+    path.write_text(_document_text(record), encoding="utf-8", newline="\n")
+
+
+def _write_stage(output, study, stage, replay):
+    _write_csv(output / "per_run.csv", replay.rows, replay.rows[0].keys())
+    _write_csv(
+        output / "training_artifact_sha256.csv", replay.artifacts, ARTIFACT_COLUMNS
+    )
+    for name, record in replay.results.items():
+        _write_document(output / f"{name}.json", record)
+    (output / "summary.md").write_text(
+        _report(study, stage, replay.results["provenance"], replay.results),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
 def analyze(
     stage,
     study_config,
@@ -365,67 +447,19 @@ def analyze(
         )
         if path is not None
     ]
-    output = _output_path(output_dir, inputs)
+    _output_path(output_dir, inputs)
     study = load_study(study_config)
-    promotion, shortlist = None, None
+    promotion = None
     if stage == "confirmation":
         promotion = verify_promotion_manifest(
             study, promotion_manifest, screening_campaign_root, git_root=git_root
         )
-        shortlist = {
-            family: [entry["candidate_id"] for entry in entries]
-            for family, entries in promotion["decision"]["shortlist"].items()
-        }
-    groups, evidence, artifacts = read_stage(
-        study, stage, campaign_root, shortlist=shortlist, git_root=git_root
+    replay = _replay_stage(
+        study, stage, campaign_root, promotion=promotion, git_root=git_root
     )
-    results = _documents(study, stage, groups)
-    code = _analysis_code()
-    results["provenance"] = _with_schema(
-        study_specification_sha256=study.sha256, analysis_code=code, **evidence
-    )
-    if promotion is None:
-        decision = _promotion_decision(
-            study,
-            evidence,
-            artifacts,
-            {key: value for key, value in results.items() if key != "provenance"},
-        )
-        results["promotion_manifest"] = _seal_promotion(decision, code)
-    else:
-        verify_cross_stage_inputs(
-            promotion["decision"]["screening_provenance"]["frozen_fitting_provenance"],
-            evidence["frozen_fitting_provenance"],
-        )
-        results.update(
-            _confirmation_outputs(
-                study, groups, evidence, promotion, results["selection_decisions"]
-            )
-        )
-
-    rows = [
-        {
-            "candidate_id": cid,
-            "objective": objective,
-            "campaign": study.campaign_name(stage, cid, objective),
-            **run.row,
-        }
-        for (cid, objective), runs in groups.items()
-        for run in runs.values()
-    ]
     output = new_directory(_output_path(output_dir, inputs), *inputs)
-    _write_csv(output / "per_run.csv", rows, rows[0].keys())
-    _write_csv(output / "training_artifact_sha256.csv", artifacts, ARTIFACT_COLUMNS)
-    for name, record in results.items():
-        (output / f"{name}.json").write_text(
-            json.dumps(record, indent=2, allow_nan=False) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
-    (output / "summary.md").write_text(
-        _report(study, stage, evidence, results), encoding="utf-8", newline="\n"
-    )
-    return results
+    _write_stage(output, study, stage, replay)
+    return replay.results
 
 
 def main(argv=None):

@@ -219,6 +219,39 @@ Paired summaries omit a seed from a metric's mean and sample SD if either arm
 has an undefined value. Derived optimizer updates count one update per
 processed batch.
 
+## Offline publication replay
+
+Install the existing `analysis` extra for Matplotlib. Run from the checkout
+containing both original fitting revisions, using a fresh directory in
+`artifacts/`. In PowerShell, replace the backup path with the location of
+the read-only study backup.
+
+```powershell
+.\.venv\Scripts\python.exe -m sar_classification.analysis.model_selection_publication --study-root "PATH\opensarship-model-selection" --study-config configs/opensarship_model_selection_study.json --promotion-manifest docs/results/opensarship_model_selection/screening/promotion_manifest.json --output-dir artifacts/opensarship-model-selection-publication
+```
+
+The backup root contains `screening/`, `confirmation/`, each stage's
+`-analysis/` and `-analysis-local/` directories, the two
+`*_files_sha256.txt` manifests, and the two `opensarship-*.tar.gz` archives
+with their SHA-256 sidecars. The file manifests cover the campaign and original
+analysis trees. The command verifies the independent local scientific outputs
+against the same replay. Use `--git-root` to select a different local checkout
+that contains the frozen Git blobs.
+
+The command reuses the stage analyzer and the committed original promotion
+manifest. It checks all source evidence and scientific outputs before creating
+the publication directory. The output directory must be outside the backup,
+configuration and promotion-manifest directories. The generated screening
+manifest records the current analysis code and has its own seal. Confirmation
+continues to identify the committed original manifest.
+
+The output contains both regenerated stage analyses, descriptive cross-stage
+comparisons in JSON and CSV, computational budgets, verified findings and a
+Markdown report. The publication provenance records source and figure
+fingerprints. Figures are rendered offline as SVG and PNG and are byte
+reproducible in the same Matplotlib and font environment. Use a second fresh
+output directory to check reproducibility.
+
 ## Scientific limitations
 
 - Screening uses unweighted fitting for every architecture. An architecture

@@ -433,6 +433,7 @@ def _write_campaign(
     revision=None,
     runtime=None,
     seeds=None,
+    retry_first=True,
 ):
     config = study.experiment(stage, cid, objective)
     if model:
@@ -528,7 +529,7 @@ def _write_campaign(
     for seed in seeds:
         audit = (
             [{"seed": seed, "attempt": 1, "status": "interrupted"}]
-            if seed == seeds[0]
+            if retry_first and seed == seeds[0]
             else []
         )
         number = len(audit) + 1
