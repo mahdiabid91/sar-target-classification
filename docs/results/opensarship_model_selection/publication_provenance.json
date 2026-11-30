@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "study_id": "opensarship-model-selection",
+  "fingerprints": {
+    "study_specification_sha256": "221a00427091cdee563cb5030d2086970718f2728e556369551bc7fd2ba021ec",
+    "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+    "promotion_manifest_sha256": "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f",
+    "final_selection_sha256": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+    "confirmation_artifact_fingerprints_sha256": "16320c1086f3003bc501891566d74e1fb980c3e8aeb46b0938ceb8c1bb1944ba",
+    "confirmation_provenance_sha256": "44bda08fc970db5596fadd02aec621e95db01caf8f1f10f48c7bd10e4f1df413"
+  },
+  "backups": {
+    "screening": {
+      "manifest": "screening_files_sha256.txt",
+      "files_verified": 410,
+      "file_mapping_sha256": "83fb245bfabab37e8bc8530b28c097cf88d1880d93f42190420dbcd8c3f33dca",
+      "archive": "opensarship-screening.tar.gz",
+      "archive_sha256": "21ace710b4ef0a1b32cab4e94f2e632e5d5515ad40c785006100da93b033b4af"
+    },
+    "confirmation": {
+      "manifest": "confirmation_files_sha256.txt",
+      "files_verified": 443,
+      "file_mapping_sha256": "cf823e76589b83ba9e10e3d38178e5fd1a9139e532513da75b9d14b7bc5e5a3c",
+      "archive": "opensarship-confirmation.tar.gz",
+      "archive_sha256": "b87a57b476dce608c6c98ec4939d745d0f1bf391b050287d4d941ca89d7cfe7e"
+    }
+  },
+  "stage_audit": {
+    "screening": {
+      "campaigns": 16,
+      "fits": 32,
+      "registered_artifacts_verified": 288,
+      "configuration_git_blobs_verified": 32,
+      "excluded_attempts": 0,
+      "explicit_test_evaluation_artifacts": 0
+    },
+    "confirmation": {
+      "campaigns": 12,
+      "fits": 36,
+      "registered_artifacts_verified": 324,
+      "configuration_git_blobs_verified": 24,
+      "excluded_attempts": 0,
+      "explicit_test_evaluation_artifacts": 0
+    }
+  },
+  "cross_stage_fitting_provenance": {
+    "fitting_git": {
+      "screening": {
+        "commit": "6e9b80f23263e9cae457ae8adf01b42adc8ab0f5",
+        "dirty": false
+      },
+      "confirmation": {
+        "commit": "e11d31cc735890448fd7b13803526078185c7105",
+        "dirty": false
+      }
+    },
+    "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+    "environment_sha256_excluding_git": "75c4fb0426334a7a91b142c05ea509eae733145f407556b4197eaa7b3f20dc98",
+    "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc"
+  },
+  "matched_analysis_files": {
+    "screening-analysis": {
+      "candidate_statistics.json": "4fc1601f19c539d0bca96905a1aefa1e8b9d1eda79d14a6dbca4b6422e8d8e9e",
+      "candidate_complexity.json": "831ba5f3d6fa2f2aaf4b4d78bb83ae1db7b68721a3da5751fb4dbb12b0c1e9e6",
+      "selection_decisions.json": "279adb99d61eb1b30f54d11883680e9ae8bb350a415696f4a11afe241d3debc9",
+      "sensitivity_analysis.json": "4769c674421cd8104f6474b8fdd20f0afc8892a616b6caaedc71af1b613025aa",
+      "pareto_frontier.json": "f36e01012c3f1745e08b1ab818110746b915a71d4dffe16a7364beb7ef1732d3",
+      "promotion_manifest.json": "08afd100eae9ec2bcfcbcc55b3e27fa00b95b13ae000d54f2b3e4e7fef42e364",
+      "provenance.json": "5ebf6834d9954fb03902b2603c18483e3f9a3166457ea8a4dd505d9c54e8aab9",
+      "per_run.csv": "24e1a0baf58b4bee2f7b497daa4adb8b1c456f48f2336f3c1ac963fa36681a7f",
+      "training_artifact_sha256.csv": "b99feb235363c69303fb494fb8312c1bde4a9a8d79ff17b42051ef46f902b263"
+    },
+    "screening-analysis-local": {
+      "candidate_statistics.json": "4fc1601f19c539d0bca96905a1aefa1e8b9d1eda79d14a6dbca4b6422e8d8e9e",
+      "candidate_complexity.json": "831ba5f3d6fa2f2aaf4b4d78bb83ae1db7b68721a3da5751fb4dbb12b0c1e9e6",
+      "selection_decisions.json": "279adb99d61eb1b30f54d11883680e9ae8bb350a415696f4a11afe241d3debc9",
+      "sensitivity_analysis.json": "4769c674421cd8104f6474b8fdd20f0afc8892a616b6caaedc71af1b613025aa",
+      "pareto_frontier.json": "f36e01012c3f1745e08b1ab818110746b915a71d4dffe16a7364beb7ef1732d3",
+      "promotion_manifest.json": "5526235ca3f353890b286ffd738cd6d95e5f8c809088f613f35cc85e801a2200",
+      "provenance.json": "a38f5617a528a1f18dce336b83a519450c1c8cdd7588717974b35349943af47c",
+      "per_run.csv": "24e1a0baf58b4bee2f7b497daa4adb8b1c456f48f2336f3c1ac963fa36681a7f",
+      "training_artifact_sha256.csv": "b99feb235363c69303fb494fb8312c1bde4a9a8d79ff17b42051ef46f902b263"
+    },
+    "confirmation-analysis": {
+      "candidate_statistics.json": "73ad2df5ddc540e2c6767c1d98ffacb5efa06603392f30c723c8fd24ea6da958",
+      "candidate_complexity.json": "4c09798070f9d09193f0cc1205242cce9d62db24071da218fc84708f087deff8",
+      "selection_decisions.json": "1de54a8d5aa456cd388f49726faf2541d701a2e8a650224c8e92e84b819b66f1",
+      "sensitivity_analysis.json": "116e61ec31076a031841dfd00ae74d3f40a9a45ebe600b04eccc12d58a92478e",
+      "pareto_frontier.json": "6988de1799ed8bba4d677d729bf469f97219380f81817ffd6c675f403eedede6",
+      "paired_objective_contrasts.json": "9fc109d65ed706bd793df16846e19d7021dd60fae3798e98fdc18c4992720754",
+      "final_selection.json": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+      "provenance.json": "208786c8cfbeed159a11feefb77a33a6e63e13eee1047f2f9f65fa866085802b",
+      "per_run.csv": "288d3956aaaa1e190d55e35ae4e54cac90f04d5369031dcffe2fa110b0d5a069",
+      "training_artifact_sha256.csv": "a73393512cfbc83585b331b76c18c5d33054d8ecb1e4a0e86a5c7fd0b1a86c86"
+    },
+    "confirmation-analysis-local": {
+      "candidate_statistics.json": "73ad2df5ddc540e2c6767c1d98ffacb5efa06603392f30c723c8fd24ea6da958",
+      "candidate_complexity.json": "4c09798070f9d09193f0cc1205242cce9d62db24071da218fc84708f087deff8",
+      "selection_decisions.json": "1de54a8d5aa456cd388f49726faf2541d701a2e8a650224c8e92e84b819b66f1",
+      "sensitivity_analysis.json": "116e61ec31076a031841dfd00ae74d3f40a9a45ebe600b04eccc12d58a92478e",
+      "pareto_frontier.json": "6988de1799ed8bba4d677d729bf469f97219380f81817ffd6c675f403eedede6",
+      "paired_objective_contrasts.json": "9fc109d65ed706bd793df16846e19d7021dd60fae3798e98fdc18c4992720754",
+      "final_selection.json": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+      "provenance.json": "1e7cf85da73057cbc3edd07273ef85ec3b10ff16c223bb93ab37844f9e5eb327",
+      "per_run.csv": "288d3956aaaa1e190d55e35ae4e54cac90f04d5369031dcffe2fa110b0d5a069",
+      "training_artifact_sha256.csv": "a73393512cfbc83585b331b76c18c5d33054d8ecb1e4a0e86a5c7fd0b1a86c86"
+    }
+  },
+  "publication_code_sha256": {
+    "model_selection_publication.py": "fd76d0e226aec93c14315662492a2cb84003647491a7674d11745c9e37b0ae5e",
+    "model_selection_publication_evidence.py": "e7610624fb034b9d8d245a2c8fab93828d3e8aedab248e44c780adf4a79b1034",
+    "model_selection_publication_figures.py": "202d94746737250d643be0b8e98e121dd3842ce957837997fdac9d28ceb30716",
+    "model_selection_publication_report.py": "be9a0a200a8d590eb3680d86a5cf5edbe2e7ea2b7aa912528edd0a85520bcf69",
+    "model_selection_publication_results.py": "2b465f83631e704c4c4652f6c1636b8bfd446c52d4828ea29e871c22fd588a27"
+  },
+  "matplotlib_version": "3.11.2",
+  "figure_sha256": {
+    "screening_performance.svg": "975a4e26ce3fa5f08b8c2ea7b514ce01c817981ace1b1be31a5df8f361b97e05",
+    "screening_performance.png": "dd742bc7cf6c56b155ce2ce45eeb0ff7c071a1284d130f50e6faa5f8231865a9",
+    "confirmation_performance.svg": "6ee37cc4425c50cffc54d417a9a625e297412cadf3364f6d106cf73bceea968d",
+    "confirmation_performance.png": "b98721f95598eb0fdae68db81b43c07c2b7adae69e973aaf219e69d6280a3dba",
+    "paired_weighting_effects.svg": "4e136a0adbc288693339d7511002190c43c247271999609a7b5195a122f00038",
+    "paired_weighting_effects.png": "eb601c01a5030ad2e6cf8ec269facd32b990df44a472eb56209ae8a9a17aaa85",
+    "confirmation_per_class_performance.svg": "3dd37ea7260b3b3b51c15517a75395a809919654cbf77cf81bbc183ec5989710",
+    "confirmation_per_class_performance.png": "13be047252e0180e4836e3fc632dc0a27e2d5d9589b6ce6e49102f316a5fc563",
+    "performance_complexity.svg": "f80c9403fcf6bc84b38e745c98e79867cc64ebe8e34588c224edbc24816f699d",
+    "performance_complexity.png": "6a6e21af761cbb36f02eab6ca164412b00ce9fe9bd6548fe55f73f4b3b705738",
+    "cross_stage_efficiency.svg": "4ab6b85065e37e90fae10f3f0b0893b0fb93700bc0983755b5f5421d35cf2c9a",
+    "cross_stage_efficiency.png": "655e45aa43fa9da7d979f9b10994615fe9fd041704447887ed76c07420430053"
+  }
+}

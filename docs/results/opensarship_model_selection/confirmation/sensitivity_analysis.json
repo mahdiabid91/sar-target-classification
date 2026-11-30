@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "stage": "confirmation",
+  "hypothetical_decisions": [
+    {
+      "ce_tolerance": 0.0,
+      "families": {
+        "CNN": {
+          "tolerance": 0.0,
+          "pool": [
+            {
+              "candidate_id": "C0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.6162263225626062,
+          "ce_upper_bound_decimal": "0.6162263225626062",
+          "ce_eligible": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6187975065969763,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6472771,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "C1",
+            "objective": "weighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "C1",
+            "objective": "weighted",
+            "mean_validation_ce": 0.6162263225626062,
+            "mean_validation_macro_f1": 0.6187975065969763,
+            "trainable_parameters": 6472771
+          }
+        },
+        "CNN-LSTM": {
+          "tolerance": 0.0,
+          "pool": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.5637450833379486,
+          "ce_upper_bound_decimal": "0.5637450833379486",
+          "ce_eligible": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6605677733741665,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6168579,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "L0",
+            "objective": "unweighted",
+            "mean_validation_ce": 0.5637450833379486,
+            "mean_validation_macro_f1": 0.6605677733741665,
+            "trainable_parameters": 6168579
+          }
+        }
+      }
+    },
+    {
+      "ce_tolerance": 0.005,
+      "families": {
+        "CNN": {
+          "tolerance": 0.005,
+          "pool": [
+            {
+              "candidate_id": "C0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.6162263225626062,
+          "ce_upper_bound_decimal": "0.6212263225626062",
+          "ce_eligible": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6187975065969763,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6472771,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "C1",
+            "objective": "weighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "C1",
+            "objective": "weighted",
+            "mean_validation_ce": 0.6162263225626062,
+            "mean_validation_macro_f1": 0.6187975065969763,
+            "trainable_parameters": 6472771
+          }
+        },
+        "CNN-LSTM": {
+          "tolerance": 0.005,
+          "pool": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.5637450833379486,
+          "ce_upper_bound_decimal": "0.5687450833379486",
+          "ce_eligible": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6605677733741665,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6168579,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "L0",
+            "objective": "unweighted",
+            "mean_validation_ce": 0.5637450833379486,
+            "mean_validation_macro_f1": 0.6605677733741665,
+            "trainable_parameters": 6168579
+          }
+        }
+      }
+    },
+    {
+      "ce_tolerance": 0.01,
+      "families": {
+        "CNN": {
+          "tolerance": 0.01,
+          "pool": [
+            {
+              "candidate_id": "C0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.6162263225626062,
+          "ce_upper_bound_decimal": "0.6262263225626062",
+          "ce_eligible": [
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6259535741208788,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            }
+          ],
+          "fewest_trainable_parameters": 3713091,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "C2",
+            "objective": "unweighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "C2",
+            "objective": "unweighted",
+            "mean_validation_ce": 0.6219379189573688,
+            "mean_validation_macro_f1": 0.6259535741208788,
+            "trainable_parameters": 3713091
+          }
+        },
+        "CNN-LSTM": {
+          "tolerance": 0.01,
+          "pool": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.5637450833379486,
+          "ce_upper_bound_decimal": "0.5737450833379486",
+          "ce_eligible": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6605677733741665,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6168579,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "L0",
+            "objective": "unweighted",
+            "mean_validation_ce": 0.5637450833379486,
+            "mean_validation_macro_f1": 0.6605677733741665,
+            "trainable_parameters": 6168579
+          }
+        }
+      }
+    },
+    {
+      "ce_tolerance": 0.02,
+      "families": {
+        "CNN": {
+          "tolerance": 0.02,
+          "pool": [
+            {
+              "candidate_id": "C0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.6162263225626062,
+          "ce_upper_bound_decimal": "0.6362263225626062",
+          "ce_eligible": [
+            {
+              "candidate_id": "C1",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C1",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.6759271314282808,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "fewest_trainable_parameters": 3713091,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "C2",
+              "objective": "weighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "C2",
+            "objective": "weighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "C2",
+            "objective": "weighted",
+            "mean_validation_ce": 0.6294567580208367,
+            "mean_validation_macro_f1": 0.6759271314282808,
+            "trainable_parameters": 3713091
+          }
+        },
+        "CNN-LSTM": {
+          "tolerance": 0.02,
+          "pool": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L3",
+              "objective": "weighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L5",
+              "objective": "weighted"
+            }
+          ],
+          "minimum_mean_validation_ce": 0.5637450833379486,
+          "ce_upper_bound_decimal": "0.5837450833379486",
+          "ce_eligible": [
+            {
+              "candidate_id": "L0",
+              "objective": "unweighted"
+            },
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            }
+          ],
+          "highest_mean_macro_f1": 0.686093223628516,
+          "macro_f1_ties": [
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            }
+          ],
+          "fewest_trainable_parameters": 6168579,
+          "parameter_ties_in_final_order": [
+            {
+              "candidate_id": "L0",
+              "objective": "weighted"
+            }
+          ],
+          "selected": {
+            "candidate_id": "L0",
+            "objective": "weighted"
+          },
+          "selected_metrics": {
+            "candidate_id": "L0",
+            "objective": "weighted",
+            "mean_validation_ce": 0.5774087983884929,
+            "mean_validation_macro_f1": 0.686093223628516,
+            "trainable_parameters": 6168579
+          }
+        }
+      }
+    }
+  ]
+}

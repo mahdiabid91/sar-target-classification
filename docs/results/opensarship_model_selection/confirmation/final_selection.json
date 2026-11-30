@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "study_id": "opensarship-model-selection",
+  "study_specification_sha256": "221a00427091cdee563cb5030d2086970718f2728e556369551bc7fd2ba021ec",
+  "promotion_manifest_sha256": "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f",
+  "confirmation_fitting_revision": "e11d31cc735890448fd7b13803526078185c7105",
+  "confirmation_artifact_fingerprints_sha256": "16320c1086f3003bc501891566d74e1fb980c3e8aeb46b0938ceb8c1bb1944ba",
+  "confirmation_provenance_sha256": "44bda08fc970db5596fadd02aec621e95db01caf8f1f10f48c7bd10e4f1df413",
+  "selection_rule": {
+    "name": "validation-ce-band-v1",
+    "ce_tolerance": 0.01,
+    "sensitivity_tolerances": [
+      0.0,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "boundary": "Inclusive, using exact decimal arithmetic on round-trip mean and tolerance values",
+    "tie_break": [
+      "mean validation macro F1 descending",
+      "trainable parameters ascending",
+      "candidate ID ascending (ASCII lexicographic)",
+      "unweighted before weighted"
+    ]
+  },
+  "selected": {
+    "CNN": {
+      "candidate_id": "C2",
+      "objective": "unweighted",
+      "effective_single_run": {
+        "model": {
+          "architecture": "TraditionalCNN",
+          "in_channels": 1,
+          "conv_channels": [
+            64,
+            128,
+            128
+          ],
+          "kernel_sizes": [
+            12,
+            12,
+            12
+          ],
+          "hidden_dims": [
+            256,
+            128
+          ],
+          "num_classes": 3
+        },
+        "protocol": {
+          "partition": "train",
+          "batch_size": 32,
+          "max_epochs": 300,
+          "shuffle": false,
+          "optimizer": "Adam",
+          "learning_rate": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "epsilon": 1e-08,
+          "weight_decay": 0,
+          "amsgrad": false,
+          "lr_factor": 0.2,
+          "lr_patience": 10,
+          "stop_patience": 15,
+          "validation_partition": "validation",
+          "monitor": "validation_loss",
+          "checkpoint_comparison": "strict",
+          "min_delta": 0
+        },
+        "execution": {
+          "device": "cuda:0",
+          "workers": 0,
+          "deterministic": true,
+          "cache_samples": true,
+          "dtype": "float32"
+        },
+        "loss": {
+          "name": "cross_entropy",
+          "weighting": "none",
+          "exponent": null,
+          "normalization": null
+        },
+        "policies": {
+          "train": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "validation": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "test": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          }
+        },
+        "schema_version": 2
+      },
+      "confirmation_seeds": [
+        47,
+        48,
+        49
+      ],
+      "campaign": "opensarship-model-selection-confirmation-c2-unweighted",
+      "campaign_specification_sha256": "b48c05074ba7e07d19878f02cf182c86f9296eeaa51316705126dc55ae196e6a",
+      "campaign_status_sha256": "89c6b83c80ea082e0a92eeb5f5ce72f38c3198bfa7b5767a5e57e6646cd5734f",
+      "configuration_blobs": {
+        "campaign": {
+          "path": "configs/opensarship_model_selection_confirmation_c2_unweighted_campaign.json",
+          "git_blob_sha256": "bf00b006eee317e449acbda93c74b70581d9643fe1c6b2aa2525dbaa60d2fc1d",
+          "recorded_sha256": "bf00b006eee317e449acbda93c74b70581d9643fe1c6b2aa2525dbaa60d2fc1d",
+          "verified_byte_representation": "raw_git_blob"
+        },
+        "single_run": {
+          "path": "configs/opensarship_model_selection_confirmation_c2_unweighted.json",
+          "git_blob_sha256": "1b30faaba8b9e7b250dd764c5a310a198f1209adc00b25ce5e432790e6ae6923",
+          "recorded_sha256": "1b30faaba8b9e7b250dd764c5a310a198f1209adc00b25ce5e432790e6ae6923",
+          "verified_byte_representation": "raw_git_blob"
+        }
+      },
+      "selection_justification": {
+        "tolerance": 0.01,
+        "pool": [
+          {
+            "candidate_id": "C0",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "C0",
+            "objective": "weighted"
+          },
+          {
+            "candidate_id": "C1",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "C1",
+            "objective": "weighted"
+          },
+          {
+            "candidate_id": "C2",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "C2",
+            "objective": "weighted"
+          }
+        ],
+        "minimum_mean_validation_ce": 0.6162263225626062,
+        "ce_upper_bound_decimal": "0.6262263225626062",
+        "ce_eligible": [
+          {
+            "candidate_id": "C1",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "C1",
+            "objective": "weighted"
+          },
+          {
+            "candidate_id": "C2",
+            "objective": "unweighted"
+          }
+        ],
+        "highest_mean_macro_f1": 0.6259535741208788,
+        "macro_f1_ties": [
+          {
+            "candidate_id": "C2",
+            "objective": "unweighted"
+          }
+        ],
+        "fewest_trainable_parameters": 3713091,
+        "parameter_ties_in_final_order": [
+          {
+            "candidate_id": "C2",
+            "objective": "unweighted"
+          }
+        ],
+        "selected": {
+          "candidate_id": "C2",
+          "objective": "unweighted"
+        },
+        "selected_metrics": {
+          "candidate_id": "C2",
+          "objective": "unweighted",
+          "mean_validation_ce": 0.6219379189573688,
+          "mean_validation_macro_f1": 0.6259535741208788,
+          "trainable_parameters": 3713091
+        }
+      }
+    },
+    "CNN-LSTM": {
+      "candidate_id": "L0",
+      "objective": "unweighted",
+      "effective_single_run": {
+        "model": {
+          "architecture": "HybridCNNLSTM",
+          "in_channels": 1,
+          "conv_channels": [
+            64,
+            64,
+            128
+          ],
+          "kernel_sizes": [
+            18,
+            18,
+            18
+          ],
+          "lstm_hidden_size": 128,
+          "dense_hidden_size": 128,
+          "num_classes": 3,
+          "dropout": 0.5
+        },
+        "protocol": {
+          "partition": "train",
+          "batch_size": 32,
+          "max_epochs": 300,
+          "shuffle": false,
+          "optimizer": "Adam",
+          "learning_rate": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "epsilon": 1e-08,
+          "weight_decay": 0,
+          "amsgrad": false,
+          "lr_factor": 0.2,
+          "lr_patience": 10,
+          "stop_patience": 15,
+          "validation_partition": "validation",
+          "monitor": "validation_loss",
+          "checkpoint_comparison": "strict",
+          "min_delta": 0
+        },
+        "execution": {
+          "device": "cuda:0",
+          "workers": 0,
+          "deterministic": true,
+          "cache_samples": true,
+          "dtype": "float32"
+        },
+        "loss": {
+          "name": "cross_entropy",
+          "weighting": "none",
+          "exponent": null,
+          "normalization": null
+        },
+        "policies": {
+          "train": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "validation": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "test": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          }
+        },
+        "schema_version": 2
+      },
+      "confirmation_seeds": [
+        47,
+        48,
+        49
+      ],
+      "campaign": "opensarship-model-selection-confirmation-l0-unweighted",
+      "campaign_specification_sha256": "be96df686e187ff2a9e8607033759a67f5fefe954314be2e022ca919ac4a08ac",
+      "campaign_status_sha256": "6f6770f0bc7790413b8c234a045b524ed2d9f2c091179a68a029138f61b434c6",
+      "configuration_blobs": {
+        "campaign": {
+          "path": "configs/opensarship_model_selection_confirmation_l0_unweighted_campaign.json",
+          "git_blob_sha256": "31717f112bb860aba1d331d465aa2a7b282c3d41b4096623cc70469ce8eeb415",
+          "recorded_sha256": "31717f112bb860aba1d331d465aa2a7b282c3d41b4096623cc70469ce8eeb415",
+          "verified_byte_representation": "raw_git_blob"
+        },
+        "single_run": {
+          "path": "configs/opensarship_model_selection_confirmation_l0_unweighted.json",
+          "git_blob_sha256": "56fb79394e56ec9d8bb53e1f42f9976c55de75370eeef746839751ffb14e7806",
+          "recorded_sha256": "56fb79394e56ec9d8bb53e1f42f9976c55de75370eeef746839751ffb14e7806",
+          "verified_byte_representation": "raw_git_blob"
+        }
+      },
+      "selection_justification": {
+        "tolerance": 0.01,
+        "pool": [
+          {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "L0",
+            "objective": "weighted"
+          },
+          {
+            "candidate_id": "L3",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "L3",
+            "objective": "weighted"
+          },
+          {
+            "candidate_id": "L5",
+            "objective": "unweighted"
+          },
+          {
+            "candidate_id": "L5",
+            "objective": "weighted"
+          }
+        ],
+        "minimum_mean_validation_ce": 0.5637450833379486,
+        "ce_upper_bound_decimal": "0.5737450833379486",
+        "ce_eligible": [
+          {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          }
+        ],
+        "highest_mean_macro_f1": 0.6605677733741665,
+        "macro_f1_ties": [
+          {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          }
+        ],
+        "fewest_trainable_parameters": 6168579,
+        "parameter_ties_in_final_order": [
+          {
+            "candidate_id": "L0",
+            "objective": "unweighted"
+          }
+        ],
+        "selected": {
+          "candidate_id": "L0",
+          "objective": "unweighted"
+        },
+        "selected_metrics": {
+          "candidate_id": "L0",
+          "objective": "unweighted",
+          "mean_validation_ce": 0.5637450833379486,
+          "mean_validation_macro_f1": 0.6605677733741665,
+          "trainable_parameters": 6168579
+        }
+      }
+    }
+  }
+}

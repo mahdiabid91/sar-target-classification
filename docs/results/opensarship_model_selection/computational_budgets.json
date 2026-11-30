@@ -1,0 +1,138 @@
+{
+  "timing_scope": "Summed recorded fitting durations in seconds, excluding inter-run and campaign overhead",
+  "screening": {
+    "fits": 32,
+    "epochs": 1223,
+    "optimizer_updates": 20791,
+    "processed_fitting_observations": 657974,
+    "training_seconds": 603.1253634844907,
+    "epoch_validation_seconds": 67.26124918065034,
+    "selected_validation_seconds": 1.7140501502435654,
+    "total_fitting_seconds": 707.4900650992058,
+    "pooled_fitting_seconds_per_epoch": 0.5784873794760472,
+    "stopping_reason_counts": {
+      "early_stopping": 32
+    },
+    "selected_epoch": {
+      "unit": "epochs",
+      "n": 32,
+      "mean": 23.21875,
+      "sample_sd": 5.64391979435935,
+      "sample_sd_unit": "epochs",
+      "median": 23.0,
+      "minimum": 11,
+      "maximum": 40
+    },
+    "stopping_epoch": {
+      "unit": "epochs",
+      "n": 32,
+      "mean": 38.21875,
+      "sample_sd": 5.64391979435935,
+      "sample_sd_unit": "epochs",
+      "median": 38.0,
+      "minimum": 26,
+      "maximum": 55
+    },
+    "stopping_minus_selected_epoch": {
+      "unit": "epochs",
+      "n": 32,
+      "mean": 15,
+      "sample_sd": 0.0,
+      "sample_sd_unit": "epochs",
+      "median": 15.0,
+      "minimum": 15,
+      "maximum": 15
+    },
+    "exact_monitored_loss_ties": 0
+  },
+  "confirmation": {
+    "fits": 36,
+    "epochs": 1370,
+    "optimizer_updates": 23290,
+    "processed_fitting_observations": 737060,
+    "training_seconds": 937.2097278493457,
+    "epoch_validation_seconds": 112.3716699485667,
+    "selected_validation_seconds": 2.891147122718394,
+    "total_fitting_seconds": 1098.474866332719,
+    "pooled_fitting_seconds_per_epoch": 0.8018064717757074,
+    "stopping_reason_counts": {
+      "early_stopping": 36
+    },
+    "selected_epoch": {
+      "unit": "epochs",
+      "n": 36,
+      "mean": 23.055555555555557,
+      "sample_sd": 5.990203642827152,
+      "sample_sd_unit": "epochs",
+      "median": 22.0,
+      "minimum": 14,
+      "maximum": 39
+    },
+    "stopping_epoch": {
+      "unit": "epochs",
+      "n": 36,
+      "mean": 38.05555555555556,
+      "sample_sd": 5.990203642827152,
+      "sample_sd_unit": "epochs",
+      "median": 37.0,
+      "minimum": 29,
+      "maximum": 54
+    },
+    "stopping_minus_selected_epoch": {
+      "unit": "epochs",
+      "n": 36,
+      "mean": 15,
+      "sample_sd": 0.0,
+      "sample_sd_unit": "epochs",
+      "median": 15.0,
+      "minimum": 15,
+      "maximum": 15
+    },
+    "exact_monitored_loss_ties": 0
+  },
+  "combined": {
+    "fits": 68,
+    "epochs": 2593,
+    "optimizer_updates": 44081,
+    "processed_fitting_observations": 1395034,
+    "training_seconds": 1540.3350913338363,
+    "epoch_validation_seconds": 179.63291912921704,
+    "selected_validation_seconds": 4.605197272961959,
+    "total_fitting_seconds": 1805.964931431925,
+    "pooled_fitting_seconds_per_epoch": 0.6964770271623313,
+    "stopping_reason_counts": {
+      "early_stopping": 68
+    },
+    "selected_epoch": {
+      "unit": "epochs",
+      "n": 68,
+      "mean": 23.13235294117647,
+      "sample_sd": 5.787027210345118,
+      "sample_sd_unit": "epochs",
+      "median": 23.0,
+      "minimum": 11,
+      "maximum": 40
+    },
+    "stopping_epoch": {
+      "unit": "epochs",
+      "n": 68,
+      "mean": 38.13235294117647,
+      "sample_sd": 5.787027210345118,
+      "sample_sd_unit": "epochs",
+      "median": 38.0,
+      "minimum": 26,
+      "maximum": 55
+    },
+    "stopping_minus_selected_epoch": {
+      "unit": "epochs",
+      "n": 68,
+      "mean": 15,
+      "sample_sd": 0.0,
+      "sample_sd_unit": "epochs",
+      "median": 15.0,
+      "minimum": 15,
+      "maximum": 15
+    },
+    "exact_monitored_loss_ties": 0
+  }
+}

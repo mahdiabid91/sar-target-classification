@@ -72,9 +72,50 @@ triangles mark learning-rate reductions. Select the figure for a larger view.*
 
 The offline CPU analysis verified 270 registered artifact hashes and 20
 frozen configuration blobs from the completed campaigns. These descriptive
-comparisons use a shared validation set. Independent corrected test
-evaluation and architecture selection remain future work.
+comparisons use the same validation split as the subsequent model-selection
+study.
 [Frozen protocol](docs/corrected_ablation_protocol.md) · [Detailed results and regeneration instructions](docs/opensarship_ablation_results.md) · [Scientific outputs](docs/results/opensarship_ablation/)
+
+## OpenSARShip architecture and fitting-objective selection
+
+To look for smaller models under the corrected fitting protocol, the study
+screened 16 architectures with unweighted fitting at seeds 45–46. The
+reference and two promoted architectures per family advanced to confirmation,
+which compared unweighted (V) and weighted (W) fitting at seeds 47–49. The
+study used 68 fits. Validation CE remained unweighted for every candidate.
+
+| Selected configuration | Mean validation CE | Mean validation accuracy | Mean validation macro F1 | Trainable parameters | Analytical MACs/image |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CNN C2-V | 0.621938 | 74.07% | 62.60% | 3,713,091 | 1,629,267,328 |
+| CNN-LSTM L0-V | 0.563745 | 76.05% | 66.06% | 6,168,579 | 2,016,023,168 |
+
+C2-V had the highest mean macro F1 among the three CNN configurations
+within 0.010 CE of the family minimum. C2 uses 62.95% fewer parameters and
+64.00% fewer analytical MACs than C0. L0-V was the only hybrid inside the
+CE band. Compact L5-V achieved higher mean accuracy and macro F1 than
+L0-V. Its validation CE was higher at every confirmation seed, and its
+mean fell outside the band.
+
+![Confirmation validation CE, accuracy, macro F1 and balanced accuracy by configuration](docs/results/opensarship_model_selection/figures/confirmation_performance.svg)
+
+*Individual seeds and mean ± sample SD. Asterisks mark the frozen selections.*
+
+Weighted fitting raised mean Cargo recall in all six architectures and
+macro F1 in five. It also raised mean validation CE in five.
+
+![Paired weighted-minus-unweighted validation changes at each confirmation seed](docs/results/opensarship_model_selection/figures/paired_weighting_effects.svg)
+
+*Differences are paired within architecture and seed. Classification
+differences are in percentage points.*
+
+![Confirmation validation CE and macro F1 versus parameter count and analytical MACs](docs/results/opensarship_model_selection/figures/performance_complexity.svg)
+
+*Rings mark the Pareto frontier on validation CE, macro F1 and trainable
+parameters.*
+
+These scores come from the architecture-selection validation set.
+Corrected final fitting and independent test evaluation are pending.
+[Detailed results](docs/opensarship_model_selection_results.md) · [Frozen final selection](docs/results/opensarship_model_selection/confirmation/final_selection.json) · [Offline analysis CLI](docs/opensarship_model_selection.md#offline-publication-replay)
 
 ## Reproducibility
 

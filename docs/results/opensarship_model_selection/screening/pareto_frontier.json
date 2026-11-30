@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "stage": "screening",
+  "rule": "Minimize mean validation CE and trainable parameters, maximize mean validation macro F1. Dominance requires no worse values on all three and a strict improvement on at least one.",
+  "families": {
+    "CNN": [
+      {
+        "candidate_id": "C0",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.6250857798037706,
+        "mean_validation_macro_f1": 0.6736062954045678,
+        "trainable_parameters": 10020931
+      },
+      {
+        "candidate_id": "C1",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.6045419850835094,
+        "mean_validation_macro_f1": 0.6464207943746956,
+        "trainable_parameters": 6472771
+      },
+      {
+        "candidate_id": "C2",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.6197268277406693,
+        "mean_validation_macro_f1": 0.636170050986083,
+        "trainable_parameters": 3713091
+      },
+      {
+        "candidate_id": "C3",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.6284286042054494,
+        "mean_validation_macro_f1": 0.5739495494153879,
+        "trainable_parameters": 1741891
+      },
+      {
+        "candidate_id": "C6",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.673071680576713,
+        "mean_validation_macro_f1": 0.5514453990157578,
+        "trainable_parameters": 436771
+      }
+    ],
+    "CNN-LSTM": [
+      {
+        "candidate_id": "L5",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.5666632449185407,
+        "mean_validation_macro_f1": 0.6917603045343734,
+        "trainable_parameters": 1169827
+      },
+      {
+        "candidate_id": "L7",
+        "objective": "unweighted",
+        "mean_validation_ce": 0.5797038853168488,
+        "mean_validation_macro_f1": 0.6089750857608001,
+        "trainable_parameters": 583299
+      }
+    ]
+  }
+}
