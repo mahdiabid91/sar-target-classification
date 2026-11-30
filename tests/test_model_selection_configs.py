@@ -6,6 +6,7 @@ import shlex
 import subprocess
 import sys
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ import torch
 
 from sar_classification import campaign_corrected
 from sar_classification.analysis.model_complexity import MAC_CONVENTION
+from sar_classification.analysis.model_selection import _check_promotion_seal
 from sar_classification.analysis.model_selection_ranking import RULE
 from sar_classification.analysis.model_selection_spec import (
     effective_template,
@@ -21,14 +23,21 @@ from sar_classification.analysis.model_selection_spec import (
 )
 from sar_classification.training.config import load_config
 from sar_classification.training.corrected_artifacts import read_record, same_record
+from sar_classification.training.corrected_experiment import _score
 from sar_classification.training.losses import resolve_class_weights
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ROOT / "configs"
 STUDY_PATH = CONFIGS / "opensarship_model_selection_study.json"
 COMPLEXITY_PATH = ROOT / "docs/reference/opensarship_model_selection_complexity.json"
+PROMOTION_PATH = (
+    ROOT / "docs/results/opensarship_model_selection/screening/promotion_manifest.json"
+)
 PREFIX = "opensarship-model-selection"
 REFERENCES = {"CNN": "C0", "CNN-LSTM": "L0"}
+SHORTLIST = {"CNN": ["C0", "C1", "C2"], "CNN-LSTM": ["L0", "L5", "L3"]}
+CONFIRMATION_IDS = [cid for ids in SHORTLIST.values() for cid in ids]
+FP32_WEIGHTS = [1.3228667974472046, 0.8123670220375061, 1.2970504760742188]
 
 # Kernel, convolution channels, head dimensions, parameters, MACs per image.
 # The head columns are the two dense widths for CNN and LSTM/dense widths for hybrid.
@@ -58,6 +67,11 @@ def study():
 
 
 @pytest.fixture(scope="module")
+def promotion():
+    return read_record(PROMOTION_PATH)
+
+
+@pytest.fixture(scope="module")
 def synthetic_image():
     previous_threads = torch.get_num_threads()
     torch.set_num_threads(2)
@@ -82,7 +96,11 @@ def test_production_identity_budgets_and_selection(study):
         family: {"reference": cid} for family, cid in REFERENCES.items()
     }
     assert set(study.candidates) == set(APPROVED)
-    assert study.sha256 == record_sha256(record)
+    assert (
+        study.sha256
+        == record_sha256(record)
+        == ("221a00427091cdee563cb5030d2086970718f2728e556369551bc7fd2ba021ec")
+    )
     assert record["stages"] == {
         "screening": {
             "seeds": [45, 46],
@@ -172,11 +190,9 @@ def test_common_protocol_and_fitting_objectives(study):
     _, normalized = resolve_class_weights(
         weighted, tuple(fitting["class_counts"]), fitting["samples"]
     )
-    assert torch.tensor(normalized, dtype=torch.float32, device="cpu").tolist() == [
-        1.3228667974472046,
-        0.8123670220375061,
-        1.2970504760742188,
-    ]
+    assert torch.tensor(normalized, dtype=torch.float32, device="cpu").tolist() == (
+        FP32_WEIGHTS
+    )
 
 
 def test_inputs_match_published_ablation_provenance(study):
@@ -351,14 +367,58 @@ def test_complexity_reference_regenerates(study):
         assert record["mac_reduction_fraction"] == saved / baseline
 
 
-def test_only_screening_pairs_are_frozen():
+def test_frozen_promotion_manifest(study, promotion):
+    _check_promotion_seal(promotion)
+    assert promotion["schema_version"] == 1
+    assert promotion["manifest_sha256"] == (
+        "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f"
+    )
+    # Permit Git's Windows checkout line endings while pinning the original LF bytes.
+    assert sha256(PROMOTION_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == (
+        "08afd100eae9ec2bcfcbcc55b3e27fa00b95b13ae000d54f2b3e4e7fef42e364"
+    )
+    decision = promotion["decision"]
+    assert decision["study_specification_sha256"] == study.sha256
+    assert decision["selection_decisions"]["rule"] == RULE
+    assert {
+        family: [entry["candidate_id"] for entry in entries]
+        for family, entries in decision["shortlist"].items()
+    } == SHORTLIST
+    for family, entries in decision["shortlist"].items():
+        for entry in entries:
+            candidate = study.candidates[entry["candidate_id"]]
+            assert candidate.family == family
+            assert same_record(entry["model"], candidate.model)
+    assert decision["required_confirmation"] == {
+        **study.record["stages"]["confirmation"],
+        "fitting_objectives": study.record["fitting_objectives"],
+        "validation_objective": "unweighted",
+    }
+
+
+def test_frozen_configuration_inventory(study, promotion):
     expected = {STUDY_PATH.name}
     for cid in APPROVED:
         stem = f"opensarship_model_selection_screening_{cid.lower()}_unweighted"
         expected.update((f"{stem}.json", f"{stem}_campaign.json"))
+    decision = promotion["decision"]
+    stage = decision["required_confirmation"]
+    names = [
+        study.campaign_name("confirmation", entry["candidate_id"], objective)
+        for entries in decision["shortlist"].values()
+        for entry in entries
+        for objective in stage["objectives"]
+    ]
+    assert len(names) == len(set(names)) == 12
+    assert len(names) * len(stage["seeds"]) == stage["run_count"] == 36
+    for name in names:
+        expected.update(
+            Path(path).name for path in study.git_config_paths(name).values()
+        )
+    assert len(expected) == 1 + 32 + 24
     assert {
         path.name for path in CONFIGS.glob("opensarship_model_selection*.json")
-    } == (expected)
+    } == expected
 
 
 @pytest.mark.parametrize("cid", APPROVED)
@@ -400,7 +460,89 @@ def test_screening_pair_and_dry_run(study, cid, tmp_path, monkeypatch, capsys):
     assert same_record(
         effective_template(campaign.config), effective_template(expected)
     )
+    assert_campaign_dry_run(campaign, name, tmp_path, monkeypatch, capsys)
 
+
+@pytest.mark.parametrize("cid", CONFIRMATION_IDS)
+@pytest.mark.parametrize("objective", ["unweighted", "weighted"])
+def test_confirmation_pair_and_dry_run(
+    study, promotion, cid, objective, tmp_path, monkeypatch, capsys
+):
+    name = f"{PREFIX}-confirmation-{cid.lower()}-{objective}"
+    stem = f"opensarship_model_selection_confirmation_{cid.lower()}_{objective}"
+    assert study.campaign_name("confirmation", cid, objective) == name
+    paths = study.git_config_paths(name)
+    assert paths == {
+        "campaign": f"configs/{stem}_campaign.json",
+        "single_run": f"configs/{stem}.json",
+    }
+    campaign_path, run_path = ROOT / paths["campaign"], ROOT / paths["single_run"]
+    expected = study.experiment("confirmation", cid, objective)
+    record = read_record(run_path)
+    run = load_config(run_path)
+    assert record["schema_version"] == run.schema_version == 2
+    assert same_record(effective_template(run), effective_template(expected))
+    assert run.execution.seed == 47
+    assert run.execution.output_dir == f"runs/{name}/seed-0047/attempt-001"
+    decision = promotion["decision"]
+    family = study.candidates[cid].family
+    (model,) = (
+        entry for entry in decision["shortlist"][family] if entry["candidate_id"] == cid
+    )
+    assert same_record(record["model"], model["model"])
+    stage = decision["required_confirmation"]
+    assert record["loss"] == stage["fitting_objectives"][objective]
+
+    fitting = study.record["inputs"]["fitting"]
+    assert fitting["class_counts"] == [99, 335, 104]
+    _, normalized = resolve_class_weights(run.loss, (99, 335, 104), 538)
+    assert torch.tensor(normalized, dtype=torch.float32, device="cpu").tolist() == (
+        FP32_WEIGHTS if objective == "weighted" else [1.0, 1.0, 1.0]
+    )
+    assert same_record(
+        read_record(campaign_path),
+        {
+            "schema_version": 3,
+            "training_config": run_path.name,
+            "seeds": [47, 48, 49],
+            "max_epochs": 300,
+            "device": "cuda:0",
+            "workers": 0,
+            "deterministic": True,
+            "cache_samples": True,
+            "sequential": True,
+            "fresh_initialization": True,
+            "training_only": True,
+        },
+    )
+    campaign = campaign_corrected.load_campaign(campaign_path)
+    assert campaign.training_path == run_path
+    assert campaign.seeds == (47, 48, 49)
+    assert campaign.config == run
+    assert_campaign_dry_run(campaign, name, tmp_path, monkeypatch, capsys)
+
+
+def test_confirmation_scoring_uses_unweighted_ce():
+    run = load_config(
+        CONFIGS / "opensarship_model_selection_confirmation_l5_weighted.json"
+    )
+    assert run.loss.weighting == "inverse_frequency_power"
+    logits = torch.tensor([[1.0, 3.0, 0.0], [1.0, 4.0, 0.0]], device="cpu")
+    labels = torch.tensor([0, 1], device="cpu")
+    dataset = torch.utils.data.TensorDataset(logits, labels)
+    loader = torch.utils.data.DataLoader(dataset, batch_size=run.protocol.batch_size)
+    _, report = _score(
+        torch.nn.Identity(),
+        loader,
+        torch.device("cpu"),
+        run.execution_policy("validation"),
+        (0, 1),
+    )
+    unweighted = torch.nn.functional.cross_entropy(logits, labels).item()
+    assert report["unweighted_cross_entropy"] == pytest.approx(unweighted)
+
+
+def assert_campaign_dry_run(campaign, name, tmp_path, monkeypatch, capsys):
     def unexpected(*args, **kwargs):
         pytest.fail("Dry run attempted to launch, access a dataset or initialize CUDA")
 
@@ -414,7 +556,7 @@ def test_screening_pair_and_dry_run(study, cid, tmp_path, monkeypatch, capsys):
         campaign_corrected.main(
             [
                 "--config",
-                str(campaign_path),
+                str(campaign.path),
                 "--bundle-root",
                 str(bundle),
                 "--output-dir",
@@ -438,7 +580,7 @@ def test_screening_pair_and_dry_run(study, cid, tmp_path, monkeypatch, capsys):
                 "-m",
                 "sar_classification.train_corrected",
                 "--config",
-                str(run_path),
+                str(campaign.training_path),
                 "--dataset-root",
                 str(bundle / "OpenSARShip"),
                 "--archive-root",
@@ -452,7 +594,7 @@ def test_screening_pair_and_dry_run(study, cid, tmp_path, monkeypatch, capsys):
                 "--workers",
                 "0",
                 "--max-epochs",
-                "100",
+                str(campaign.config.protocol.max_epochs),
                 "--deterministic",
                 "--cache-samples",
             ]

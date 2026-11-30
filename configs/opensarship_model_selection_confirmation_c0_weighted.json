@@ -1,0 +1,79 @@
+{
+  "model": {
+    "architecture": "TraditionalCNN",
+    "in_channels": 1,
+    "conv_channels": [
+      64,
+      128,
+      128
+    ],
+    "kernel_sizes": [
+      20,
+      20,
+      20
+    ],
+    "hidden_dims": [
+      256,
+      128
+    ],
+    "num_classes": 3
+  },
+  "protocol": {
+    "partition": "train",
+    "batch_size": 32,
+    "max_epochs": 300,
+    "shuffle": false,
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "weight_decay": 0,
+    "amsgrad": false,
+    "lr_factor": 0.2,
+    "lr_patience": 10,
+    "stop_patience": 15,
+    "validation_partition": "validation",
+    "monitor": "validation_loss",
+    "checkpoint_comparison": "strict",
+    "min_delta": 0
+  },
+  "execution": {
+    "seed": 47,
+    "device": "cuda:0",
+    "workers": 0,
+    "output_dir": "runs/opensarship-model-selection-confirmation-c0-weighted/seed-0047/attempt-001",
+    "deterministic": true,
+    "cache_samples": true,
+    "dtype": "float32"
+  },
+  "loss": {
+    "name": "cross_entropy",
+    "weighting": "inverse_frequency_power",
+    "exponent": 0.4,
+    "normalization": "training_sample_mean"
+  },
+  "policies": {
+    "train": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    },
+    "validation": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    },
+    "test": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    }
+  },
+  "schema_version": 2
+}
