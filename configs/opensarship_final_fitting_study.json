@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "study_id": "opensarship-final-fitting",
+  "protocol_id": "opensarship-8.6.7-v1",
+  "record_type": "scientific_study_specification",
+  "sources": {
+    "starting_revision": "d82d60bea1d699b441f1597c9378b2449d1b72d5",
+    "final_selection": {
+      "path": "docs/results/opensarship_model_selection/confirmation/final_selection.json",
+      "raw_sha256": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+      "canonical_sha256": "43228a4bb9cc916bb9773622e365c9491747c4a866008805b29df43d2a26c5a5"
+    },
+    "study_specification_sha256": "221a00427091cdee563cb5030d2086970718f2728e556369551bc7fd2ba021ec",
+    "promotion_manifest_sha256": "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f",
+    "confirmation_fitting_revision": "e11d31cc735890448fd7b13803526078185c7105",
+    "confirmation_artifact_fingerprints_sha256": "16320c1086f3003bc501891566d74e1fb980c3e8aeb46b0938ceb8c1bb1944ba",
+    "confirmation_provenance_sha256": "44bda08fc970db5596fadd02aec621e95db01caf8f1f10f48c7bd10e4f1df413",
+    "confirmation_artifact_registry": {
+      "path": "docs/results/opensarship_model_selection/confirmation/training_artifact_sha256.csv",
+      "raw_sha256": "a73393512cfbc83585b331b76c18c5d33054d8ecb1e4a0e86a5c7fd0b1a86c86",
+      "selected_record_count": 54,
+      "selected_records_canonical_sha256": "f5e9d8b8300b3a8d440b2f0d6b9ae59b97fbf8c22bdbcbea3c06cd7cef774912"
+    }
+  },
+  "models": {
+    "C2": {
+      "family": "CNN",
+      "objective": "unweighted",
+      "trainable_parameters": 3713091,
+      "model": {
+        "architecture": "TraditionalCNN",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          12,
+          12,
+          12
+        ],
+        "hidden_dims": [
+          256,
+          128
+        ],
+        "num_classes": 3
+      }
+    },
+    "L0": {
+      "family": "CNN-LSTM",
+      "objective": "unweighted",
+      "trainable_parameters": 6168579,
+      "model": {
+        "architecture": "HybridCNNLSTM",
+        "in_channels": 1,
+        "conv_channels": [
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          18,
+          18,
+          18
+        ],
+        "lstm_hidden_size": 128,
+        "dense_hidden_size": 128,
+        "num_classes": 3,
+        "dropout": 0.5
+      }
+    }
+  },
+  "confirmation_evidence": {
+    "fitting_batches_per_epoch": 17,
+    "selected_updates_accounting": "Sum ceil(processed_samples / batch_size) from epoch 1 through the selected epoch inclusive. These are batch-derived confirmation counts.",
+    "lr_before_reduction": 0.0001,
+    "lr_after_reduction": 2e-05,
+    "lr_reductions_per_run": 1,
+    "lr_reduction_epoch_offset_from_selected": 11,
+    "stopping_epoch_offset_from_selected": 15,
+    "learning_rate_history_timing": "The learning rate is set at epoch entry by begin_epoch, before the first fitting batch. The history row records the rate used for optimizer updates in that same epoch.",
+    "campaigns": {
+      "C2": {
+        "campaign": "opensarship-model-selection-confirmation-c2-unweighted",
+        "campaign_specification_sha256": "b48c05074ba7e07d19878f02cf182c86f9296eeaa51316705126dc55ae196e6a",
+        "campaign_status_sha256": "89c6b83c80ea082e0a92eeb5f5ce72f38c3198bfa7b5767a5e57e6646cd5734f",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_model_selection_confirmation_c2_unweighted_campaign.json",
+            "git_blob_sha256": "bf00b006eee317e449acbda93c74b70581d9643fe1c6b2aa2525dbaa60d2fc1d",
+            "recorded_sha256": "bf00b006eee317e449acbda93c74b70581d9643fe1c6b2aa2525dbaa60d2fc1d",
+            "verified_byte_representation": "raw_git_blob"
+          },
+          "single_run": {
+            "path": "configs/opensarship_model_selection_confirmation_c2_unweighted.json",
+            "git_blob_sha256": "1b30faaba8b9e7b250dd764c5a310a198f1209adc00b25ce5e432790e6ae6923",
+            "recorded_sha256": "1b30faaba8b9e7b250dd764c5a310a198f1209adc00b25ce5e432790e6ae6923",
+            "verified_byte_representation": "raw_git_blob"
+          }
+        },
+        "runs": [
+          {
+            "seed": 47,
+            "attempt": 1,
+            "selected_epoch": 15,
+            "lr_reduction_epoch": 26,
+            "stopping_epoch": 30,
+            "selected_validation_ce": 0.6223803557731488,
+            "selected_optimizer_updates": 255,
+            "selected_processed_observations": 8070,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "60e2b61d66e1689573b97f65ad4f1c663f14a850c09a368ccd3272d6761fd8ff",
+              "config.json": "1e3fc412830bb1110fee17bd3e45ace34cfcdfd9eec1acb72372cd4e2f1227d3",
+              "environment.json": "6671e586827f4ffc7abff59c2964c8d9b9788fb36600bb17e9856f9a057da27e",
+              "history.csv": "da471b941c30ebb9f3445c65f8a9746d8dcb2b34576c249960d78439b31c26e8",
+              "resolved_loss.json": "d5b1789a16aa5fdbb4911d97ab6ff490ac67a43712b26bee2c203257b7d9b810",
+              "summary.json": "451e618f60dc899d3dadeab0d192489e3323a3780b09648471310111a752fe11",
+              "validation/evaluation.json": "720e9b2bb97fe9b54a4778876f3366427d7880a761a04fd1becdd6d3a0f2386c",
+              "validation/predictions.csv": "50577d580996db2b246f0dbebfd702a7ef2a362c9e28d5d23b9e1598b8d73385",
+              "validation_history.jsonl": "458b120c3d20fde4ac2bec74eb932fc143428f0a0e394e8f3c76f8d22a3929c5"
+            }
+          },
+          {
+            "seed": 48,
+            "attempt": 1,
+            "selected_epoch": 31,
+            "lr_reduction_epoch": 42,
+            "stopping_epoch": 46,
+            "selected_validation_ce": 0.6106572469075521,
+            "selected_optimizer_updates": 527,
+            "selected_processed_observations": 16678,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "0237f29e2821ff77dbce689aabf1026c23763b48cc9cf3f3abc2537c92a99485",
+              "config.json": "5b3f02121372677c8c2495e9eb1673127e157ac4600c2322470c966a0ab49368",
+              "environment.json": "f78670da678f56a3fb14b26ec0356aa839c852eb4e728fe2cb38233e78beee99",
+              "history.csv": "7775e5fcb4b620d3f7a309ca2d628429dcaa43381eb80b8f14dfe17db35c60fc",
+              "resolved_loss.json": "91f92e89732057a1695fffc2dd43ee8c3bf0fb5ce5d9666b5ffb6b1c01ff8843",
+              "summary.json": "ad92e70682c5dc8674a6fc2cb23b396558a23766cdf7a8bccb20e631a44314c8",
+              "validation/evaluation.json": "41c62eb35f8ff4f4d8446bf1b5b087d8877bcf03096d7fe5d74d0c08a2c190a6",
+              "validation/predictions.csv": "a63837b6b22d5022d820127efa8a1e7223a051dc0eaa9aa2c16e0cf939713d17",
+              "validation_history.jsonl": "9127505806aff309ffeadf3544699017b873e02cbedeecaecbf88fcae7573ef0"
+            }
+          },
+          {
+            "seed": 49,
+            "attempt": 1,
+            "selected_epoch": 18,
+            "lr_reduction_epoch": 29,
+            "stopping_epoch": 33,
+            "selected_validation_ce": 0.6327761541914056,
+            "selected_optimizer_updates": 306,
+            "selected_processed_observations": 9684,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "c52d6db072f01ae5496daeef3b52ff519f18059bda8ab02c837273193230c5cf",
+              "config.json": "a5e49cc541c72bece01db25270c33773e7f95d94989b1f9052470981fd1a6f42",
+              "environment.json": "6c0d827bae0b844a299acfea9458510fea87b9989925cdb48e217d0530909eeb",
+              "history.csv": "ab70a82f50cdf83664b39d2f053a244d7341c88decfb5b12bc8a1a464b18da49",
+              "resolved_loss.json": "5aeb128bdc659e48bf7d9a7adfbc6def9f10eb18112cf1a315343728682459c8",
+              "summary.json": "6839950088b46a15fe520fb3f0ec5d17156128857cd46d031ac072ecfb6881e9",
+              "validation/evaluation.json": "0f5a36d77b7602ea203193c9d45153753abe8bdbfa023ad8c5bbdfb80d0be27b",
+              "validation/predictions.csv": "d1b03ca732da1a3e2a77bf252badfbe8f320fae400252b92772fa495b56d2ac1",
+              "validation_history.jsonl": "4c0bac32097599949afa77d15b6d3a46c4a39b10e1049eb0ef36cf2862dc2c47"
+            }
+          }
+        ],
+        "medians": {
+          "selected_epoch": 18,
+          "selected_optimizer_updates": 306,
+          "selected_processed_observations": 9684
+        }
+      },
+      "L0": {
+        "campaign": "opensarship-model-selection-confirmation-l0-unweighted",
+        "campaign_specification_sha256": "be96df686e187ff2a9e8607033759a67f5fefe954314be2e022ca919ac4a08ac",
+        "campaign_status_sha256": "6f6770f0bc7790413b8c234a045b524ed2d9f2c091179a68a029138f61b434c6",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_model_selection_confirmation_l0_unweighted_campaign.json",
+            "git_blob_sha256": "31717f112bb860aba1d331d465aa2a7b282c3d41b4096623cc70469ce8eeb415",
+            "recorded_sha256": "31717f112bb860aba1d331d465aa2a7b282c3d41b4096623cc70469ce8eeb415",
+            "verified_byte_representation": "raw_git_blob"
+          },
+          "single_run": {
+            "path": "configs/opensarship_model_selection_confirmation_l0_unweighted.json",
+            "git_blob_sha256": "56fb79394e56ec9d8bb53e1f42f9976c55de75370eeef746839751ffb14e7806",
+            "recorded_sha256": "56fb79394e56ec9d8bb53e1f42f9976c55de75370eeef746839751ffb14e7806",
+            "verified_byte_representation": "raw_git_blob"
+          }
+        },
+        "runs": [
+          {
+            "seed": 47,
+            "attempt": 1,
+            "selected_epoch": 17,
+            "lr_reduction_epoch": 28,
+            "stopping_epoch": 32,
+            "selected_validation_ce": 0.5551035735342238,
+            "selected_optimizer_updates": 289,
+            "selected_processed_observations": 9146,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "9a03a6632865544fd0b9fe48d3f529b27d2709d13e9935f8b430ea04062b0d8c",
+              "config.json": "0c555175c90693cf0d7e4a6bc76635f355d374771e6739634bdcfe076f5886af",
+              "environment.json": "6671e586827f4ffc7abff59c2964c8d9b9788fb36600bb17e9856f9a057da27e",
+              "history.csv": "51508cbf9859b80f23930918da7c02013900d6dacb66ea007b031561dc1bdcbf",
+              "resolved_loss.json": "d5b1789a16aa5fdbb4911d97ab6ff490ac67a43712b26bee2c203257b7d9b810",
+              "summary.json": "47ce4963c5c9bf8cfa55871423c0b24097b8bdb6b1b325a3a7199b82fa45e9e1",
+              "validation/evaluation.json": "1669db2335eaaa8741b59fec486f9557cd8cc95b0732b4bb3241d83c65d99b04",
+              "validation/predictions.csv": "aa436046b7c4825cc61cddf4a798b66777589f60db011c5b7fac82f86e5d6e27",
+              "validation_history.jsonl": "46f6eed814ea0863a57319600a0a4bfc9a0f910c20d5518d878d5eba6dca8d6a"
+            }
+          },
+          {
+            "seed": 48,
+            "attempt": 1,
+            "selected_epoch": 18,
+            "lr_reduction_epoch": 29,
+            "stopping_epoch": 33,
+            "selected_validation_ce": 0.5757134585468857,
+            "selected_optimizer_updates": 306,
+            "selected_processed_observations": 9684,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "d756a5bd43ac8c75d6ce2659fab2511f9c1ae5f746ab1925b46342bc6aaa54a1",
+              "config.json": "f05c05359b40fb968fe3c8be6c75c5943c1ebbfcaadf86f13a49aed3c5f8edf2",
+              "environment.json": "f78670da678f56a3fb14b26ec0356aa839c852eb4e728fe2cb38233e78beee99",
+              "history.csv": "99c2685185462b5e26824af293071be1aec7917c576a1debbb3beeff53a842f2",
+              "resolved_loss.json": "91f92e89732057a1695fffc2dd43ee8c3bf0fb5ce5d9666b5ffb6b1c01ff8843",
+              "summary.json": "2383e7d472c066a896463cba16fae7aa1818178469248b3d96dede1793f8f00a",
+              "validation/evaluation.json": "4dd6502d225ee983980b6496f5b44fb6b2cd4527d272c91c1ba0a83a205d7195",
+              "validation/predictions.csv": "2f8581a0cdd1adcfa11a52d0516346acf9cf2021e58f1b15e53052e2b712b9b2",
+              "validation_history.jsonl": "230bf85f4090d9a8751288fd6a2d340efa94af53a8f4a6d41aec7ef7c52f2ffd"
+            }
+          },
+          {
+            "seed": 49,
+            "attempt": 1,
+            "selected_epoch": 21,
+            "lr_reduction_epoch": 32,
+            "stopping_epoch": 36,
+            "selected_validation_ce": 0.5604182179327364,
+            "selected_optimizer_updates": 357,
+            "selected_processed_observations": 11298,
+            "stopping_reason": "early_stopping",
+            "exact_monitored_loss_ties": 0,
+            "artifact_sha256": {
+              "best_model.pt": "0a63f170f12df76a17a66b44c2f010a1b06bb9e9328e7a2c63b9bbb063b22b13",
+              "config.json": "41a4c8ae313e390adc6c643f0f5911625762735a42ed3f4ca3354dc6b37b896a",
+              "environment.json": "6c0d827bae0b844a299acfea9458510fea87b9989925cdb48e217d0530909eeb",
+              "history.csv": "de8b5211fc6d75593c7652d14e6240a7260f18088f80f33139dd544bb65be0d5",
+              "resolved_loss.json": "5aeb128bdc659e48bf7d9a7adfbc6def9f10eb18112cf1a315343728682459c8",
+              "summary.json": "0e33d926ce7d9aee1d65db8c407fe707226f02f209b078aed52326984ff97b98",
+              "validation/evaluation.json": "5019f281f3400dceee7e7c32e1d2980c80906a058a62a1b18f0ca9e8259d6345",
+              "validation/predictions.csv": "563816f8033bc15694c69ca79dd009693f387b6d80f102057b8b793b0b634276",
+              "validation_history.jsonl": "fb175311fbb4d560900648b726d99d5001da0761cc9c1ae85d2c018a93b8630e"
+            }
+          }
+        ],
+        "medians": {
+          "selected_epoch": 18,
+          "selected_optimizer_updates": 306,
+          "selected_processed_observations": 9684
+        }
+      }
+    }
+  },
+  "fixed_budget_derivation": {
+    "confirmation_median_updates_per_architecture": 306,
+    "entire_train_batches_per_epoch": 22,
+    "median_updates_divided_by_batches_per_epoch": {
+      "numerator": 306,
+      "denominator": 22
+    },
+    "rounding_rule": "nearest complete epoch",
+    "alternatives": {
+      "exact_median_updates": {
+        "complete_epochs": 13,
+        "additional_full_batches": 20,
+        "optimizer_updates": 306,
+        "processed_observations": 9389,
+        "exposure_groups_in_manifest_order": [
+          {
+            "images": 640,
+            "exposures_per_image": 14
+          },
+          {
+            "images": 33,
+            "exposures_per_image": 13
+          }
+        ]
+      },
+      "nearest_complete_epoch": {
+        "complete_epochs": 14,
+        "optimizer_updates": 308,
+        "processed_observations": 9422,
+        "exposures_per_image": 14
+      },
+      "median_confirmation_epochs": {
+        "complete_epochs": 18,
+        "optimizer_updates": 396,
+        "processed_observations": 12114,
+        "exposures_per_image": 18
+      }
+    },
+    "selected_alternative": "nearest_complete_epoch",
+    "rationale": "The nearest complete epoch adds two updates relative to the median and gives every image 14 exposures in original manifest order. Stopping at 306 gives the first 640 images an extra exposure. Running the median 18 epochs adds 90 updates relative to the median.",
+    "singleton_effect": "The final image contributes its own Adam update in each epoch. Equal exposure does not imply equal gradient contribution or optimization trajectory equivalence."
+  },
+  "shared": {
+    "seeds": [
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "protocol": {
+      "batch_size": 32,
+      "shuffle": false,
+      "optimizer": "Adam",
+      "learning_rate": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "epsilon": 1e-08,
+      "weight_decay": 0,
+      "amsgrad": false
+    },
+    "loss": {
+      "name": "cross_entropy",
+      "weighting": "none",
+      "exponent": null,
+      "normalization": null
+    },
+    "execution": {
+      "device": "cuda:0",
+      "workers": 0,
+      "deterministic": true,
+      "cache_samples": true,
+      "dtype": "float32"
+    },
+    "policies": {
+      "train": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      },
+      "validation": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      },
+      "test": {
+        "recurrent_state": "independent_image",
+        "batch_tail": "process",
+        "loss_denominator": "processed_samples",
+        "accuracy_arithmetic": "integer_counts"
+      }
+    },
+    "optimizer_runtime": {
+      "foreach": false,
+      "fused": false
+    },
+    "campaign": {
+      "sequential": true,
+      "fresh_initialization": true,
+      "training_only": true
+    },
+    "confirmation_runtime_reference": {
+      "python": "3.12.3",
+      "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+      "torchvision": "0.20.0a0",
+      "numpy": "1.26.4",
+      "imageio": "2.37.0",
+      "tifffile": "2024.5.22",
+      "device_name": "NVIDIA GB10",
+      "cuda_version": "12.8",
+      "cudnn_version": 90700,
+      "amp": false,
+      "tf32": false,
+      "compiled": false,
+      "deterministic_algorithms": true,
+      "cudnn_benchmark": false,
+      "cudnn_deterministic": true,
+      "cublas_workspace_config": ":4096:8",
+      "cpu_threads": 2,
+      "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77"
+    }
+  },
+  "inputs": {
+    "phases": {
+      "fitting": {
+        "partition": "train",
+        "samples": 538,
+        "ordered_identifiers_sha256": "2ed5ee0e060be7c021c2b48832a720abf93c3a70e8e2fedd81cd6c2d3b9dd848",
+        "ordered_identifier_labels_sha256": "23671a7df87ad1b100f5be50f48ff58c8592ec996d2ee24895dd866c01504fde",
+        "class_counts": [
+          99,
+          335,
+          104
+        ]
+      },
+      "validation": {
+        "partition": "validation",
+        "samples": 135,
+        "ordered_identifiers_sha256": "c10e953382fe31922363f20c10c43d24c55cbb010969dab308da8ea14573a02b",
+        "ordered_identifier_labels_sha256": "068d5fbe7a7e2598176bcc8ffbff6ced43e37e727b3ac72fef21a0e91b5a6f85",
+        "class_counts": [
+          25,
+          84,
+          26
+        ]
+      },
+      "entire_train": {
+        "partition": "entire_train",
+        "samples": 673,
+        "class_counts": [
+          124,
+          419,
+          130
+        ],
+        "ordered_identifiers_sha256": "e401151210ec03ddb8dba42332cdc8769592502246ca6e4b2214b4c5919c5789",
+        "ordered_identifier_labels_sha256": null
+      }
+    },
+    "class_order": [
+      "Cargo",
+      "Bulk Carrier",
+      "Container Ship"
+    ],
+    "dataset_inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+    "manifests": {
+      "train": {
+        "path": "historical_archive/data/OpenSARShip/metadata/BCC_GRD_min70_torch/train_split.txt",
+        "kind": "manifest",
+        "bytes": 54307,
+        "sha256": "f531311e4624cddc473634bda6f070cba62754272ed70ee4cc1c43bc30a1db78"
+      },
+      "validation": {
+        "path": "historical_archive/data/OpenSARShip/metadata/BCC_GRD_min70_torch/valid_split.txt",
+        "kind": "manifest",
+        "bytes": 13630,
+        "sha256": "d3ffebdea4bd478e579fb1fd507105e9e34eab572d2afbe4adca257a773b7ff7"
+      },
+      "entire_train": {
+        "path": "historical_archive/data/OpenSARShip/metadata/BCC_GRD_min70_torch/entire_train_split.txt",
+        "kind": "manifest",
+        "bytes": 67937,
+        "sha256": "691f79fc60cdbd811c8f36175589e1e8205a2e90617eb44fabc9452b263d237c"
+      }
+    },
+    "input_file_fingerprints": {
+      "source_path": "docs/results/opensarship_model_selection/confirmation/provenance.json",
+      "source_json_pointer": "/frozen_fitting_provenance/input_files",
+      "strategy_a": {
+        "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+        "manifest_count": 2,
+        "tiff_count": 673,
+        "xml_count": 22
+      },
+      "tiff_and_xml_input_files_sha256": "b426a516b3eddb15bf00f31af857023d82e4928b99effc2b64eea004eb5a72d3",
+      "strategy_b_expected": {
+        "input_files_sha256": "d354d430d590d0ec544b8931e82cc334f4a29fa621672fa836cab811d4ae5199",
+        "manifest_count": 1,
+        "tiff_count": 673,
+        "xml_count": 22
+      }
+    },
+    "manifest_membership": {
+      "identifiers_unique_within_each_partition": true,
+      "train_and_validation_disjoint": true,
+      "entire_train_equals_train_validation_set_union": true,
+      "entire_train_order": "original_manifest"
+    },
+    "ordered_identifier_labels_evidence": {
+      "train": "Verified confirmation fitting-input records.",
+      "validation": "Verified confirmation validation-input and prediction records.",
+      "entire_train": "Combined class counts are derived from the disjoint train and validation counts. Ordered fitting labels require DGX XML reconstruction and verification."
+    },
+    "dgx_preflight_requirements": [
+      "Before either strategy fits, verify the original train, validation and entire_train manifests by raw SHA-256 and ordered identifier digest. Verify uniqueness, disjointness and exact union.",
+      "Reconstruct labels from the referenced Ship.xml files in each original manifest order. Verify class order and counts and the frozen ordered identifier-label digests for train and validation.",
+      "Compare each entire_train identifier-label pair against the verified train and validation identifier-to-label union. Record and freeze the resulting entire_train ordered identifier-label SHA-256 for both Strategy B campaigns before fitting.",
+      "Verify each referenced manifest, TIFF and XML by raw bytes and SHA-256 against the frozen mappings and the applicable read-only bundle inventory. Check the expected path-keyed mapping for each strategy.",
+      "Verify the clean implementation revision, effective configuration, actual dtype, deterministic execution and runtime identity against the frozen settings. Record the image identifier and runtime before campaign launch."
+    ]
+  },
+  "strategies": {
+    "A": {
+      "name": "validation-controlled fitting",
+      "corrected_single_run_schema_version": 2,
+      "protocol": {
+        "partition": "train",
+        "max_epochs": 300,
+        "lr_factor": 0.2,
+        "lr_patience": 10,
+        "stop_patience": 15,
+        "validation_partition": "validation",
+        "monitor": "validation_loss",
+        "checkpoint_comparison": "strict",
+        "min_delta": 0
+      },
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "expected_fitting_batches_per_epoch": 17,
+      "expected_validation_batches_per_pass": 5,
+      "fitting_final_batch_size": 26,
+      "validation_final_batch_size": 7,
+      "validation_objective": "unweighted",
+      "checkpoint_selection": "strict minimum unweighted validation cross-entropy",
+      "implementation_acceptance": [
+        "Reconstruct each architecture's effective corrected confirmation configuration from its model, shared settings and Strategy A protocol. Only execution.seed and execution.output_dir may differ.",
+        "Preserve the corrected validation loader seed, loss controller, epoch-end scoring, checkpoint comparison and selected-checkpoint validation.",
+        "Verify complete fitting and validation coverage and consistency of history, selected checkpoint, stopping reason and selected validation artifacts."
+      ],
+      "validation_loader_seed": "(fitting seed + 1) modulo 2**32"
+    },
+    "B": {
+      "name": "complete-data fixed-budget refitting",
+      "protocol": {
+        "partition": "entire_train",
+        "validation_partition": null
+      },
+      "fitting_samples": 673,
+      "complete_epochs": 14,
+      "batches_per_epoch": 22,
+      "full_batches_per_epoch": 21,
+      "final_batch_size": 1,
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "learning_rate_schedule": "constant",
+      "loss_controller": false,
+      "validation_scoring": false,
+      "adaptive_learning_rate": false,
+      "early_stopping": false,
+      "minimum_training_loss_checkpoint_selection": false,
+      "checkpoint_selection": "terminal parameter state",
+      "terminal_checkpoint_requires_successful_completion": true,
+      "implementation_acceptance": [
+        "Use the original entire_train order for all 14 epochs. Process all 21 full batches and the final singleton in each epoch with independent-image recurrent state.",
+        "Count actual successful optimizer.step calls. Verify 22 updates and 673 processed samples each epoch and 308 updates and 9422 processed observations in total.",
+        "Keep Adam at learning_rate 0.0001 for every update. Omit the loss controller, validation scoring, adaptive scheduling, early stopping and minimum-training-loss checkpoint selection.",
+        "Use fresh seeded model initialization and fresh Adam state on each seed and retry. A failed, partial or inconsistent attempt is ineligible.",
+        "Require all 14 epochs and accounting checks to succeed before atomically publishing and registering the terminal parameter-only checkpoint."
+      ]
+    }
+  },
+  "experiment_matrix": {
+    "campaigns": [
+      {
+        "strategy": "A",
+        "candidate_id": "C2",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "A",
+        "candidate_id": "L0",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "C2",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "L0",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      }
+    ],
+    "campaign_count": 4,
+    "fitting_run_count": 20,
+    "checkpoint_warm_start": false,
+    "seed_replacement": false,
+    "retry_policy": "Explicit retry at the same seed in a new attempt directory with fresh model initialization and Adam state.",
+    "test_informed_model_or_protocol_selection": false
+  },
+  "final_evaluation_and_reporting": {
+    "test_partition": "test",
+    "prerequisites": [
+      "Complete, validate and freeze all 20 fitting runs before any new final test evaluation.",
+      "Publish an immutable completion manifest bound to the study fingerprints. Record each campaign specification and status fingerprint and each validated seed, attempt, run identity, effective configuration, input provenance and checkpoint path, role and raw SHA-256.",
+      "Bind the historical test input bytes, order, ordered labels and class supports and the exact evaluator revision and execution provenance before scoring. Require identical test identifiers and targets across all 20 evaluations."
+    ],
+    "eligible_checkpoints": {
+      "A": "strict minimum unweighted validation cross-entropy",
+      "B": "terminal parameter state after 14 successful epochs"
+    },
+    "scoring": {
+      "runs": 20,
+      "phase_policy": "shared.policies.test",
+      "execution": "shared.execution",
+      "batch_size": 32,
+      "shuffle": false,
+      "loader_seed": "(fitting seed + 2) modulo 2**32",
+      "objective": "unweighted",
+      "metrics": [
+        "unweighted_cross_entropy",
+        "accuracy_pct",
+        "macro_f1",
+        "balanced_accuracy"
+      ],
+      "per_class_metrics": [
+        "support",
+        "correct",
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "confusion_matrix": "true rows and predicted columns in frozen class order",
+      "undefined_class_metrics": "Use null for zero denominators and average defined class terms.",
+      "model_mode": "eval",
+      "gradients_enabled": false
+    },
+    "reporting": {
+      "report_all_runs": true,
+      "scope": "Compare complete fitting strategies within each architecture.",
+      "paired_difference": "B minus A",
+      "matched_seed_pairs_per_architecture": 5,
+      "paired_metrics": [
+        "unweighted_cross_entropy",
+        "accuracy_pct",
+        "macro_f1",
+        "balanced_accuracy",
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "accuracy_difference_unit": "percentage_points",
+      "descriptive_statistics": [
+        "n",
+        "mean",
+        "sample_sd",
+        "median",
+        "minimum",
+        "maximum"
+      ],
+      "undefined_pairs": "Use null when either metric is undefined and report the number of defined pairs.",
+      "fit_accounting": [
+        "completed_epochs",
+        "optimizer_updates",
+        "processed_observations",
+        "training_seconds",
+        "validation_seconds",
+        "total_fitting_seconds"
+      ]
+    },
+    "selection_commitment": "Neither final fitting strategy will be selected or adjusted based on its test results."
+  },
+  "implementation_plan": {
+    "8.6.7b.1": "Implement the fixed-budget configuration and fitting engine, actual successful optimizer-step accounting, constant learning rate, singleton handling and terminal parameter-only checkpoint.",
+    "8.6.7b.2": "Add versioned history and completion records, provenance and artifact validation, campaign locks, explicit retries and completed-attempt revalidation.",
+    "8.6.7b.3": "Implement protocol-aware checkpoint resolution, terminal-checkpoint evaluation compatibility and offline analysis without checkpoint loading.",
+    "8.6.7b.4": "Create production configurations and portable integration and regression tests, then run DGX verification and deterministic pilots.",
+    "backward_compatibility": [
+      "historical runners",
+      "corrected validation-controlled runners",
+      "all frozen model-selection evidence"
+    ]
+  },
+  "scientific_limitations": [
+    "The median update budget uses three confirmation seeds per architecture.",
+    "The same validation images informed checkpointing and model selection.",
+    "Similar optimizer-update counts do not establish equivalent optimization trajectories.",
+    "The singleton batch contributes one Adam update per complete epoch. Equal exposure does not imply equal gradient contribution.",
+    "The historical test split was previously used for the historical reproduction.",
+    "Acquisition-scene overlap and unresolved vessel-level leakage remain limitations.",
+    "Five final seeds describe fitting variability conditional on the same image-level split.",
+    "The study makes no formal equivalence, significance or unseen-scene generalization claims."
+  ]
+}
