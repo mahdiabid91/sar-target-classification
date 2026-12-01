@@ -60,7 +60,7 @@ def _describe(values, unit):
 
 def summarize(validated):
     """Use sample SD and retain each B-minus-A difference in the study seed order."""
-    test = validated.scope == "post_evaluation"
+    test = validated.scope != "fitting_only"
     group_units = FIT_UNITS | VALIDATION_TIMES | score_units("selected_validation")
     test_units = score_units("test", dict.fromkeys(CLASS_METRICS, "proportion"))
     paired_units = dict(FIT_UNITS)
@@ -261,7 +261,7 @@ def render_report(validated, groups, paired, figures):
             ),
         ),
     ]
-    if validated.scope == "post_evaluation":
+    if validated.scope != "fitting_only":
         lines.extend(
             (
                 "",

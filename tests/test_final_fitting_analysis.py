@@ -6,6 +6,8 @@ import os
 import shutil
 import statistics
 import subprocess
+import sys
+import time
 import weakref
 from collections import Counter
 from dataclasses import asdict, replace
@@ -17,6 +19,7 @@ import pytest
 import torch
 from test_corrected_experiment import _manifest, read_json, tiny_config, write_partition
 
+from sar_classification import _final_evaluation_evidence as evaluation_evidence
 from sar_classification import (
     campaign,
     campaign_corrected,
@@ -25,7 +28,9 @@ from sar_classification import (
 from sar_classification import (
     final_fitting_completion as completion,
 )
+from sar_classification import final_fitting_evaluation as authorized
 from sar_classification._campaign_artifacts import fingerprint, record_sha256
+from sar_classification._campaign_lock import campaign_lock
 from sar_classification.analysis import final_fitting, fixed_budget_campaign
 from sar_classification.analysis._portable_campaign import original_path
 from sar_classification.analysis.final_fitting_spec import (
@@ -34,7 +39,10 @@ from sar_classification.analysis.final_fitting_spec import (
     load_study,
 )
 from sar_classification.data import dataset, manifests
-from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
+from sar_classification.data.opensarship import (
+    OPENSARSHIP_CLASSES,
+    opensarship_class_label,
+)
 from sar_classification.models.cnn import TraditionalCNN
 from sar_classification.models.cnn_lstm import HybridCNNLSTM
 from sar_classification.training import (
@@ -1597,3 +1605,802 @@ def test_consistent_local_score_with_different_labels_fails_cross_campaign_check
         ValueError, match="Ordered test identifiers and true labels differ"
     ):
         load(matrix, paths, "post_evaluation")
+
+
+@pytest.fixture
+def evaluation_spec(matrix, completed_manifest, tmp_path, monkeypatch):
+    monkeypatch.setenv("OMP_NUM_THREADS", "2")
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    monkeypatch.delenv("SAR_DGX_IMAGE_ID", raising=False)
+    return authorized.EvaluationStudy(
+        matrix.study,
+        matrix.fitting,
+        matrix.preflight,
+        completed_manifest[0],
+        tmp_path / "evaluation_authorization.json",
+        matrix.repo,
+        True,
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "preflight",
+        "manifest",
+        "checkpoint",
+        "failed_test",
+        "runtime",
+        "revision",
+        "production",
+        "campaign",
+    ],
+)
+def test_authorization_closes_before_test_access(
+    matrix, evaluation_spec, tmp_path, monkeypatch, fault
+):
+    spec = evaluation_spec
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Test input accessed before eligibility checks completed")
+
+    monkeypatch.setattr(authorized, "verify_test_inputs", forbidden)
+    if fault == "preflight":
+        spec = replace(spec, preflight_path=None)
+    elif fault == "manifest":
+        record = read_json(spec.manifest_path)
+        record["tensor_validation"]["status"] = "unverified"
+        manifest = tmp_path / "unsealed.json"
+        write_json(manifest, record)
+        spec = replace(spec, manifest_path=manifest)
+    elif fault in {"checkpoint", "failed_test", "campaign"}:
+        roots = dict(spec.campaign_dirs)
+        roots["B", "C2"] = shutil.copytree(roots["B", "C2"], tmp_path / "altered")
+        root = roots["B", "C2"]
+        spec = replace(spec, campaign_dirs=roots)
+        if fault == "checkpoint":
+            _, attempt, _, _ = _terminal_attempt(root)
+            (root / attempt["checkpoint"]).unlink()
+        elif fault == "failed_test":
+            failed = read_json(root / "status.json")["runs"]["59"][0]
+            paths = root / failed["run_dir"] / "evaluation"
+            paths.mkdir(parents=True)
+            (paths / "evaluation.json").write_text("{}", encoding="utf-8")
+        else:
+            (root / "status.json").unlink()
+    elif fault == "runtime":
+        probe = evaluation_evidence._probe_runtime
+        monkeypatch.setattr(
+            evaluation_evidence,
+            "_probe_runtime",
+            lambda *args: probe(*args) | {"cpu_threads": 99},
+        )
+    elif fault == "revision":
+        monkeypatch.setattr(
+            evaluation_evidence, "_git_info", lambda: {"commit": None, "dirty": None}
+        )
+    else:
+        spec = replace(spec, allow_synthetic=False)
+    with pytest.raises((ValueError, FileNotFoundError)):
+        authorized.authorize(spec, matrix.bundle)
+    assert not spec.authorization_path.exists()
+
+
+def test_authorization_replays_tensor_validation(
+    matrix, evaluation_spec, tmp_path, monkeypatch
+):
+    roots = dict(evaluation_spec.campaign_dirs)
+    roots["B", "C2"] = shutil.copytree(roots["B", "C2"], tmp_path / "bad-tensors")
+    root = roots["B", "C2"]
+    status, attempt, run, summary = _terminal_attempt(root)
+    checkpoint = run / "terminal_model.pt"
+    state = torch.load(checkpoint, weights_only=True, map_location="cpu")
+    name = next(iter(state))
+    state[name] = state[name].to(torch.float64)
+    torch.save(state, checkpoint)
+    checkpoint_hash = fingerprint(checkpoint)
+    summary["terminal_checkpoint"].update(
+        sha256=checkpoint_hash, serialized_size_bytes=checkpoint.stat().st_size
+    )
+    summary["artifact_sha256"][checkpoint.name] = checkpoint_hash
+    attempt["artifact_sha256"][checkpoint.name] = checkpoint_hash
+    _save_terminal_evidence(root, status, attempt, run, summary)
+
+    # Re-seal the new fitting identity without running its restricted tensor check.
+    record = read_json(evaluation_spec.manifest_path)
+    validated = final_fitting.validate_study(
+        matrix.study, roots, **kwargs(matrix, "fitting_only")
+    )
+    record["fitting_identity"] = completion._fitting_identity(validated)
+    _seal_completion(record)
+    manifest_path = tmp_path / "resealed.json"
+    write_json(manifest_path, record)
+    spec = replace(evaluation_spec, campaign_dirs=roots, manifest_path=manifest_path)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Test input accessed with ineligible checkpoint tensors")
+
+    monkeypatch.setattr(authorized, "verify_test_inputs", forbidden)
+    with pytest.raises(ValueError, match="Incompatible checkpoint tensor"):
+        authorized.authorize(spec, matrix.bundle)
+    assert not spec.authorization_path.exists()
+
+
+def test_authorization_fingerprints_and_mutations(
+    matrix, evaluation_spec, tmp_path, monkeypatch
+):
+    record = authorized.authorize(evaluation_spec, matrix.bundle)
+    data = record["test_input"]
+    assert data["inventory_sha256"] == fingerprint(matrix.bundle / "inventory.json")
+    assert data["samples"] == data["tiff_count"] == 169
+    assert data["xml_count"] == 1
+    assert data["class_counts"] == [31, 105, 33]
+    expected_ids, expected_labels = [], []
+    manifest = matrix.bundle / data["manifest"]["path"]
+    for identifier in manifest.read_text(encoding="utf-8").split(","):
+        identifier = identifier.strip()
+        if identifier:
+            expected_ids.append(identifier)
+            expected_labels.append(
+                opensarship_class_label(identifier, matrix.bundle / "OpenSARShip")
+            )
+    assert data["ordered_identifiers"] == expected_ids
+    assert data["ordered_labels"] == expected_labels
+    assert expected_labels == [2] * 33 + [1] * 105 + [0] * 31
+    assert data["ordered_identifiers_sha256"] == digest(expected_ids)
+    assert data["ordered_identifier_labels_sha256"] == digest(
+        f"{identifier}\t{label}"
+        for identifier, label in zip(expected_ids, expected_labels, strict=True)
+    )
+    assert data["input_files_sha256"] == record_sha256(data["input_files"])
+    for name, entry in data["input_files"].items():
+        path = matrix.bundle / name
+        assert entry["bytes"] == len(path.read_bytes())
+        assert entry["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    prior = evaluation_spec.authorization_path.read_bytes()
+    with pytest.raises(FileExistsError, match="overwrite"):
+        authorized.authorize(evaluation_spec, matrix.bundle)
+    assert evaluation_spec.authorization_path.read_bytes() == prior
+    assert all(
+        not row["attempts"]
+        for row in authorized.status(evaluation_spec, tmp_path / "status.json")["runs"]
+    )
+    assert not (tmp_path / "status.json").exists()
+    assert not any(
+        path.name == "evaluation"
+        for root in matrix.fitting.values()
+        for path in root.rglob("*")
+    )
+
+    context = authorized._Evidence(evaluation_spec)
+    paths = [
+        next(
+            matrix.bundle / name
+            for name, entry in data["input_files"].items()
+            if entry["kind"] == kind
+        )
+        for kind in ("manifest", "tiff", "xml")
+    ] + [matrix.bundle / "inventory.json"]
+    for path in paths:
+        original = path.read_bytes()
+        times = path.stat()
+        try:
+            path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+            os.utime(path, ns=(times.st_atime_ns, times.st_mtime_ns))
+            assert path.stat().st_size == times.st_size
+            assert path.stat().st_mtime_ns == times.st_mtime_ns
+            with pytest.raises(ValueError, match="inventory|Invalid record|JSON"):
+                context.verify_inputs(matrix.bundle)
+        finally:
+            path.write_bytes(original)
+            os.utime(path, ns=(times.st_atime_ns, times.st_mtime_ns))
+    alternate = shutil.copytree(matrix.bundle, tmp_path / "substitute")
+    with pytest.raises(ValueError, match="original bundle"):
+        context.verify_inputs(alternate)
+
+    runtime_probe = evaluation_evidence._probe_runtime
+    with monkeypatch.context() as mp:
+        mp.setattr(
+            evaluation_evidence,
+            "_probe_runtime",
+            lambda *args: runtime_probe(*args) | {"cpu_threads": 4},
+        )
+        with pytest.raises(ValueError, match="runtime"):
+            authorized.run(
+                evaluation_spec,
+                matrix.bundle,
+                tmp_path / "status.json",
+                tmp_path / "attempts",
+            )
+    with monkeypatch.context() as mp:
+        mp.setattr(
+            evaluation_evidence,
+            "_git_info",
+            lambda: {"commit": "f" * 40, "dirty": False},
+        )
+        with pytest.raises(ValueError, match="runtime|revision"):
+            authorized.run(
+                evaluation_spec,
+                matrix.bundle,
+                tmp_path / "status.json",
+                tmp_path / "attempts",
+            )
+
+    forged = read_json(evaluation_spec.authorization_path)
+    forged["eligible_runs"].reverse()
+    del forged["authorization_sha256"]
+    forged["authorization_sha256"] = record_sha256(forged)
+    path = tmp_path / "resealed-authorization.json"
+    write_json(path, forged)
+    with pytest.raises(ValueError, match="binding"):
+        authorized.status(
+            replace(evaluation_spec, authorization_path=path), tmp_path / "status.json"
+        )
+
+
+@pytest.fixture(scope="module")
+def evaluated_study(matrix, completed_manifest, tmp_path_factory):
+    root = tmp_path_factory.mktemp("authorized-final-evaluation")
+    campaigns = {
+        key: shutil.copytree(path, root / "campaigns" / path.name)
+        for key, path in matrix.fitting.items()
+    }
+    spec = authorized.EvaluationStudy(
+        matrix.study,
+        campaigns,
+        matrix.preflight,
+        completed_manifest[0],
+        root / "evaluation_authorization.json",
+        matrix.repo,
+        True,
+    )
+    status_path, attempts = root / "evaluation_status.json", root / "attempts"
+    before = snapshot(campaigns.values())
+    manifest_bytes = spec.manifest_path.read_bytes()
+    first = "A:C2:59"
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("OMP_NUM_THREADS", "2")
+        mp.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        mp.delenv("SAR_DGX_IMAGE_ID", raising=False)
+        auth = authorized.authorize(spec, matrix.bundle)
+        authorization_bytes = spec.authorization_path.read_bytes()
+        assert not status_path.exists()
+        assert snapshot(campaigns.values()) == before
+        with pytest.raises(ValueError):
+            authorized.verify(spec, status_path)
+
+        def invoke(**kwargs):
+            return authorized.run(spec, matrix.bundle, status_path, attempts, **kwargs)
+
+        starter = authorized.start_trainer
+        with pytest.MonkeyPatch.context() as patch:
+
+            def failed_child(command, stdout, stderr, lock):
+                return starter(
+                    [
+                        sys.executable,
+                        "-c",
+                        "import sys; print('started'); sys.exit(23)",
+                    ],
+                    stdout,
+                    stderr,
+                    lock,
+                )
+
+            patch.setattr(authorized, "start_trainer", failed_child)
+            with pytest.raises(ValueError, match="subprocess returned 23"):
+                invoke()
+        failure = read_json(status_path)["runs"][0]["attempts"][0]
+        assert failure["status"] == "failed" and failure["returncode"] == 23
+        assert (attempts / failure["stdout"]).read_text().strip() == "started"
+        assert (attempts / failure["stderr"]).is_file()
+        with pytest.raises(ValueError, match="explicit retry"):
+            invoke()
+
+        # A supervisor interruption after genuine subprocess staging leaves the prior bytes intact.
+        output_validator = authorized._validate_output
+        with pytest.MonkeyPatch.context() as patch:
+
+            def stop_after_stage(evidence, row, stage, expected_hashes=None):
+                if stage.is_relative_to(attempts):
+                    assert {file.name for file in stage.iterdir()} == {
+                        "evaluation.json",
+                        "predictions.csv",
+                    }
+                    raise KeyboardInterrupt
+                return output_validator(evidence, row, stage, expected_hashes)
+
+            patch.setattr(authorized, "_validate_output", stop_after_stage)
+            with pytest.raises(KeyboardInterrupt):
+                invoke(retry=first)
+        second = read_json(status_path)["runs"][0]["attempts"][1]
+        staged = snapshot([attempts / second["stage"]])
+        assert len(staged) == 2 and second["status"] == "running"
+        with pytest.raises(ValueError, match="explicit retry"):
+            invoke()
+        assert (
+            read_json(status_path)["runs"][0]["attempts"][1]["status"] == "interrupted"
+        )
+
+        with pytest.MonkeyPatch.context() as patch:
+
+            def stop_before_publish(*args):
+                raise KeyboardInterrupt
+
+            patch.setattr(authorized, "publish_directory", stop_before_publish)
+            with pytest.raises(KeyboardInterrupt):
+                invoke(retry=first)
+        intent_attempt = read_json(status_path)["runs"][0]["attempts"][2]
+        intent = intent_attempt["publication_intent"]
+        assert intent_attempt["status"] == "running"
+        assert len(intent["artifact_sha256"]) == 2
+        with pytest.raises(ValueError, match="explicit recovery"):
+            invoke(retry=first)
+
+        # Publish successfully and simulate termination before recording it complete.
+        with pytest.MonkeyPatch.context() as patch:
+
+            def stop_after_publish(*args):
+                raise KeyboardInterrupt
+
+            patch.setattr(authorized, "complete_attempt", stop_after_publish)
+            with pytest.raises(KeyboardInterrupt):
+                invoke(recover=first)
+        row = read_json(status_path)["runs"][0]
+        canonical = campaigns["A", "C2"] / row["run_dir"]
+        assert all(
+            fingerprint(canonical / name) == digest
+            for name, digest in intent["artifact_sha256"].items()
+        )
+        with pytest.raises(ValueError, match="explicit recovery"):
+            invoke()
+        with pytest.raises(ValueError, match="incomplete"):
+            authorized.verify(spec, status_path)
+
+        registry = invoke(recover=first)
+        assert registry == read_json(status_path)
+        assert registry["runs"][0]["attempts"][-1]["recovery"]
+        assert (
+            registry["runs"][0]["attempts"][-1]["artifact_sha256"]
+            == intent["artifact_sha256"]
+        )
+        prior = status_path.read_bytes()
+        assert invoke() == registry
+        assert status_path.read_bytes() == prior
+        with pytest.raises(ValueError, match="first incomplete"):
+            invoke(retry=first)
+
+    assert snapshot([attempts / second["stage"]]) == staged
+    assert all(fingerprint(Path(path)) == digest for path, digest in before.items())
+    assert spec.authorization_path.read_bytes() == authorization_bytes
+    assert spec.manifest_path.read_bytes() == manifest_bytes
+    return SimpleNamespace(
+        root=root,
+        spec=spec,
+        authorization=auth,
+        registry=registry,
+        status=status_path,
+        attempts=attempts,
+        bundle=matrix.bundle,
+    )
+
+
+def test_authorized_execution_and_portable_offline_analysis(
+    evaluated_study, matrix, tmp_path, monkeypatch
+):
+    evaluated = evaluated_study
+    rows = evaluated.registry["runs"]
+    assert [(row["strategy"], row["candidate_id"], row["seed"]) for row in rows] == [
+        (*key, seed) for key in ARMS for seed in SEEDS
+    ]
+    assert [row["fitting_attempt"] for row in rows] == [1, 1, 1, 1, 3, 1, 1, 1]
+    portable = {}
+    for key, path in evaluated.spec.campaign_dirs.items():
+        portable[key] = shutil.copytree(path, tmp_path / "portable" / path.name)
+    spec = replace(evaluated.spec, campaign_dirs=portable)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail(
+            "Offline verification accessed original input, a checkpoint tensor or CUDA"
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(authorized, "verify_test_inputs", forbidden)
+        patch.setattr(authorized, "evaluator_identity", forbidden)
+        patch.setattr(authorized, "_verify_tensors", forbidden)
+        patch.setattr(authorized, "evaluate_corrected_experiment", forbidden)
+        patch.setattr(authorized, "evaluate_fixed_budget_experiment", forbidden)
+        patch.setattr(torch, "load", forbidden)
+        patch.setattr(torch.cuda, "is_available", forbidden)
+        patch.setattr(manifests, "read_manifest", forbidden)
+        patch.setattr(dataset.OpenSARShipDataset, "__getitem__", forbidden)
+        assert authorized.status(spec, evaluated.status) == evaluated.registry
+        verified = final_fitting.analyze(
+            spec.study_path,
+            portable,
+            tmp_path / "report",
+            scope="authorized",
+            preflight_path=spec.preflight_path,
+            git_root=spec.git_root,
+            allow_synthetic=True,
+            manifest_path=spec.manifest_path,
+            authorization_path=spec.authorization_path,
+            status_path=evaluated.status,
+        )
+    evidence = verified.provenance
+    assert evidence["verified_fitting_artifacts"] == 60
+    assert evidence["verified_evaluation_artifacts"] == 16
+    assert evidence["evaluation_registry"]["file_sha256"] == fingerprint(
+        evaluated.status
+    )
+    assert evidence["evaluation_authorization"]["file_sha256"] == fingerprint(
+        spec.authorization_path
+    )
+    reference = load(matrix, matrix.scored, "post_evaluation")
+    for key, scores in verified.evaluations.items():
+        for seed, score in scores.items():
+            earlier = reference.evaluations[key][seed]
+            assert score.ordered_predictions == earlier.ordered_predictions
+            assert score.metrics["unweighted_cross_entropy"] == pytest.approx(
+                earlier.metrics["unweighted_cross_entropy"]
+            )
+    all_scores = [
+        score for group in verified.evaluations.values() for score in group.values()
+    ]
+    assert len(all_scores) == 8
+    assert sum(len(score.ordered_predictions) for score in all_scores) == 1352
+    assert {score.artifact_schema_version for score in all_scores} == {1, 2}
+    for score, row, entry in zip(
+        all_scores,
+        rows,
+        evidence["evaluation_registry"]["registered_evaluations"],
+        strict=True,
+    ):
+        checkpoint = row["checkpoint"]
+        run = portable[row["strategy"], row["candidate_id"]] / row["run_dir"]
+        file = run / checkpoint["filename"]
+        assert file.stat().st_size == checkpoint["serialized_size_bytes"]
+        assert fingerprint(file) == checkpoint["sha256"]
+        assert (
+            fingerprint(run / "evaluation" / "predictions.csv")
+            == score.artifact_sha256[EVALUATION_FILES[1]]
+        )
+        assert (
+            row["attempts"][-1]["artifact_sha256"]
+            == entry["artifact_sha256"]
+            == score.artifact_sha256
+        )
+        assert score.test_input["class_counts"] == [31, 105, 33]
+        assert score.runtime["device"] == "cpu"
+        assert score.runtime["git"] == evaluated.authorization["evaluator"]["git"]
+        assert score.metrics["processed_samples"] == 169
+        assert score.metrics["cross_entropy_denominator"] == 169
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "duplicate", "binding", "history", "partial"]
+)
+def test_authorized_registry_rejects_invalid_histories(
+    evaluated_study, tmp_path, fault
+):
+    record = read_json(evaluated_study.status)
+    if fault == "missing":
+        record["runs"].pop()
+    elif fault == "duplicate":
+        record["runs"][1] = record["runs"][0]
+    elif fault == "binding":
+        record["authorization"]["file_sha256"] = "0" * 64
+    elif fault == "history":
+        record["runs"][0]["attempts"][1]["attempt"] = 1
+    else:
+        record["runs"][-1]["attempts"] = []
+    path = tmp_path / "status.json"
+    write_json(path, record)
+    with pytest.raises(ValueError, match="registry|attempt identity|incomplete"):
+        authorized.verify(evaluated_study.spec, path)
+
+
+@pytest.mark.parametrize(
+    "tamper", ["orphan", "predictions", "labels", "checkpoint", "extra"]
+)
+def test_authorized_resume_rejects_altered_campaigns(evaluated_study, tmp_path, tamper):
+    evaluated = evaluated_study
+    roots = dict(evaluated.spec.campaign_dirs)
+    key = ("A", "C2")
+    roots[key] = shutil.copytree(roots[key], tmp_path / "altered-a")
+    spec = replace(evaluated.spec, campaign_dirs=roots)
+    row = evaluated.registry["runs"][0]
+    run = roots[key] / row["run_dir"]
+    out = run / "evaluation"
+    status_path = evaluated.status
+    if tamper == "orphan":
+        status_path = tmp_path / "absent-registry.json"
+    elif tamper == "checkpoint":
+        checkpoint = run / row["checkpoint"]["filename"]
+        checkpoint.write_bytes(checkpoint.read_bytes() + b"x")
+    elif tamper == "extra":
+        (run / "unregistered-extra.json").write_text("{}", encoding="utf-8")
+    else:
+        path = out / "predictions.csv"
+        report = read_json(out / "evaluation.json")
+        with path.open(newline="", encoding="utf-8") as file:
+            csv_rows = list(csv.DictReader(file))
+        if tamper == "labels":
+            first = csv_rows[0]
+            other = next(row for row in csv_rows if row["target"] != first["target"])
+            first["target"], other["target"] = other["target"], first["target"]
+        else:
+            csv_rows[0]["prediction"] = str((int(csv_rows[0]["prediction"]) + 1) % 3)
+        _rebuild_classification(
+            [(row["identifier"], row["target"], row["prediction"]) for row in csv_rows],
+            report,
+        )
+        with path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(
+                file, fieldnames=("identifier", "target", "prediction")
+            )
+            writer.writeheader()
+            writer.writerows(csv_rows)
+        report["predictions_sha256"] = fingerprint(path)
+        report["input"]["ordered_identifier_labels_sha256"] = digest(
+            f"{row['identifier']}\t{row['target']}" for row in csv_rows
+        )
+        write_json(out / "evaluation.json", report)
+
+    with pytest.raises(
+        ValueError,
+        match="inventory|artifact|evaluation|fingerprint|targets|checkpoint|test split",
+    ):
+        authorized.run(spec, evaluated.bundle, status_path, evaluated.attempts)
+    with pytest.raises(ValueError):
+        authorized.verify(spec, status_path)
+
+
+def test_inherited_evaluation_lock_survives_supervisor_exit(
+    evaluation_spec, matrix, tmp_path
+):
+    authorized.authorize(evaluation_spec, matrix.bundle)
+    lock = authorized._Evidence(evaluation_spec).lock_path()
+    signal, release = tmp_path / "child-started", tmp_path / "release"
+    child_code = (
+        "import pathlib, sys, time\n"
+        "started, release = map(pathlib.Path, sys.argv[1:])\n"
+        "started.touch()\n"
+        "for _ in range(150):\n"
+        "    if release.exists(): break\n"
+        "    time.sleep(0.1)\n"
+    )
+    supervisor_code = (
+        "import pathlib, sys\n"
+        "from sar_classification._campaign_lock import campaign_lock, start_trainer\n"
+        "with campaign_lock(pathlib.Path(sys.argv[1])) as lock:\n"
+        "    child = start_trainer([sys.executable, '-c', sys.argv[2], *sys.argv[3:]], "
+        "sys.stdout, sys.stderr, lock)\n"
+        "    child.wait()\n"
+    )
+    supervisor = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            supervisor_code,
+            str(lock),
+            child_code,
+            str(signal),
+            str(release),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        until = time.monotonic() + 10
+        while (
+            not signal.exists()
+            and supervisor.poll() is None
+            and time.monotonic() < until
+        ):
+            time.sleep(0.05)
+        assert signal.exists()
+        supervisor.kill()
+        supervisor.wait(timeout=10)
+        copied_campaigns = dict(evaluation_spec.campaign_dirs)
+        copied_campaigns["A", "C2"] = shutil.copytree(
+            copied_campaigns["A", "C2"], tmp_path / "another-campaign-copy"
+        )
+        copied_authorization = tmp_path / "another-authorization.json"
+        shutil.copyfile(evaluation_spec.authorization_path, copied_authorization)
+        copy = replace(
+            evaluation_spec,
+            campaign_dirs=copied_campaigns,
+            authorization_path=copied_authorization,
+        )
+        with pytest.raises(ValueError, match="already active"):
+            authorized.run(
+                copy,
+                matrix.bundle,
+                tmp_path / "status.json",
+                tmp_path / "attempts",
+            )
+        assert not (tmp_path / "status.json").exists()
+    finally:
+        if supervisor.poll() is None:
+            supervisor.kill()
+            supervisor.wait(timeout=10)
+        release.touch()
+        until = time.monotonic() + 10
+        while True:
+            try:
+                with campaign_lock(lock):
+                    break
+            except ValueError:
+                if time.monotonic() >= until:
+                    raise
+                time.sleep(0.05)
+
+
+def test_authorized_staging_rechecks_test_bytes_after_scoring(
+    matrix, evaluation_spec, evaluated_study, tmp_path, monkeypatch
+):
+    spec = evaluation_spec
+    record = authorized.authorize(spec, matrix.bundle)
+    status_path, attempts = tmp_path / "status.json", tmp_path / "attempts"
+    job = "A:C2:59"
+
+    def run(**kwargs):
+        return authorized.run(spec, matrix.bundle, status_path, attempts, **kwargs)
+
+    def stop_before_scoring(*args):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(authorized, "start_trainer", stop_before_scoring)
+        with pytest.raises(KeyboardInterrupt):
+            run()
+    first = read_json(status_path)["runs"][0]["attempts"][0]
+    assert first["status"] == "running" and not (attempts / first["stage"]).exists()
+    with pytest.raises(ValueError, match="explicit retry"):
+        run()
+
+    eligible = record["eligible_runs"][0]
+    good = (
+        evaluated_study.spec.campaign_dirs["A", "C2"]
+        / eligible["run_dir"]
+        / "evaluation"
+    )
+    test = record["test_input"]
+    image = matrix.bundle / next(
+        name for name, entry in test["input_files"].items() if entry["kind"] == "tiff"
+    )
+    original = image.read_bytes()
+    times = image.stat()
+
+    def simulate_success(command, stdout, stderr, lock):
+        attempt = read_json(status_path)["runs"][0]["attempts"][1]
+        stage = attempts / attempt["stage"]
+        shutil.copytree(good, stage)
+        # Leave a persistent mutation after synthetic scoring and before publication.
+        image.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        os.utime(image, ns=(times.st_atime_ns, times.st_mtime_ns))
+        assert image.stat().st_size == times.st_size
+        assert image.stat().st_mtime_ns == times.st_mtime_ns
+        return SimpleNamespace(wait=lambda: 0, poll=lambda: 0)
+
+    try:
+        monkeypatch.setattr(authorized, "start_trainer", simulate_success)
+        with pytest.raises(ValueError, match="differs from bundle inventory"):
+            run(retry=job)
+    finally:
+        image.write_bytes(original)
+        os.utime(image, ns=(times.st_atime_ns, times.st_mtime_ns))
+    row = authorized.status(spec, status_path)["runs"][0]
+    failed = row["attempts"][1]
+    assert failed["status"] == "failed" and failed["returncode"] == 0
+    assert failed["publication_intent"] is None
+    assert (attempts / failed["stage"] / "predictions.csv").is_file()
+    assert not (spec.campaign_dirs["A", "C2"] / row["run_dir"] / "evaluation").exists()
+
+
+def test_evaluator_publication_cannot_replace_directory(tmp_path):
+    stage, destination = tmp_path / "stage", tmp_path / "evaluation"
+    stage.mkdir()
+    destination.mkdir()
+    (stage / "evaluation.json").write_text("staged", encoding="utf-8")
+    with pytest.raises(OSError):
+        authorized.publish_directory(stage, destination)
+    assert destination.is_dir() and not list(destination.iterdir())
+    assert (stage / "evaluation.json").read_text(encoding="utf-8") == "staged"
+
+
+def test_completion_validator_provenance_matches_committed_blob_representation():
+    revision = "ef871bf221915b55b68758119c11ef33d7b15122"
+    source = "training/runtime_records.py"
+    raw = subprocess.check_output(
+        ["git", "cat-file", "blob", f"{revision}:src/sar_classification/{source}"],
+        cwd=REPO,
+    )
+    git = {"commit": revision, "dirty": False}
+    for contents in (raw, raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")):
+        evaluation_evidence.verify_committed_sources(
+            REPO, git, {source: hashlib.sha256(contents).hexdigest()}, completion=True
+        )
+    with pytest.raises(ValueError, match="Source differs"):
+        evaluation_evidence.verify_committed_sources(
+            REPO, git, {source: "a" * 64}, completion=True
+        )
+
+
+def test_authorized_offline_replay_with_posix_original_paths(
+    matrix, evaluated_study, tmp_path, monkeypatch
+):
+    # Model the original POSIX path fields while preserving real checkpoint and prediction bytes.
+    fixture = SimpleNamespace(
+        **(vars(matrix) | {"scored": evaluated_study.spec.campaign_dirs})
+    )
+    campaigns, preflight = posix_execution_copy(fixture, tmp_path, scored=True)
+    spec = replace(
+        evaluated_study.spec,
+        campaign_dirs=campaigns,
+        preflight_path=preflight,
+        manifest_path=tmp_path / "manifest.json",
+        authorization_path=tmp_path / "authorization.json",
+    )
+    auth = read_json(evaluated_study.spec.authorization_path)
+    validated = authorized.validate_study(
+        spec.study_path,
+        campaigns,
+        scope="post_evaluation",
+        preflight_path=preflight,
+        git_root=spec.git_root,
+        allow_synthetic=True,
+        _evaluator_runtime=auth["evaluator"]["runtime"],
+    )
+    manifest = read_json(evaluated_study.spec.manifest_path)
+    fitting = manifest["fitting_identity"] = completion._fitting_identity(validated)
+    _seal_completion(manifest)
+    write_json(spec.manifest_path, manifest)
+    auth.update(
+        evaluation_evidence.authorization_binding(
+            validated.study,
+            manifest,
+            fingerprint(spec.manifest_path),
+            fingerprint(preflight),
+        )
+    )
+    auth["test_input"].update(
+        fitting["preflight"]["original_input_roots"], bundle_root="/bundle"
+    )
+    auth["evaluator"]["python_executable"] = "/usr/local/bin/python"
+    del auth["authorization_sha256"]
+    auth["authorization_sha256"] = record_sha256(auth)
+    write_json(spec.authorization_path, auth)
+    progress = read_json(evaluated_study.status)
+    progress["authorization"].update(
+        file_sha256=fingerprint(spec.authorization_path),
+        authorization_sha256=auth["authorization_sha256"],
+    )
+    progress["original_attempts_directory"] = "/output/final/attempts"
+    for row, expected in zip(progress["runs"], auth["eligible_runs"], strict=True):
+        row.update(expected)
+        attempt = row["attempts"][-1]
+        base = campaigns[row["strategy"], row["candidate_id"]] / row["run_dir"]
+        hashes = {name: fingerprint(base / name) for name in EVALUATION_FILES}
+        attempt["publication_intent"]["artifact_sha256"] = hashes
+        attempt["artifact_sha256"] = hashes
+    path = tmp_path / "evaluation_status.json"
+    write_json(path, progress)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Portable authorized verification used original execution data")
+
+    monkeypatch.setattr(authorized, "verify_test_inputs", forbidden)
+    monkeypatch.setattr(torch, "load", forbidden)
+    monkeypatch.setattr(torch.cuda, "is_available", forbidden)
+    verified = authorized.verify(spec, path)
+    assert verified.provenance["test"]["input"]["dataset_root"] == "/bundle/OpenSARShip"
+    assert (
+        verified.provenance["evaluation_authorization"]["evaluator"][
+            "python_executable"
+        ]
+        == "/usr/local/bin/python"
+    )
+    assert verified.groups["B", "L0"][59]["original_output_dir"].startswith("/output/")
+    assert verified.provenance["verified_evaluation_artifacts"] == 16

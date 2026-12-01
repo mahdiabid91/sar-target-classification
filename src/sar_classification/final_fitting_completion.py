@@ -225,7 +225,7 @@ def _evidence_files(study_path, preflight_path):
     return files
 
 
-def _recheck_snapshot(fitting, roots, evidence_files):
+def _recheck_snapshot(fitting, roots, evidence_files, *, evaluation_runs=None):
     for path, digest in evidence_files.items():
         require(
             fingerprint(required_file(path.parent, path.name)) == digest,
@@ -233,15 +233,27 @@ def _recheck_snapshot(fitting, roots, evidence_files):
         )
     for campaign in fitting["campaigns"]:
         root = local_directory(roots[campaign["strategy"], campaign["candidate_id"]])
-        evaluation_directories(root, None, "fitting_only")
+        allowed = (
+            None
+            if evaluation_runs is None
+            else evaluation_runs[campaign["strategy"], campaign["candidate_id"]]
+        )
+        selected = {run["seed"]: run for run in campaign["runs"]}
+        evaluation_directories(root, selected, "fitting_only", evaluation_runs=allowed)
         for run in campaign["runs"]:
             path, hashes = root / run["run_dir"], run["artifact_sha256"]
             verify_fitting_identity(path, hashes)
+            has_evaluation = run["run_dir"] in (allowed or ())
             if campaign["strategy"] == "A":
-                _corrected_inventory(path, hashes, "fitting_only")
+                _corrected_inventory(
+                    path,
+                    hashes,
+                    "post_evaluation" if has_evaluation else "fitting_only",
+                )
             else:
                 require(
-                    {file.name for file in path.iterdir()} == hashes.keys(),
+                    {file.name for file in path.iterdir()}
+                    == hashes.keys() | ({"evaluation"} if has_evaluation else set()),
                     "Fixed-budget fitting inventory changed during completion validation",
                 )
     for campaign in fitting["campaigns"]:
@@ -347,6 +359,16 @@ def _check_destination(destination, fitting, roots, evidence_files):
     )
 
 
+def _publish_new_record(destination, record, recheck):
+    # Stage beside the destination so the hard link is on the same filesystem.
+    with TemporaryDirectory(dir=destination.parent) as temporary:
+        staged = Path(temporary) / "record.json"
+        write_json(staged, record)
+        recheck()
+        _output_path(destination)
+        os.link(staged, destination)
+
+
 def publish_completion_manifest(
     study_path,
     campaign_dirs,
@@ -375,13 +397,9 @@ def publish_completion_manifest(
     fitting = _fitting_identity(validated)
     _check_destination(destination, fitting, roots, files)
     record = _completion_payload(validated.study, fitting, roots)
-    # Stage beside the destination so the hard link is on the same filesystem.
-    with TemporaryDirectory(dir=destination.parent) as temporary:
-        staged = Path(temporary) / "manifest.json"
-        write_json(staged, record)
-        _recheck_snapshot(fitting, roots, files)
-        _output_path(destination)
-        os.link(staged, destination)
+    _publish_new_record(
+        destination, record, lambda: _recheck_snapshot(fitting, roots, files)
+    )
     return record
 
 

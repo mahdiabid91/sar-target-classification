@@ -4,15 +4,17 @@ import argparse
 import sys
 from pathlib import Path
 
+from .. import final_fitting_evaluation as authorized_evaluation
 from .._campaign_artifacts import fingerprint
 from ..campaign import _ARTIFACT_ERRORS
 from ..training.checkpoint import new_directory, write_json
+from ..training.corrected_artifacts import require
 from ..training.runtime import _git_info
 from ._portable_campaign import SCOPES, local_directory
 from .ablation import _write_csv
 from .ablation_provenance import _REPO
 from .final_fitting_results import flatten_run, render_report, summarize
-from .final_fitting_validation import validate_study
+from .final_fitting_validation import validate_study as _validate_study
 from .model_selection import _output_path
 
 _SOURCE = (
@@ -38,6 +40,51 @@ _SOURCE = (
 )
 
 
+def validate_study(
+    study_path,
+    campaign_dirs,
+    *,
+    scope,
+    preflight_path,
+    git_root=_REPO,
+    allow_synthetic=False,
+    manifest_path=None,
+    authorization_path=None,
+    status_path=None,
+):
+    """Validate either ordinary fitting evidence or a complete authorized study."""
+    paths = (manifest_path, authorization_path, status_path)
+    if scope == "authorized":
+        require(
+            all(path is not None for path in paths),
+            "Authorized analysis requires manifest, authorization and status",
+        )
+        return authorized_evaluation.verify(
+            authorized_evaluation.EvaluationStudy(
+                study_path,
+                campaign_dirs,
+                preflight_path,
+                manifest_path,
+                authorization_path,
+                git_root,
+                allow_synthetic,
+            ),
+            status_path,
+        )
+    require(
+        all(path is None for path in paths),
+        "Authorization evidence requires the authorized analysis scope",
+    )
+    return _validate_study(
+        study_path,
+        campaign_dirs,
+        scope=scope,
+        preflight_path=preflight_path,
+        git_root=git_root,
+        allow_synthetic=allow_synthetic,
+    )
+
+
 def analyze(
     study_path,
     campaign_dirs,
@@ -48,12 +95,21 @@ def analyze(
     figures=False,
     git_root=_REPO,
     allow_synthetic=False,
+    manifest_path=None,
+    authorization_path=None,
+    status_path=None,
 ):
     """Validate the entire study before creating any analysis outputs."""
     protected = [local_directory(path) for path in campaign_dirs.values()]
     protected.extend(
         Path(path).resolve()
-        for path in (study_path, preflight_path)
+        for path in (
+            study_path,
+            preflight_path,
+            manifest_path,
+            authorization_path,
+            status_path,
+        )
         if path is not None
     )
     destination = _output_path(output_dir, protected)
@@ -64,13 +120,29 @@ def analyze(
         preflight_path=preflight_path,
         git_root=git_root,
         allow_synthetic=allow_synthetic,
+        manifest_path=manifest_path,
+        authorization_path=authorization_path,
+        status_path=status_path,
+    )
+    require(
+        scope != "post_evaluation" or not validated.study.production,
+        "Production final-study reporting requires --scope authorized",
     )
     groups, pairs, paired = summarize(validated)
     runs = [run for group in validated.groups.values() for run in group.values()]
-    csv_runs = [flatten_run(run, test=scope == "post_evaluation") for run in runs]
+    csv_runs = [flatten_run(run, test=scope != "fitting_only") for run in runs]
     report = render_report(validated, groups, paired, figures)
     source = Path(__file__).resolve().parents[1]
     code = [*_SOURCE]
+    if scope == "authorized":
+        code.extend(
+            (
+                "_final_evaluation_evidence.py",
+                "_final_evaluation_registry.py",
+                "final_fitting_completion.py",
+                "final_fitting_evaluation.py",
+            )
+        )
     if figures:
         from .final_fitting_figures import generate_figures
 
@@ -115,7 +187,10 @@ def main(argv=None):
     parser.add_argument(
         "--campaign", required=True, action="append", metavar="STRATEGY:CANDIDATE=PATH"
     )
-    parser.add_argument("--scope", required=True, choices=SCOPES)
+    parser.add_argument("--scope", required=True, choices=(*SCOPES, "authorized"))
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--authorization", type=Path)
+    parser.add_argument("--status", type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--git-root", type=Path, default=_REPO)
     parser.add_argument("--figures", action="store_true")
@@ -142,6 +217,9 @@ def main(argv=None):
             figures=args.figures,
             git_root=args.git_root,
             allow_synthetic=args.synthetic,
+            manifest_path=args.manifest,
+            authorization_path=args.authorization,
+            status_path=args.status,
         )
     except _ARTIFACT_ERRORS as exc:
         print(f"Final fitting analysis error: {exc}", file=sys.stderr)

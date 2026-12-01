@@ -419,7 +419,14 @@ def train_corrected_experiment(config, dataset_root, archive_root):
 
 
 def evaluate_corrected_experiment(
-    run, dataset_root, archive_root, *, device=None, workers=None
+    run,
+    dataset_root,
+    archive_root,
+    *,
+    device=None,
+    workers=None,
+    output_dir=None,
+    recorded_hashes=None,
 ):
     run = Path(run).resolve()
     if any(
@@ -427,7 +434,9 @@ def evaluate_corrected_experiment(
         for root in (dataset_root, archive_root)
     ):
         raise ValueError("Run directory is inside a read-only input root")
-    checkpoint = resolve_checkpoint(run, expected_mode="corrected")
+    checkpoint = resolve_checkpoint(
+        run, expected_mode="corrected", recorded_hashes=recorded_hashes
+    )
     config, selected = checkpoint.config, checkpoint.checkpoint_record
     policy = config.execution_policy("test")
     if policy.batch_tail == "skip":
@@ -439,7 +448,7 @@ def evaluate_corrected_experiment(
     }
     settings = replace(config.execution, **overrides)
     config = replace(config, execution=settings)
-    output = run / "evaluation"
+    output = run / "evaluation" if output_dir is None else Path(output_dir)
     if output.is_symlink():
         raise FileExistsError(f"Evaluation directory already exists: {output}")
     out = new_directory(output, dataset_root, archive_root)

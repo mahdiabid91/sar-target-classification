@@ -42,20 +42,24 @@ class ValidatedFinalFittingStudy:
     artifacts: tuple
 
 
-def _corrected(root, paths, git_root, scope):
+def _corrected(root, paths, git_root, scope, evaluation_runs):
     completed, config = corrected_campaign.load_completed_campaign(root)
     frozen = completed.specification
     registry = completed_registry(
         completed.status, frozen["seeds"], frozen, config, CHECKPOINT_NAME
     )
-    evaluation_directories(root, registry, scope)
+    evaluation_directories(root, registry, scope, evaluation_runs=evaluation_runs)
     blobs = verify_configuration(git_root, paths, frozen, fixed_budget=False)
     return completed, config, blobs, registry
 
 
-def _fixed_budget(root, paths, git_root, scope):
+def _fixed_budget(root, paths, git_root, scope, evaluation_runs):
     completed = fixed_budget_campaign.load_completed_campaign(
-        root, configuration_paths=paths, git_root=git_root, scope=scope
+        root,
+        configuration_paths=paths,
+        git_root=git_root,
+        scope=scope,
+        evaluation_runs=evaluation_runs,
     )
     metadata = completed.metadata
     registry = {seed: metadata.status["runs"][str(seed)][-1] for seed in metadata.seeds}
@@ -232,7 +236,7 @@ def _run_record(strategy, candidate, name, frozen, entry, config, checked, evalu
     }
 
 
-def _verify_test(study, evidence, fitting, evaluation):
+def _verify_test(study, evidence, fitting, evaluation, evaluator_runtime):
     match_fields(
         evaluation.test_input,
         study.test_partition
@@ -251,13 +255,16 @@ def _verify_test(study, evidence, fitting, evaluation):
         == study.record["final_evaluation_and_reporting"]["scoring"]["batch_size"],
         "Evaluation differs from the frozen scoring policy",
     )
-    expected = {
-        key: value for key, value in fitting["environment"].items() if key != "git"
-    }
+    expected = evaluator_runtime
+    if expected is None:
+        expected = {
+            key: value for key, value in fitting["environment"].items() if key != "git"
+        }
     match_fields(evaluation.runtime, expected, "study scoring runtime")
     git = evaluation.runtime["git"]
     require(
-        git["commit"] is not None and git["dirty"] is False,
+        evaluator_runtime is not None
+        or (git["commit"] is not None and git["dirty"] is False),
         "Scoring requires a recorded clean evaluator revision",
     )
     identities = tuple(
@@ -275,6 +282,8 @@ def validate_study(
     preflight_path,
     git_root=_REPO,
     allow_synthetic=False,
+    _evaluation_runs=None,
+    _evaluator_runtime=None,
 ):
     """Validate all registered fitting and (optionally) evaluation records offline.
 
@@ -282,6 +291,10 @@ def validate_study(
     normalized runs, evaluation rows and hashes for independent downstream registration.
     """
     require(scope in SCOPES, f"Unsupported analysis scope: {scope}")
+    require(
+        _evaluation_runs is None or scope == "fitting_only",
+        "Invalid intermediate scope",
+    )
     git_root = Path(git_root).resolve()
     study = load_study(study_path, git_root=git_root, allow_synthetic=allow_synthetic)
     evidence = read_preflight(preflight_path, study)
@@ -306,14 +319,19 @@ def validate_study(
     for strategy, candidate in study.matrix:
         root = roots[strategy, candidate]
         key = f"{strategy}:{candidate}"
+        evaluation_runs = (
+            None if _evaluation_runs is None else _evaluation_runs[strategy, candidate]
+        )
         paths = evidence["configuration_paths"][key]
         try:
             if strategy == "A":
-                meta, config, blobs, registry = _corrected(root, paths, git_root, scope)
+                meta, config, blobs, registry = _corrected(
+                    root, paths, git_root, scope, evaluation_runs
+                )
                 attempts = meta.attempts
             else:
                 meta, config, blobs, registry, attempts = _fixed_budget(
-                    root, paths, git_root, scope
+                    root, paths, git_root, scope, evaluation_runs
                 )
             frozen = meta.specification
             provenance = _verify_campaign(study, evidence, strategy, candidate, frozen)
@@ -352,7 +370,13 @@ def validate_study(
                 hashes = entry["artifact_sha256"]
                 verify_fitting_identity(run, hashes)
                 if strategy == "A":
-                    _corrected_inventory(run, hashes, scope)
+                    _corrected_inventory(
+                        run,
+                        hashes,
+                        "post_evaluation"
+                        if entry["run_dir"] in (evaluation_runs or ())
+                        else scope,
+                    )
                 score = None
                 if scope == "post_evaluation":
                     score = (
@@ -362,7 +386,9 @@ def validate_study(
                         if strategy == "A"
                         else normalize_fixed_budget_evaluation(run, checked)
                     )
-                    test_identity = _verify_test(study, evidence, provenance, score)
+                    test_identity = _verify_test(
+                        study, evidence, provenance, score, _evaluator_runtime
+                    )
                     if test_reference is None:
                         test_reference = test_identity
                     require(

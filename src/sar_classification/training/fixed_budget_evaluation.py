@@ -23,7 +23,7 @@ from .evaluation_artifacts import (
 from .runtime import configure_execution, corrected_environment
 
 
-def _publish(out, config, checkpoint, report, identifiers, result):
+def _publish(out, run, config, checkpoint, report, identifiers, result):
     # Reserve the name exclusively, then publish the completion record last.
     out.mkdir()
     completion = out / EVALUATION_FILENAME
@@ -42,7 +42,7 @@ def _publish(out, config, checkpoint, report, identifiers, result):
             )
             (stage / PREDICTIONS_FILENAME).rename(predictions)
             (stage / EVALUATION_FILENAME).rename(pending)
-        verify_fitting_identity(out.parent, hashes)
+        verify_fitting_identity(run, hashes)
         pending.replace(completion)
     except BaseException:
         if out.resolve() == out:
@@ -55,7 +55,15 @@ def _publish(out, config, checkpoint, report, identifiers, result):
 
 
 def evaluate_fixed_budget_experiment(
-    run, dataset_root, archive_root, *, device=None, workers=None, batch_size=32
+    run,
+    dataset_root,
+    archive_root,
+    *,
+    device=None,
+    workers=None,
+    batch_size=32,
+    output_dir=None,
+    recorded_hashes=None,
 ):
     """Score one eligible terminal checkpoint on the supplied test partition.
 
@@ -74,10 +82,24 @@ def evaluate_fixed_budget_experiment(
         ),
         "Run directory is inside a read-only input root",
     )
-    out = run / EVALUATION_DIRECTORY
+    out = (
+        run / EVALUATION_DIRECTORY
+        if output_dir is None
+        else Path(os.path.abspath(output_dir))
+    )
     if out.exists() or out.is_symlink():
         raise FileExistsError(f"Evaluation directory already exists: {out}")
-    checkpoint = resolve_checkpoint(run, expected_mode="fixed_budget")
+    require(
+        out.resolve() == out
+        and not any(
+            out.is_relative_to(Path(root).resolve())
+            for root in (dataset_root, archive_root)
+        ),
+        "Unsafe evaluation output directory",
+    )
+    checkpoint = resolve_checkpoint(
+        run, expected_mode="fixed_budget", recorded_hashes=recorded_hashes
+    )
     fitting = checkpoint.config
     overrides = {"device": device, "workers": workers}
     settings = evaluation_execution(fitting, overrides)
@@ -114,5 +136,5 @@ def evaluate_fixed_budget_experiment(
             settings, selected_device, checkpoint.dtype
         ),
     }
-    _publish(out, fitting, checkpoint, report, dataset.identifiers, result)
+    _publish(out, run, fitting, checkpoint, report, dataset.identifiers, result)
     return report

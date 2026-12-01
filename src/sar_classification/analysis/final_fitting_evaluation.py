@@ -49,6 +49,7 @@ class TestEvaluation:
     fitting_artifact_sha256: dict
     artifact_schema_version: int
     batch_size: int
+    requested_overrides: dict | None = None
 
 
 def _normalized(out, report, hashes, fitting_hashes, batch_size):
@@ -77,10 +78,13 @@ def _normalized(out, report, hashes, fitting_hashes, batch_size):
         fitting_artifact_sha256=fitting_hashes,
         artifact_schema_version=report["artifact_schema_version"],
         batch_size=batch_size,
+        requested_overrides=report.get("requested_overrides"),
     )
 
 
-def validate_corrected_test_evaluation(run, config, checked, *, fitting_hashes):
+def validate_corrected_test_evaluation(
+    run, config, checked, *, fitting_hashes, output_dir=None
+):
     """Validate schema-v1 scoring against an independently registered fitting run.
 
     The legacy schema records effective settings and runtime requests, while
@@ -96,7 +100,9 @@ def validate_corrected_test_evaluation(run, config, checked, *, fitting_hashes):
         and selected["sha256"] == fitting_hashes[CHECKPOINT_NAME],
         "Corrected test scoring requires the registered validation-selected checkpoint",
     )
-    out = local_directory(run / EVALUATION_DIRECTORY)
+    out = local_directory(
+        run / EVALUATION_DIRECTORY if output_dir is None else output_dir
+    )
     require(
         {path.name for path in out.iterdir()}
         == {EVALUATION_FILENAME, PREDICTIONS_FILENAME},
@@ -164,11 +170,11 @@ def validate_corrected_test_evaluation(run, config, checked, *, fitting_hashes):
     return normalized
 
 
-def normalize_fixed_budget_evaluation(run, checked):
+def normalize_fixed_budget_evaluation(run, checked, *, output_dir=None):
     """Normalize the evaluation returned by the post-evaluation fitting validator."""
     report = checked["evaluation"]
     return _normalized(
-        run / EVALUATION_DIRECTORY,
+        run / EVALUATION_DIRECTORY if output_dir is None else output_dir,
         report,
         checked["evaluation_artifact_sha256"],
         checked["artifact_sha256"],

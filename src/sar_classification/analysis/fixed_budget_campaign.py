@@ -71,7 +71,12 @@ def _read_attempt(root, entry, metadata, scope):
 
 
 def load_completed_campaign(
-    campaign_dir, *, configuration_paths, git_root=_REPO, scope="fitting_only"
+    campaign_dir,
+    *,
+    configuration_paths,
+    git_root=_REPO,
+    scope="fitting_only",
+    evaluation_runs=None,
 ):
     """Read completed attempts in spec seed order and retain the full status history.
 
@@ -91,10 +96,16 @@ def load_completed_campaign(
     blobs = verify_configuration(
         Path(git_root).resolve(), configuration_paths, frozen, fixed_budget=True
     )
-    evaluation_directories(root, selected, scope)
-    run_scope = "post_evaluation" if scope == "post_evaluation" else "fitting"
+    evaluation_directories(root, selected, scope, evaluation_runs=evaluation_runs)
     attempts = {
-        seed: _read_attempt(root, entry, metadata, run_scope)
+        seed: _read_attempt(
+            root,
+            entry,
+            metadata,
+            "post_evaluation"
+            if scope == "post_evaluation" or entry["run_dir"] in (evaluation_runs or ())
+            else "fitting",
+        )
         for seed, entry in selected.items()
     }
     recheck_metadata(root, metadata.specification_sha256, metadata.status_sha256)

@@ -105,7 +105,7 @@ def generate_figures(directory, validated, pairs):
             1,
         ),
     ]
-    if validated.scope == "post_evaluation":
+    if validated.scope != "fitting_only":
         panels.extend(
             (
                 ("test_performance", _TEST, "Test performance by seed", 2, 2),
@@ -133,7 +133,7 @@ def generate_figures(directory, validated, pairs):
                 name,
                 _group_figure(validated, fields, title, columns=columns, rows=rows),
             )
-        if validated.scope == "post_evaluation":
+        if validated.scope != "fitting_only":
             yield "matched_test_differences", _paired_figure(pairs)
 
     with rc_context({**_STYLE, "svg.hashsalt": "final-fitting"}):

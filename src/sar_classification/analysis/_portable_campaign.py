@@ -246,7 +246,7 @@ def _git_path(value):
     return path
 
 
-def evaluation_directories(root, selected, scope):
+def evaluation_directories(root, selected, scope, *, evaluation_runs=None):
     """Check all explicit scoring paths, including those under excluded attempts."""
     require(scope in SCOPES, f"Unsupported analysis scope: {scope}")
     markers = {
@@ -264,6 +264,13 @@ def evaluation_directories(root, selected, scope):
         if scope == "post_evaluation"
         else set()
     )
+    if evaluation_runs is not None:
+        require(
+            scope == "fitting_only"
+            and evaluation_runs <= {entry["run_dir"] for entry in selected.values()},
+            "Invalid authorized evaluation inventory",
+        )
+        expected = {f"{run}/evaluation" for run in evaluation_runs}
     observed = set()
     for directory, children, files in os.walk(root, onerror=_walk_error):
         parent = Path(directory)

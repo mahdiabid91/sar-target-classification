@@ -35,7 +35,12 @@ directory identity recorded in the campaign specification.
   artifacts anywhere in the campaign trees.
 - `post_evaluation` requires a completed evaluation and ordered prediction CSV
   for every eligible attempt. It rejects missing, partial and extra evaluation
-  artifacts, including evaluations under prior attempts.
+  artifacts, including evaluations under prior attempts. This generic scope
+  supports internally validated replay and synthetic tests.
+- `authorized` is required for production test reporting. Supply
+  `--manifest`, `--authorization` and `--status` with the independent
+  completion manifest, immutable evaluation authorization and complete
+  evaluation registry. [Authorized offline reporting](opensarship_final_evaluation.md#offline-production-reporting)
 - `--git-root` identifies the local repository containing the original Git
   objects. It defaults to the analysis checkout.
 - `--figures` uses the existing optional analysis dependency. Omit it for
@@ -173,7 +178,7 @@ logits. File identities and agreement across campaigns provide integrity and
 internal consistency evidence. Authentic inference and independent test-input
 identity require separate evidence.
 
-The subsequent final evaluation gate must publish an immutable fitting
-completion manifest, authorize scoring after tensor validation, register
-independent test-input bytes and order, and register evaluation artifact hashes.
-Evaluation locking and interruption recovery are also deferred.
+Authorized analysis independently checks the registered artifact hashes and
+every ordered prediction identifier and label against the trusted authorization
+and registry. The analysis provenance includes both evidence fingerprints.
+[Final evaluation authorization and recovery](opensarship_final_evaluation.md)

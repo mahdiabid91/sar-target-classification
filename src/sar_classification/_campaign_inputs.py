@@ -35,14 +35,23 @@ def input_file_record(bundle, relative, kind, *, read_bytes=False):
     }, None
 
 
-def input_files(bundle):
+def input_files(bundle, *, expected_inventory_sha256=None):
     """Return inventory identity, a file mapping and its on-demand verifier."""
     path = inventory_path(bundle)
     records = inventory_hash = None
+    require(
+        expected_inventory_sha256 is None or path is not None,
+        "Missing original bundle inventory",
+    )
     if path is not None:
         contents = path.read_bytes()
-        data = decode_record(contents.decode("utf-8"))
         inventory_hash = sha256(contents).hexdigest()
+        require(
+            expected_inventory_sha256 is None
+            or inventory_hash == expected_inventory_sha256,
+            "Bundle inventory differs from fitting",
+        )
+        data = decode_record(contents.decode("utf-8"))
         require(
             data.keys() == {"files"} and isinstance(data["files"], list),
             "Invalid bundle inventory",
