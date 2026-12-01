@@ -5,6 +5,7 @@ import os
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
+from threading import Lock
 
 import torch
 
@@ -15,11 +16,19 @@ from .config import CorrectedExperiment
 from .corrected_artifacts import (
     ARTIFACT_SCHEMA_VERSION as CORRECTED_ARTIFACT_SCHEMA_VERSION,
 )
-from .corrected_artifacts import CHECKPOINT_NAME, read_record, require, required_file
+from .corrected_artifacts import (
+    CHECKPOINT_NAME,
+    read_record,
+    require,
+    required_file,
+    same_record,
+)
 from .corrected_validation import validate_corrected_checkpoint_run
 from .fixed_budget_artifacts import TERMINAL_CHECKPOINT_NAME, validate_fixed_budget_run
 from .fixed_budget_config import FixedBudgetConfig, parse_fixed_budget_config
 from .precision import model_dtype, resolve_dtype
+
+_MODEL_CONSTRUCTION_LOCK = Lock()
 
 
 @dataclass(frozen=True)
@@ -44,19 +53,23 @@ def verify_fitting_identity(run, hashes):
     for name, digest in hashes.items():
         require(
             fingerprint(required_file(run, name)) == digest,
-            f"Fitting artifact changed during evaluation: {name}",
+            f"Fitting artifact changed: {name}",
         )
 
 
 def _restore(path, config, dtype, digest, size):
     # Deserialize the bytes we fingerprinted, even if the path is later replaced.
-    with path.open("rb") as stream:
+    with required_file(path.parent, path.name).open("rb") as stream:
         payload = stream.read(size + 1)
     require(
         len(payload) == size and hashlib.sha256(payload).hexdigest() == digest,
         "Checkpoint bytes changed during resolution",
     )
-    with torch.random.fork_rng(devices=[]), torch.device("cpu"):
+    with (
+        _MODEL_CONSTRUCTION_LOCK,
+        torch.random.fork_rng(devices=[]),
+        torch.device("cpu"),
+    ):
         model = config.model.build(dtype=dtype)
     require(
         model_dtype(model) == dtype, "Actual model dtype differs from execution.dtype"
@@ -65,11 +78,13 @@ def _restore(path, config, dtype, digest, size):
     return model
 
 
-def resolve_checkpoint(run, *, expected_mode=None, tensors=True):
+def resolve_checkpoint(run, *, expected_mode=None, tensors=True, recorded_hashes=None):
     """Check fitting eligibility and optionally restore an exact, finite CPU state.
 
     With tensors=False only the fitting records, file identities and model metadata
     are checked. Neither mode grants final-study evaluation authorization.
+    When supplied, independently registered fitting hashes must match before any
+    deserialization.
     """
     run = Path(os.path.abspath(run))
     require(
@@ -121,6 +136,11 @@ def resolve_checkpoint(run, *, expected_mode=None, tensors=True):
 
     hashes = checked["artifact_sha256"]
     actual, registered = hashes[path.name], checkpoint["sha256"]
+    if recorded_hashes is not None:
+        require(
+            same_record(hashes, recorded_hashes) and actual == registered,
+            "Resolved fitting artifacts disagree with the independent registry",
+        )
     dtype = resolve_dtype(config.execution.dtype)
     model = _restore(path, config, dtype, actual, size) if tensors else None
     return ResolvedCheckpoint(

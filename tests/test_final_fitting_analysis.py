@@ -2,11 +2,14 @@
 
 import csv
 import hashlib
+import os
 import shutil
 import statistics
 import subprocess
+import weakref
 from collections import Counter
 from dataclasses import asdict, replace
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,7 +17,14 @@ import pytest
 import torch
 from test_corrected_experiment import _manifest, read_json, tiny_config, write_partition
 
-from sar_classification import campaign, campaign_corrected, campaign_fixed_budget
+from sar_classification import (
+    campaign,
+    campaign_corrected,
+    campaign_fixed_budget,
+)
+from sar_classification import (
+    final_fitting_completion as completion,
+)
 from sar_classification._campaign_artifacts import fingerprint, record_sha256
 from sar_classification.analysis import final_fitting, fixed_budget_campaign
 from sar_classification.analysis._portable_campaign import original_path
@@ -23,9 +33,12 @@ from sar_classification.analysis.final_fitting_spec import (
     SYNTHETIC,
     load_study,
 )
-from sar_classification.data import dataset
+from sar_classification.data import dataset, manifests
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
+from sar_classification.models.cnn import TraditionalCNN
+from sar_classification.models.cnn_lstm import HybridCNNLSTM
 from sar_classification.training import (
+    checkpoint_resolution,
     corrected_experiment,
     fixed_budget_evaluation,
     fixed_budget_experiment,
@@ -763,7 +776,7 @@ def _replace_original_paths(record, paths):
     return paths.get(record, record)
 
 
-def test_posix_execution_records_in_a_relocated_copy(matrix, tmp_path):
+def posix_execution_copy(matrix, tmp_path, *, scored):
     # Take genuine CPU artifacts and model the path fields emitted on POSIX.
     # All scientifically meaningful fields and all prediction/checkpoint bytes are identical.
     paths = {}
@@ -772,7 +785,7 @@ def test_posix_execution_records_in_a_relocated_copy(matrix, tmp_path):
     replacements = {value: f"/bundle/{Path(value).name}" for value in roots.values()}
     preflight_path = tmp_path / "preflight.json"
     write_json(preflight_path, _replace_original_paths(preflight, replacements))
-    for key, source in matrix.scored.items():
+    for key, source in (matrix.scored if scored else matrix.fitting).items():
         local = paths[key] = shutil.copytree(source, tmp_path / f"backup-{source.name}")
         posix_campaign = f"/output/{source.name}"
         spec_path, status_path = local / "campaign.json", local / "status.json"
@@ -806,12 +819,18 @@ def test_posix_execution_records_in_a_relocated_copy(matrix, tmp_path):
             }
             write_json(summary_path, summary)
             hashes["summary.json"] = fingerprint(summary_path)
-            evaluation = run / EVALUATION_FILES[0]
-            report = _replace_original_paths(read_json(evaluation), replacements)
-            if key[0] == "B":
-                report["fitting_artifact_sha256"] = hashes
-            write_json(evaluation, report)
+            if scored:
+                evaluation = run / EVALUATION_FILES[0]
+                report = _replace_original_paths(read_json(evaluation), replacements)
+                if key[0] == "B":
+                    report["fitting_artifact_sha256"] = hashes
+                write_json(evaluation, report)
         write_json(status_path, status)
+    return paths, preflight_path
+
+
+def test_posix_execution_records_in_a_relocated_copy(matrix, tmp_path):
+    paths, preflight_path = posix_execution_copy(matrix, tmp_path, scored=True)
     original = load(matrix, matrix.scored, "post_evaluation")
     relocated = final_fitting.validate_study(
         matrix.study,
@@ -832,6 +851,687 @@ def test_posix_execution_records_in_a_relocated_copy(matrix, tmp_path):
                 relocated.evaluations[key][seed].test_input["dataset_root"]
                 == "/bundle/OpenSARShip"
             )
+
+
+def completion_options(matrix, **options):
+    return {
+        "preflight_path": matrix.preflight,
+        "git_root": matrix.repo,
+        "allow_synthetic": True,
+    } | options
+
+
+@pytest.fixture(scope="module")
+def completed_manifest(matrix, tmp_path_factory):
+    path = tmp_path_factory.mktemp("fitting-completion") / "manifest.json"
+    record = completion.publish_completion_manifest(
+        matrix.study, matrix.fitting, path, **completion_options(matrix)
+    )
+    return path, record
+
+
+def _seal_completion(record):
+    record["manifest_sha256"] = record_sha256(
+        {key: value for key, value in record.items() if key != "manifest_sha256"}
+    )
+
+
+def test_completion_publication_cpu_isolation_and_immutable_record(
+    matrix, tmp_path, monkeypatch, capsys
+):
+    def forbidden(*args, **kw):
+        pytest.fail(
+            f"Unexpected data access, fitting, optimizer, scoring or CUDA: {args}"
+        )
+
+    original_open = Path.open
+
+    def open_path(path, *args, **kw):
+        if path.is_relative_to(matrix.bundle) or path.name == "test_split.txt":
+            forbidden(path)
+        return original_open(path, *args, **kw)
+
+    monkeypatch.setattr(Path, "open", open_path)
+    for obj, name in (
+        (torch.cuda, "_lazy_init"),
+        (torch.cuda, "is_available"),
+        (torch.optim.Optimizer, "__init__"),
+        (TraditionalCNN, "forward"),
+        (HybridCNNLSTM, "forward"),
+        (dataset, "OpenSARShipDataset"),
+        (manifests, "read_manifest"),
+        (runtime, "make_dataset"),
+        (corrected_experiment, "make_dataset"),
+        (fixed_budget_experiment, "make_dataset"),
+        (fixed_budget_evaluation, "_score_test"),
+        (runtime, "OpenSARShipDataset"),
+        (corrected_experiment, "train_corrected_experiment"),
+        (corrected_experiment, "evaluate_corrected_experiment"),
+        (corrected_experiment, "_score_test"),
+        (fixed_budget_experiment, "train_fixed_budget_experiment"),
+        (fixed_budget_evaluation, "evaluate_fixed_budget_experiment"),
+    ):
+        monkeypatch.setattr(obj, name, forbidden)
+
+    loaded, models = [], []
+    real_load = torch.load
+
+    def restricted_load(source, *args, **kw):
+        assert isinstance(source, BytesIO)
+        assert kw == {"map_location": "cpu", "weights_only": True}
+        loaded.append(hashlib.sha256(source.getvalue()).hexdigest())
+        return real_load(source, *args, **kw)
+
+    real_restore = checkpoint_resolution._restore
+
+    def restored_model(*args):
+        assert all(ref() is None for ref in models)
+        model = real_restore(*args)
+        assert all(t.device.type == "cpu" for t in model.state_dict().values())
+        models.append(weakref.ref(model))
+        return model
+
+    monkeypatch.setattr(torch, "load", restricted_load)
+    monkeypatch.setattr(checkpoint_resolution, "_restore", restored_model)
+    rng = torch.get_rng_state().clone()
+    before = snapshot(matrix.fitting.values())
+    directory = tmp_path / "manifest-output"
+    directory.mkdir()
+    path = directory / "fitting_completion_manifest.json"
+    args = [
+        "--manifest",
+        str(path),
+        "--study",
+        str(matrix.study),
+        "--preflight",
+        str(matrix.preflight),
+        "--git-root",
+        str(matrix.repo),
+        "--synthetic",
+    ]
+    for (arm, candidate), root in reversed(list(matrix.fitting.items())):
+        args += ["--campaign", f"{arm}:{candidate}={root}"]
+    assert completion.main(["publish", *args]) == 0
+    assert "full restricted CPU tensor validation for 8 runs" in capsys.readouterr().out
+    record = completion.read_completion_manifest(path)
+    before_seal = record["manifest_sha256"]
+    _seal_completion(record)
+    assert record["manifest_sha256"] == before_seal
+    fitting = record["fitting_identity"]
+    assert record["status"] == "fitting_complete"
+    assert fitting["counts"] == {"campaigns": 4, "runs": 8, "artifacts": 60}
+    assert fitting["matrix"] == [
+        {"strategy": arm, "candidate_id": candidate, "seeds": list(SEEDS)}
+        for arm, candidate in ARMS
+    ]
+    registered_checkpoints = []
+    assert all(ref() is None for ref in models)
+    for (arm, candidate), entry in zip(ARMS, fitting["campaigns"], strict=True):
+        root = matrix.fitting[arm, candidate]
+        assert entry["original_directory"] == str(root)
+        assert entry["status_sha256"] == fingerprint(root / "status.json")
+        for seed, run in zip(SEEDS, entry["runs"], strict=True):
+            assert run["seed"] == seed
+            checkpoint = run["checkpoint"]
+            status = read_json(root / "status.json")["runs"][str(seed)]
+            hashes = status[-1]["artifact_sha256"]
+            assert run["artifact_sha256"] == hashes
+            assert run["attempt"] == status[-1]["attempt"]
+            for name, digest in hashes.items():
+                assert digest == fingerprint(root / run["run_dir"] / name)
+            if arm == "A":
+                assert len(hashes) == 9
+                assert checkpoint["role"] == "validation_selected_best"
+                assert checkpoint["filename"] == "best_model.pt"
+                assert run["optimization"]["accounting"].startswith("derived")
+            else:
+                assert len(hashes) == 6
+                assert checkpoint["role"] == "terminal"
+                assert checkpoint["filename"] == "terminal_model.pt"
+                assert run["completed_epochs"] == checkpoint["epoch"] == 3
+                assert run["optimization"]["optimizer_updates"] == 12
+                assert run["optimization"]["processed_observations"] == 42
+                assert run["optimization"]["accounting"].startswith("recorded")
+            assert checkpoint["dtype"] == "float32"
+            assert (
+                checkpoint["serialized_size_bytes"]
+                == (root / run["run_dir"] / checkpoint["filename"]).stat().st_size
+            )
+            registered_checkpoints.append(checkpoint["sha256"])
+    assert loaded == registered_checkpoints
+    retry = fitting["campaigns"][2]["runs"][0]
+    assert retry["attempt"] == 3
+    assert [entry["status"] for entry in retry["attempt_history"]] == [
+        "failed",
+        "interrupted",
+        "completed",
+    ]
+    assert completion.main(["verify", *args, "--metadata-only"]) == 0
+    assert "metadata and hashes for 8 runs" in capsys.readouterr().out
+    assert loaded == registered_checkpoints
+    assert completion.main(["verify", *args]) == 0
+    assert loaded == registered_checkpoints * 2
+    assert torch.equal(torch.get_rng_state(), rng)
+    assert list(directory.iterdir()) == [path]
+    assert snapshot(matrix.fitting.values()) == before
+
+
+def test_completion_relocation_and_future_fitting_comparison(
+    matrix, completed_manifest, tmp_path
+):
+    path, record = completed_manifest
+    relocated = {
+        key: shutil.copytree(root, tmp_path / f"relocated-{root.name}")
+        for key, root in matrix.fitting.items()
+    }
+    assert (
+        completion.verify_completion_manifest(
+            path, matrix.study, relocated, **completion_options(matrix)
+        )
+        == record
+    )
+    independently_validated = load(matrix, matrix.scored, "post_evaluation")
+    completion.compare_fitting_identity(record, independently_validated)
+    with pytest.raises(ValueError, match="unexpected test evaluation paths"):
+        completion.verify_completion_manifest(
+            path, matrix.study, matrix.scored, **completion_options(matrix)
+        )
+
+
+def test_completion_posix_original_identities(matrix, tmp_path):
+    fitting, evidence = posix_execution_copy(matrix, tmp_path, scored=False)
+    options = completion_options(matrix, preflight_path=evidence)
+    path = tmp_path / "posix.json"
+    record = completion.publish_completion_manifest(
+        matrix.study, fitting, path, **options
+    )
+    final = record["fitting_identity"]
+    assert final["preflight"]["original_input_roots"] == {
+        "dataset_root": "/bundle/OpenSARShip",
+        "archive_root": "/bundle/historical_archive",
+    }
+    relocated = {
+        key: shutil.copytree(root, tmp_path / f"portable-{root.name}")
+        for key, root in fitting.items()
+    }
+    assert (
+        completion.verify_completion_manifest(path, matrix.study, relocated, **options)
+        == record
+    )
+    for campaign_record in final["campaigns"]:
+        original = f"/output/{campaign_record['name']}"
+        assert campaign_record["original_directory"] == original
+        for run in campaign_record["runs"]:
+            assert run["original_output_dir"] == f"{original}/{run['run_dir']}"
+
+
+def test_completion_create_and_production_boundaries(matrix, tmp_path, monkeypatch):
+    options = completion_options(matrix)
+    record = completion.create_completion_payload(
+        matrix.study, matrix.fitting, **options
+    )
+    assert record["fitting_identity"]["counts"]["runs"] == 8
+    assert not list(tmp_path.iterdir())
+
+    def forbidden(*args, **kw):
+        pytest.fail("Invalid study or preflight reached checkpoint restoration")
+
+    monkeypatch.setattr(torch, "load", forbidden)
+    with pytest.raises(ValueError, match="Unsupported"):
+        completion.create_completion_payload(
+            matrix.study, matrix.fitting, **(options | {"allow_synthetic": False})
+        )
+    with pytest.raises(ValueError, match="Independent fitting preflight"):
+        completion.create_completion_payload(
+            matrix.study, matrix.fitting, **(options | {"preflight_path": None})
+        )
+    production = REPO / "configs/opensarship_final_fitting_study.json"
+    production_options = options | {"git_root": REPO, "allow_synthetic": False}
+    with pytest.raises(ValueError, match="preflight study binding"):
+        completion.create_completion_payload(
+            production, matrix.fitting, **production_options
+        )
+    evidence = read_json(matrix.preflight)
+    evidence["study_canonical_sha256"] = STUDY_CANONICAL
+    evidence_path = tmp_path / "preflight.json"
+    evidence["entire_train_ordered_identifier_labels_sha256"] = None
+    write_json(evidence_path, evidence)
+    production_options["preflight_path"] = evidence_path
+    with pytest.raises(ValueError, match="Independent entire_train ordered label"):
+        completion.create_completion_payload(
+            production, matrix.fitting, **production_options
+        )
+    evidence["entire_train_ordered_identifier_labels_sha256"] = read_json(
+        matrix.preflight
+    )["entire_train_ordered_identifier_labels_sha256"]
+    write_json(evidence_path, evidence)
+    with pytest.raises(ValueError):
+        completion.create_completion_payload(
+            production, matrix.fitting, **production_options
+        )
+
+
+def _terminal_attempt(root):
+    status = read_json(root / "status.json")
+    attempt = status["runs"]["57"][-1]
+    run = root / attempt["run_dir"]
+    return status, attempt, run, read_json(run / "summary.json")
+
+
+def _save_terminal_evidence(root, status, attempt, run, summary):
+    attempt["terminal_checkpoint"] = summary["terminal_checkpoint"]
+    write_json(run / "summary.json", summary)
+    attempt["artifact_sha256"]["summary.json"] = fingerprint(run / "summary.json")
+    write_json(root / "status.json", status)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing-campaign",
+        "extra-campaign",
+        "missing-seed",
+        "extra-seed",
+        "duplicate-seed",
+        "incomplete",
+        "subprocess",
+        "runtime",
+        "config",
+        "input",
+        "preflight-labels",
+        "corrupt",
+        "role",
+        "filename",
+        "epoch",
+        "size",
+        "unregistered-checkpoint",
+        "test-artifacts",
+    ],
+)
+def test_completion_rejects_bad_fitting_metadata(matrix, tmp_path, monkeypatch, fault):
+    paths = dict(matrix.fitting)
+    key = ("B", "C2")
+    evidence = matrix.preflight
+    root = paths[key] = shutil.copytree(paths[key], tmp_path / "campaign")
+    status, attempt, run, summary = _terminal_attempt(root)
+    if fault == "missing-campaign":
+        del paths[key]
+    elif fault == "extra-campaign":
+        paths["A", "other"] = tmp_path
+    elif fault in ("missing-seed", "extra-seed"):
+        if fault == "missing-seed":
+            del status["runs"]["57"]
+        else:
+            status["runs"]["60"] = []
+        write_json(root / "status.json", status)
+    elif fault in ("duplicate-seed", "runtime", "config", "input"):
+        spec_path = root / "campaign.json"
+        spec = read_json(spec_path)
+        if fault == "duplicate-seed":
+            spec["seeds"][1] = spec["seeds"][0]
+        elif fault == "runtime":
+            spec["provenance"]["environment"]["amp"] = True
+        elif fault == "config":
+            spec["effective_single_run"]["protocol"]["learning_rate"] = 0.02
+        else:
+            spec["provenance"]["inputs"]["fitting"]["ordered_labels"].reverse()
+        write_json(spec_path, spec)
+        status["specification_sha256"] = fingerprint(spec_path)
+        write_json(root / "status.json", status)
+    elif fault in ("incomplete", "subprocess"):
+        if fault == "subprocess":
+            attempt["returncode"] = 1
+        else:
+            attempt["status"] = "interrupted"
+        write_json(root / "status.json", status)
+    elif fault == "preflight-labels":
+        changed = read_json(evidence)
+        changed["entire_train_ordered_identifier_labels_sha256"] = "0" * 64
+        evidence = tmp_path / "independent-preflight.json"
+        write_json(evidence, changed)
+    elif fault == "corrupt":
+        (run / "history.csv").write_bytes(b"corrupt")
+    elif fault in ("role", "filename", "epoch", "size"):
+        field, value = {
+            "role": ("role", "validation_selected_best"),
+            "filename": ("filename", "best_model.pt"),
+            "epoch": ("terminal_epoch", 2),
+            "size": ("serialized_size_bytes", 1),
+        }[fault]
+        summary["terminal_checkpoint"][field] = value
+        _save_terminal_evidence(root, status, attempt, run, summary)
+    elif fault == "unregistered-checkpoint":
+        unregistered = root / status["runs"]["59"][0]["run_dir"] / "terminal_model.pt"
+        unregistered.parent.mkdir(parents=True, exist_ok=True)
+        (run / "terminal_model.pt").rename(unregistered)
+    else:
+        failed = root / status["runs"]["59"][0]["run_dir"] / "evaluation"
+        failed.mkdir(parents=True, exist_ok=True)
+        write_json(failed / "evaluation.json", {"test": "unexpected"})
+
+    def forbidden(*args, **kw):
+        pytest.fail("Invalid fitting metadata reached checkpoint restoration")
+
+    monkeypatch.setattr(torch, "load", forbidden)
+    path = tmp_path / "manifest.json"
+    with pytest.raises(ValueError):
+        completion.publish_completion_manifest(
+            matrix.study,
+            paths,
+            path,
+            **completion_options(matrix, preflight_path=evidence),
+        )
+    assert not path.exists()
+
+
+class _UnsupportedCheckpoint:
+    pass
+
+
+@pytest.mark.parametrize(
+    ("fault", "error"),
+    [
+        ("keys", "Checkpoint keys"),
+        ("shape", "Incompatible checkpoint tensor"),
+        ("dtype", "Incompatible checkpoint tensor"),
+        ("nonfinite", "Nonfinite checkpoint tensor"),
+        ("object", "Weights only load failed"),
+    ],
+)
+def test_completion_rehashed_tensors_require_full_validation(
+    matrix, completed_manifest, tmp_path, monkeypatch, fault, error
+):
+    paths = dict(matrix.fitting)
+    key = ("B", "L0")
+    root = paths[key] = shutil.copytree(paths[key], tmp_path / "final-campaign")
+    status, attempt, run, summary = _terminal_attempt(root)
+    checkpoint = run / "terminal_model.pt"
+    state = torch.load(checkpoint, weights_only=True, map_location="cpu")
+    first = next(iter(state))
+    if fault == "keys":
+        del state[first]
+    elif fault == "shape":
+        state[first] = state[first].reshape(-1)
+    elif fault == "dtype":
+        state[first] = state[first].to(torch.float64)
+    elif fault == "nonfinite":
+        state[first].flatten()[0] = float("nan")
+    else:
+        state = _UnsupportedCheckpoint()
+    torch.save(state, checkpoint)
+    digest, size = fingerprint(checkpoint), checkpoint.stat().st_size
+    summary["terminal_checkpoint"].update(sha256=digest, serialized_size_bytes=size)
+    summary["artifact_sha256"][checkpoint.name] = digest
+    attempt["artifact_sha256"][checkpoint.name] = digest
+    _save_terminal_evidence(root, status, attempt, run, summary)
+    options = completion_options(matrix)
+    path = tmp_path / "completion.json"
+    real_load = torch.load
+    loaded = []
+
+    def restricted_load(source, *args, **kw):
+        assert isinstance(source, BytesIO)
+        assert kw == {"map_location": "cpu", "weights_only": True}
+        loaded.append(hashlib.sha256(source.getvalue()).hexdigest())
+        return real_load(source, *args, **kw)
+
+    monkeypatch.setattr(torch, "load", restricted_load)
+    validated = load(matrix, paths, "fitting_only")
+    assert validated.groups[key][57]["checkpoint_sha256"] == digest
+    assert loaded == []
+    with pytest.raises(ValueError, match=f"B:L0 seed 57 attempt 1: .*{error}"):
+        completion.publish_completion_manifest(matrix.study, paths, path, **options)
+    assert loaded[-1] == digest and len(loaded) == 8
+    assert not path.exists()
+    assert set(tmp_path.iterdir()) == {root}
+
+    changed = read_json(completed_manifest[0])
+    campaign_record = changed["fitting_identity"]["campaigns"][-1]
+    campaign_record["status_sha256"] = fingerprint(root / "status.json")
+    manifest_run = campaign_record["runs"][-1]
+    manifest_run["artifact_sha256"] = attempt["artifact_sha256"]
+    manifest_run["checkpoint"].update(sha256=digest, serialized_size_bytes=size)
+    _seal_completion(changed)
+    write_json(path, changed)
+    assert (
+        completion.verify_completion_manifest(
+            path, matrix.study, paths, tensors=False, **options
+        )
+        == changed
+    )
+    assert len(loaded) == 8
+    with pytest.raises(ValueError, match=error):
+        completion.verify_completion_manifest(path, matrix.study, paths, **options)
+    assert len(loaded) == 16
+
+
+def test_completion_resolver_binds_registry_and_exact_bytes(
+    matrix, tmp_path, monkeypatch
+):
+    root = shutil.copytree(matrix.fitting["B", "C2"], tmp_path / "campaign")
+    _, attempt, run, _ = _terminal_attempt(root)
+
+    def forbidden(*args, **kw):
+        pytest.fail("Unverified checkpoint bytes reached torch.load")
+
+    monkeypatch.setattr(torch, "load", forbidden)
+    hashes = attempt["artifact_sha256"]
+    with pytest.raises(ValueError, match="independent registry"):
+        checkpoint_resolution.resolve_checkpoint(
+            run, recorded_hashes=hashes | {"terminal_model.pt": "0" * 64}
+        )
+    real_restore = checkpoint_resolution._restore
+
+    def replace_before_read(path, *args):
+        path.write_bytes(b"unverified checkpoint")
+        return real_restore(path, *args)
+
+    monkeypatch.setattr(checkpoint_resolution, "_restore", replace_before_read)
+    with pytest.raises(ValueError, match="Checkpoint bytes changed"):
+        checkpoint_resolution.resolve_checkpoint(run, recorded_hashes=hashes)
+
+
+@pytest.mark.parametrize(
+    ("fault", "error"),
+    [
+        ("seal", "seal mismatch"),
+        ("unsupported", "completion schema"),
+        ("missing-proof", "completion manifest fields"),
+        ("extra-seed", "campaign run count"),
+        ("duplicate-seed", "unique"),
+        ("role", "checkpoint and artifact identity"),
+        ("wrong-artifacts", "artifact inventory"),
+        ("wrong-count", "completion counts"),
+        ("wrong-order", "ordered campaign matrix"),
+        ("duplicate-campaign-path", "Duplicate original"),
+        ("resealed-reorder", "independently validated evidence"),
+        ("resealed-checkpoint", "independently validated evidence"),
+        ("resealed-campaign", "independently validated evidence"),
+    ],
+)
+def test_completion_rejects_malformed_and_resealed_records(
+    matrix, completed_manifest, tmp_path, fault, error
+):
+    record = read_json(completed_manifest[0])
+    fitting = record["fitting_identity"]
+    groups, runs = fitting["campaigns"], fitting["campaigns"][0]["runs"]
+    if fault == "seal":
+        record["manifest_sha256"] = "0" * 64
+    elif fault == "unsupported":
+        record["schema_version"] = 2
+    elif fault == "missing-proof":
+        del record["tensor_validation"]
+    elif fault == "extra-seed":
+        fitting["matrix"][0]["seeds"].append(60)
+    elif fault == "duplicate-seed":
+        fitting["matrix"][0]["seeds"][1] = 59
+    elif fault == "role":
+        runs[0]["checkpoint"]["role"] = "terminal"
+    elif fault == "wrong-artifacts":
+        del runs[0]["artifact_sha256"]["validation/predictions.csv"]
+    elif fault == "wrong-count":
+        fitting["counts"]["artifacts"] += 1
+    elif fault in ("wrong-order", "resealed-reorder"):
+        groups[0], groups[1] = groups[1], groups[0]
+        if fault == "resealed-reorder":
+            fitting["matrix"][0], fitting["matrix"][1] = (
+                fitting["matrix"][1],
+                fitting["matrix"][0],
+            )
+    elif fault == "duplicate-campaign-path":
+        old, replacement = (
+            groups[1]["original_directory"],
+            groups[0]["original_directory"],
+        )
+        groups[1]["original_directory"] = replacement
+        groups[1]["name"] = groups[0]["name"]
+        for run in groups[1]["runs"]:
+            run["original_output_dir"] = run["original_output_dir"].replace(
+                old, replacement
+            )
+    elif fault == "resealed-checkpoint":
+        checkpoint = runs[0]["checkpoint"]
+        checkpoint["sha256"] = runs[0]["artifact_sha256"][checkpoint["filename"]] = (
+            "0" * 64
+        )
+    else:
+        groups[0]["status_sha256"] = "0" * 64
+    if fault != "seal":
+        _seal_completion(record)
+    path = tmp_path / "tampered.json"
+    write_json(path, record)
+    if fault.startswith("resealed"):
+        assert completion.read_completion_manifest(path) == record
+        with pytest.raises(ValueError, match=error):
+            completion.verify_completion_manifest(
+                path,
+                matrix.study,
+                matrix.fitting,
+                tensors=False,
+                **completion_options(matrix),
+            )
+    else:
+        with pytest.raises(ValueError, match=error):
+            completion.read_completion_manifest(path)
+
+
+@pytest.mark.parametrize(
+    "filename", ["campaign.json", "status.json", "history.csv", "best_model.pt"]
+)
+def test_completion_detects_final_snapshot_mutation(
+    matrix, tmp_path, monkeypatch, filename
+):
+    paths = dict(matrix.fitting)
+    key = ("A", "C2")
+    root = paths[key] = shutil.copytree(paths[key], tmp_path / "campaign")
+    run = root / read_json(root / "status.json")["runs"]["59"][-1]["run_dir"]
+    changed = (root if filename in ("campaign.json", "status.json") else run) / filename
+
+    def stage_and_mutate(staged, record):
+        write_json(staged, record)
+        with changed.open("ab") as stream:
+            stream.write(b"changed while staging")
+
+    monkeypatch.setattr(completion, "write_json", stage_and_mutate)
+    path = tmp_path / "manifest.json"
+    with pytest.raises(ValueError, match="changed"):
+        completion.publish_completion_manifest(
+            matrix.study, paths, path, **completion_options(matrix)
+        )
+    assert set(tmp_path.iterdir()) == {root}
+
+
+def test_completion_does_not_overwrite_existing_record(
+    matrix, completed_manifest, tmp_path
+):
+    path = tmp_path / "manifest.json"
+    shutil.copyfile(completed_manifest[0], path)
+    initial = path.read_bytes()
+    with pytest.raises(FileExistsError, match="overwrite"):
+        completion.publish_completion_manifest(
+            matrix.study, matrix.fitting, path, **completion_options(matrix)
+        )
+    assert path.read_bytes() == initial
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_completion_competing_writer_wins_without_replacement(
+    matrix, completed_manifest, tmp_path, monkeypatch
+):
+    winner = completed_manifest[0]
+    path = tmp_path / "manifest.json"
+    real_link = os.link
+    attempts = []
+
+    def publish_competitor(staged, destination):
+        attempts.append(destination)
+        assert not destination.exists()
+        assert (
+            completion.read_completion_manifest(staged)["status"] == "fitting_complete"
+        )
+        real_link(winner, destination)
+        real_link(staged, destination)
+
+    monkeypatch.setattr(completion.os, "link", publish_competitor)
+    with pytest.raises(FileExistsError):
+        completion.publish_completion_manifest(
+            matrix.study, matrix.fitting, path, **completion_options(matrix)
+        )
+    assert attempts == [path]
+    assert path.read_bytes() == winner.read_bytes()
+    assert completion.read_completion_manifest(path) == completed_manifest[1]
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def _directory_alias(alias, target):
+    if os.name == "nt":
+        subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(target)],
+            capture_output=True,
+            check=True,
+        )
+    else:
+        alias.symlink_to(target, target_is_directory=True)
+
+
+def test_completion_rejects_unsafe_paths(matrix, tmp_path, monkeypatch):
+    def forbidden(*args, **kw):
+        pytest.fail("Unsafe output or artifact path reached checkpoint restoration")
+
+    monkeypatch.setattr(torch, "load", forbidden)
+    paths = dict(matrix.fitting)
+    parent = tmp_path / "physical"
+    parent.mkdir()
+    alias = tmp_path / "alias"
+    _directory_alias(alias, parent)
+    options = completion_options(matrix)
+    for path in (
+        paths["A", "C2"] / "manifest.json",
+        matrix.bundle / "manifest.json",
+        matrix.bundle / "OpenSARShip" / "manifest.json",
+        alias / "manifest.json",
+        parent / ".." / "manifest.json",
+        tmp_path / "nonexistent" / "manifest.json",
+    ):
+        with pytest.raises(ValueError, match="protected|Unsafe"):
+            completion.publish_completion_manifest(matrix.study, paths, path, **options)
+    assert not list(parent.iterdir())
+    if os.name == "nt":
+        with pytest.raises(ValueError, match="Unsafe"):
+            completion.publish_completion_manifest(
+                matrix.study, paths, tmp_path / "NUL.json", **options
+            )
+
+    key = ("A", "C2")
+    safe = paths[key] = shutil.copytree(paths[key], tmp_path / "unsafe-campaign")
+    run = safe / read_json(safe / "status.json")["runs"]["59"][-1]["run_dir"]
+    validation = run / "validation"
+    moved = validation.rename(tmp_path / "selected-validation")
+    _directory_alias(validation, moved)
+    path = tmp_path / "unsafe.json"
+    with pytest.raises(ValueError, match="Unsafe artifact|relocated"):
+        completion.publish_completion_manifest(matrix.study, paths, path, **options)
+    assert not path.exists()
 
 
 def _rebuild_classification(rows, report):
