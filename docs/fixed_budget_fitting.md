@@ -220,6 +220,147 @@ Fitting errors exit nonzero and leave the available run diagnostics in place.
 python -m sar_classification.train_fixed_budget --config "synthetic run.json" --dataset-root "synthetic bundle/OpenSARShip" --archive-root "synthetic bundle/historical_archive" --output-dir "synthetic run 59" --seed 59 --device cpu --workers 0
 ```
 
+## Checkpoint resolution and test evaluation
+
+`sar_classification.training.checkpoint_resolution.resolve_checkpoint(run)`
+uses the persisted configuration schema and fitting records to determine
+checkpoint eligibility. Corrected schema-v2 fitting uses `best_model.pt`.
+When the monitor is validation CE, the resolver reports the
+`validation_selected_best` role and checks the epoch against the controller
+history and selected-checkpoint validation. Existing corrected
+training-loss runs retain their `training_selected_best` role.
+Fixed-budget schema-v1 fitting uses `terminal_model.pt` with role
+`terminal`, reason `fixed_budget_satisfied`, and an epoch equal to the full
+configured budget. The history must verify all configured updates and
+observations.
+
+The resolver returns the effective configuration, dtype, checkpoint role,
+path, epoch, registered and actual SHA-256, serialized size, and identities
+of the fitting files. It restores the verified checkpoint bytes on CPU with
+`weights_only=True` and requires exact keys, shapes, dtypes and finite tensors.
+Pass `tensors=False` for metadata and file validation without deserialization.
+
+`evaluate_fixed_budget_experiment` and the CLI score a single eligible run.
+This is low-level infrastructure for synthetic and other individual-run
+evaluation. Eligibility establishes which fitting result can be restored.
+Final-study scoring requires a separate authorization workflow.
+
+```python
+from sar_classification.training.fixed_budget_evaluation import (
+    evaluate_fixed_budget_experiment,
+)
+
+report = evaluate_fixed_budget_experiment(
+    "synthetic run 59",
+    "synthetic bundle/OpenSARShip",
+    "synthetic bundle/historical_archive",
+    device="cpu",
+    workers=0,
+    batch_size=4,
+)
+print(report["processed_samples"], report["unweighted_cross_entropy"])
+```
+
+```sh
+python -m sar_classification.evaluate_fixed_budget --run-dir "synthetic run 59" --dataset-root "synthetic bundle/OpenSARShip" --archive-root "synthetic bundle/historical_archive" --device cpu --workers 0 --batch-size 4
+```
+
+The fixed-budget command defaults to a test batch size of 32. The optional
+device and worker overrides use the corrected execution validators. The
+effective dtype, determinism and sample cache settings come from the fitting
+configuration for this generic entry point. The loader uses
+`(fitting seed + 2) % 2**32`. Global runtime seeding uses the fitting seed.
+Only the supplied test manifest and its associated XML and TIFF files are
+accessed. For nine synthetic test images and batch size four, the forwards
+process batches of 4, 4 and 1 in manifest order.
+
+The two evaluators share the corrected loader and scoring engine. Fixed-budget
+test scoring uses `independent_image`, `process`, `processed_samples` and
+`integer_counts`, with shuffle and drop-last disabled. The model runs in
+evaluation mode with gradients and autocast disabled. Each CNN-LSTM batch
+starts with fresh zero state, including the final singleton. Scoring uses
+unweighted cross-entropy and requires no optimizer. The corrected CLI
+retains its schema-v1 evaluation record, configured test policy and
+historical test-count check. Historical runs keep their original scoring
+and CLI contract.
+
+### Fixed-budget evaluation artifact schema v2
+
+A completed score adds `evaluation/evaluation.json` and
+`evaluation/predictions.csv`. The JSON uses `artifact_schema_version=2`,
+`status="completed"`, `phase="test"` and `fitting_mode="fixed_budget"`.
+Its `selected_checkpoint` repeats the verified terminal identity. The
+`fitting_artifact_sha256` mapping binds all six original fitting files.
+
+| Record fields | Contents |
+| --- | --- |
+| `policy`, `loss` | Explicit test phase policy and unweighted cross-entropy. |
+| `requested_overrides`, `execution`, `environment` | Requested device and worker overrides, effective settings, and observed corrected runtime provenance. The execution output path identifies the original fitting run. |
+| `input` | Resolved roots, test partition, sample count, class counts, loader seed, batch size, shuffle and drop-last, and ordered identifier and identifier-label digests. |
+| `cross_entropy_numerator`, `cross_entropy_denominator`, `unweighted_cross_entropy` | Sum of batch-mean CE times actual batch sizes, number of processed rows, and their quotient. |
+| `expected_samples`, `processed_samples`, `correct_predictions`, `accuracy_pct` | Expected and observed counts, integer correct count, and `100 * correct / processed_samples`. |
+| `class_order`, `confusion_matrix`, `per_class`, `macro_f1`, `balanced_accuracy` | Class order, true-row and predicted-column confusion counts, support, correct, precision, recall and F1 by class, and means of defined F1 and recall terms. A class metric with a zero denominator is null. |
+| `scoring_seconds`, `predictions_sha256` | Synchronized scoring duration after input and loader setup, and SHA-256 of the exact published CSV bytes. |
+
+The CSV retains the corrected header `identifier,target,prediction` and one
+row per actual test image in original manifest order. The classes are Cargo,
+Bulk Carrier and Container Ship. Digests use the fitting record's LF-joined
+identifier and identifier-label format. Predicted class indices support
+independent reconstruction of the confusion matrix and classification
+metrics. Exact CE reconstruction requires logits from a separate inference
+pass because the CSV contains class indices alone.
+
+### Publication and offline validation
+
+The evaluator reserves the output directory exclusively, stages and validates
+both files, rechecks all six fitting SHA-256 values, and publishes the
+completion JSON last. Existing evaluation paths are protected from overwrite.
+Completion requires the validated record and its bound predictions. Handled
+publication failures clean up the files created by the attempt. An interruption
+can leave an incomplete directory that fails validation and blocks an overwrite.
+The scoring operation writes inside the evaluation directory and leaves the
+fitting files and campaign records intact.
+
+```python
+from sar_classification.training.fixed_budget_artifacts import validate_fixed_budget_run
+
+checked = validate_fixed_budget_run(
+    "synthetic run 59",
+    scope="post_evaluation",
+    tensors=False,
+)
+print(checked["evaluation"]["confusion_matrix"])
+print(checked["evaluation_artifact_sha256"])
+```
+
+The default `scope="fitting"` still requires exactly the six original files,
+including during campaign acceptance. The explicit `post_evaluation` scope
+requires those files plus the exact two-file evaluation directory. It verifies
+the completion record against the fitting hashes and checkpoint identity,
+checks the recorded runtime and loader settings, validates the prediction
+file and ordered digests, and recomputes classification metrics from the
+observations. It rejects unsafe paths, extraneous files and partial results.
+Metadata mode accesses record and file bytes without deserializing tensors
+or reopening data. Capturing the returned fitting and evaluation fingerprints
+in an independent registry lets later comparisons detect coordinated edits.
+
+### Final-study boundary
+
+The frozen final evaluation uses the ordered `test` partition, batch size
+32, device `cuda:0`, float32, zero workers, cached samples, deterministic
+algorithms, AMP and TF32 disabled, compilation disabled, cuDNN determinism
+enabled, cuDNN benchmarking disabled, `CUBLAS_WORKSPACE_CONFIG=:4096:8`, and
+two CPU threads. It uses the same independent-image policy and seed
+convention for both strategies. Its runtime and test bytes will be bound by
+the final-study workflow.
+
+Task 8.6.7b.3b covers portable offline campaign validation, aggregation,
+cross-campaign provenance and matched-seed reporting. Task 8.6.7b.3c must
+validate and freeze all 20 fitting runs in an immutable completion manifest,
+verify the production test files independently, and authorize and orchestrate
+test evaluation against the frozen evaluation configuration and runtime.
+Use synthetic inputs for this task's evaluator checks.
+
 ## Campaign configuration and commands
 
 The campaign JSON requires exactly these fields. This example uses the
@@ -374,6 +515,6 @@ the recorded configuration, inputs and artifacts. Independent authentication
 of the original optimization trajectory requires evidence beyond these records.
 
 The historical and corrected runners retain their configuration, status,
-checkpoint naming and offline analysis contracts. Terminal-checkpoint
-evaluation, offline fixed-budget aggregation, final production configs and
-deterministic real-data pilots are later tasks.
+checkpoint naming and offline analysis contracts. Production configurations,
+DGX runtime and filesystem verification, and deterministic real-data pilots
+are covered by Task 8.6.7b.4.

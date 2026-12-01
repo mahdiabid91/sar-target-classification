@@ -2,9 +2,8 @@
 
 import math
 import os
-import re
 from dataclasses import asdict
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 
 import torch
 from torch.utils.data import TensorDataset
@@ -22,11 +21,18 @@ from .corrected_artifacts import (
     same_record,
 )
 from .engine import _retains_ordered_samples
+from .evaluation_artifacts import EVALUATION_DIRECTORY, validate_evaluation_directory
 from .fixed_budget_config import parse_fixed_budget_config
 from .fixed_budget_history import read_history
 from .losses import resolve_fitting_loss
 from .precision import resolve_dtype
 from .runtime import input_record, ordered_identifier_digest
+from .runtime_records import (
+    absolute_path,
+    match_fields,
+    require_fields,
+    validate_runtime,
+)
 
 ARTIFACT_SCHEMA_VERSION = 1
 FITTING_MODE = "fixed_budget"
@@ -40,16 +46,6 @@ _FITTING_FILES = (
     TERMINAL_CHECKPOINT_NAME,
 )
 _RUN_FILES = set(_FITTING_FILES) | {"summary.json"}
-_RUNTIME_TEXT = {
-    "python",
-    "os",
-    "torch",
-    "torchvision",
-    "numpy",
-    "imageio",
-    "tifffile",
-    "device_name",
-}
 
 
 def artifact_version():
@@ -116,115 +112,9 @@ def fitting_fingerprints(run):
     return {name: fingerprint(required_file(run, name)) for name in _FITTING_FILES}
 
 
-def _fields(record, names, description):
-    require(
-        isinstance(record, dict) and record.keys() == names,
-        f"Invalid {description} fields",
-    )
-
-
-def _text(value):
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _absolute_path(value):
-    return _text(value) and (
-        PurePosixPath(value).is_absolute() or PureWindowsPath(value).is_absolute()
-    )
-
-
-def _match_fields(record, expected, description):
-    require(
-        all(
-            key in record and same_record(record[key], value)
-            for key, value in expected.items()
-        ),
-        f"Inconsistent {description}",
-    )
-
-
-def _validate_runtime(record, execution):
-    expected = {
-        "requested_device": execution.device,
-        "requested_dtype": execution.dtype,
-        "actual_dtype": execution.dtype,
-        "dtype": f"torch.{execution.dtype}",
-        "seed": execution.seed,
-        "requested_deterministic": execution.deterministic,
-        "deterministic_algorithms": execution.deterministic,
-        "cudnn_deterministic": execution.deterministic,
-        "cudnn_benchmark": False,
-        "amp": False,
-        "tf32": False,
-        "compiled": False,
-    }
-    _fields(
-        record,
-        expected.keys()
-        | _RUNTIME_TEXT
-        | {
-            "device",
-            "cpu_threads",
-            "cuda_available",
-            "cuda_version",
-            "cudnn_version",
-            "cublas_workspace_config",
-            "git",
-            "docker_image_id",
-        },
-        "fixed-budget runtime",
-    )
-    _match_fields(record, expected, "runtime and execution configuration")
-    require(
-        all(_text(record[key]) for key in _RUNTIME_TEXT),
-        "Invalid runtime versions or device name",
-    )
-    available, device = record["cuda_available"], record["device"]
-    require(type(available) is bool, "Invalid CUDA availability")
-    requested = execution.device
-    if requested == "auto":
-        requested = "cuda" if available else "cpu"
-    resolved = (
-        isinstance(device, str) and re.fullmatch(r"cuda:(0|[1-9][0-9]*)", device)
-        if requested == "cuda"
-        else device == requested
-    )
-    require(resolved and (device == "cpu" or available), "Invalid resolved device")
-    threads = record["cpu_threads"]
-    require(type(threads) is int and threads > 0, "Invalid CPU thread count")
-    for key in ("cuda_version", "docker_image_id"):
-        require(record[key] is None or _text(record[key]), f"Invalid runtime {key}")
-    cudnn = record["cudnn_version"]
-    require(
-        cudnn is None or (type(cudnn) is int and cudnn > 0), "Invalid cuDNN version"
-    )
-    workspace = record["cublas_workspace_config"]
-    require(
-        isinstance(workspace, str)
-        or (workspace is None and not execution.deterministic),
-        "Invalid CUBLAS workspace configuration",
-    )
-    if device != "cpu" and execution.deterministic:
-        require(
-            workspace in (":4096:8", ":16:8"), "Invalid deterministic CUDA workspace"
-        )
-    git = record["git"]
-    _fields(git, {"commit", "dirty"}, "Git provenance")
-    commit, dirty = git["commit"], git["dirty"]
-    require(
-        (commit is None and dirty is None)
-        or (
-            isinstance(commit, str)
-            and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", commit)
-            and type(dirty) is bool
-        ),
-        "Invalid Git provenance",
-    )
-
-
 def _validate_input(record, config):
     settings = _loader_settings(config)
-    _fields(
+    require_fields(
         record,
         settings.keys()
         | {
@@ -241,7 +131,7 @@ def _validate_input(record, config):
         },
         "fitting input",
     )
-    _match_fields(
+    match_fields(
         record,
         {
             **settings,
@@ -252,7 +142,7 @@ def _validate_input(record, config):
         "fitting input and configuration",
     )
     require(
-        all(_absolute_path(record[key]) for key in ("dataset_root", "archive_root")),
+        all(absolute_path(record[key]) for key in ("dataset_root", "archive_root")),
         "Invalid fitting input roots",
     )
     identifiers, labels, samples = (
@@ -272,7 +162,7 @@ def _validate_input(record, config):
     resolved = resolve_fitting_loss(
         config.loss, labels, samples, resolve_dtype(config.execution.dtype)
     )
-    _match_fields(
+    match_fields(
         record,
         {
             "class_counts": resolved.class_counts,
@@ -335,13 +225,13 @@ def _check_summary(run, summary, config, history, hashes):
             "serialized_size_bytes": (run / TERMINAL_CHECKPOINT_NAME).stat().st_size,
         },
     }
-    _fields(
+    require_fields(
         summary,
         expected.keys()
         | {"parameter_count", "training_seconds", "total_fitting_seconds"},
         "completed fixed-budget summary",
     )
-    _match_fields(
+    match_fields(
         summary, expected, "completed summary, artifact hashes or terminal checkpoint"
     )
     training, total = summary["training_seconds"], summary["total_fitting_seconds"]
@@ -360,13 +250,16 @@ def _check_summary(run, summary, config, history, hashes):
     )
 
 
-def _validate_completed_records(run, summary, hashes):
+def _validate_completed_records(run, summary, hashes, *, scope="fitting"):
+    expected_files = _RUN_FILES
+    if scope == "post_evaluation":
+        expected_files = expected_files | {EVALUATION_DIRECTORY}
     require(
-        {path.name for path in run.iterdir()} == _RUN_FILES,
+        {path.name for path in run.iterdir()} == expected_files,
         "Unexpected fixed-budget artifact inventory",
     )
     registered = summary.get("artifact_sha256")
-    _fields(registered, set(_FITTING_FILES), "fitting artifact fingerprints")
+    require_fields(registered, set(_FITTING_FILES), "fitting artifact fingerprints")
     for name, digest in hashes.items():
         require(
             registered[name] == digest, f"SHA-256 mismatch for fitting artifact: {name}"
@@ -379,9 +272,9 @@ def _validate_completed_records(run, summary, hashes):
     )
     environment = read_record(run / "environment.json")
     runtime = {key: value for key, value in environment.items() if key != "inputs"}
-    _validate_runtime(runtime, config.execution)
+    validate_runtime(runtime, config.execution)
     inputs = environment.get("inputs")
-    _fields(inputs, {"fitting"}, "input phases")
+    require_fields(inputs, {"fitting"}, "input phases")
     fitting = inputs["fitting"]
     resolved = _validate_input(fitting, config)
     loss = read_record(run / "resolved_loss.json")
@@ -410,13 +303,16 @@ def validate_fixed_budget_run(
     expected_input=None,
     expected_runtime=None,
     recorded_hashes=None,
+    scope="fitting",
 ):
     """Validate a completed run, optionally against independently frozen expectations.
 
     With tensors=False, metadata validation does not deserialize the checkpoint.
     Expected input and runtime mappings compare the supplied fields exactly.
     An expected configuration and registered fingerprints compare complete records.
+    The post_evaluation scope additionally requires a complete test evaluation.
     """
+    require(scope in ("fitting", "post_evaluation"), "Invalid fixed-budget scope")
     run = Path(os.path.abspath(run))
     require(
         run.resolve() == run and run.is_dir(),
@@ -424,13 +320,13 @@ def validate_fixed_budget_run(
     )
     summary_path = run / "summary.json"
     summary = read_record(summary_path)
-    _match_fields(
+    match_fields(
         summary,
         {**artifact_version(), "status": "completed"},
         "fixed-budget schema or completion status",
     )
     hashes = fitting_fingerprints(run)
-    config, checked = _validate_completed_records(run, summary, hashes)
+    config, checked = _validate_completed_records(run, summary, hashes, scope=scope)
     if expected_config is not None:
         require(
             same_record(checked["effective_config"], asdict(expected_config)),
@@ -438,12 +334,12 @@ def validate_fixed_budget_run(
         )
     environment = checked["environment"]
     if expected_input is not None:
-        _match_fields(
+        match_fields(
             environment["inputs"]["fitting"], expected_input, "expected fitting input"
         )
     if expected_runtime is not None:
         runtime = {key: value for key, value in environment.items() if key != "inputs"}
-        _match_fields(runtime, expected_runtime, "expected runtime")
+        match_fields(runtime, expected_runtime, "expected runtime")
     hashes["summary.json"] = fingerprint(summary_path)
     if recorded_hashes is not None:
         require(
@@ -456,4 +352,10 @@ def validate_fixed_budget_run(
         summary["parameter_count"],
         tensors=tensors,
     )
-    return {**checked, "artifact_sha256": hashes}
+    checked["artifact_sha256"] = hashes
+    if scope == "post_evaluation":
+        report, identities = validate_evaluation_directory(
+            run / EVALUATION_DIRECTORY, config, checked["terminal_checkpoint"], hashes
+        )
+        checked.update(evaluation=report, evaluation_artifact_sha256=identities)
+    return checked

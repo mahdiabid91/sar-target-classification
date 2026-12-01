@@ -93,12 +93,12 @@ def materialize(dataset):
     return TensorDataset(images, labels)
 
 
-def make_loader(dataset, config, *, shuffle=None, seed=None):
+def make_loader(dataset, config, *, shuffle=None, seed=None, batch_size=None):
     if config.execution.cache_samples:
         dataset = materialize(dataset)
     return DataLoader(
         dataset,
-        batch_size=config.protocol.batch_size,
+        batch_size=config.protocol.batch_size if batch_size is None else batch_size,
         shuffle=config.protocol.shuffle if shuffle is None else shuffle,
         drop_last=config.protocol.drop_last,
         num_workers=config.execution.workers,
@@ -147,6 +147,10 @@ def execution_clock(device):
 
 def ordered_identifier_digest(identifiers):
     return hashlib.sha256("\n".join(identifiers).encode("utf-8")).hexdigest()
+
+
+def test_loader_seed(fitting_seed):
+    return (fitting_seed + 2) % 2**32
 
 
 def input_record(dataset_root, archive_root, dataset):

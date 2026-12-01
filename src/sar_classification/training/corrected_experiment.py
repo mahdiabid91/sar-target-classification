@@ -17,6 +17,7 @@ from sar_classification.data.manifests import find_partition_overlaps
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 
 from .checkpoint import new_directory, restore_checkpoint, save_checkpoint, write_json
+from .checkpoint_resolution import resolve_checkpoint
 from .config import require_corrected_config
 from .corrected_artifacts import (
     ARTIFACT_SCHEMA_VERSION,
@@ -24,7 +25,6 @@ from .corrected_artifacts import (
     HISTORY_FIELDS,
     MONITOR_SOURCES,
     fitting_fingerprints,
-    load_completed_run,
     write_predictions,
 )
 from .engine import (
@@ -45,6 +45,7 @@ from .runtime import (
     make_loader,
     make_optimizer,
     ordered_identifier_digest,
+    test_loader_seed,
 )
 
 
@@ -119,6 +120,37 @@ def _write_scoring(
     }
     write_json(out / "evaluation.json", report)
     return report
+
+
+def _score_test(
+    config,
+    model,
+    device,
+    policy,
+    dataset_root,
+    archive_root,
+    *,
+    batch_size=None,
+    require_historical_count=None,
+):
+    with torch.autocast("cpu", enabled=False), torch.autocast("cuda", enabled=False):
+        model.to(device)
+        dataset = make_dataset(
+            config,
+            dataset_root,
+            archive_root,
+            "test",
+            require_historical_count=require_historical_count,
+        )
+        seed = test_loader_seed(config.execution.seed)
+        inputs, labels = _phase_input(dataset_root, archive_root, dataset, seed)
+        loader = make_loader(
+            dataset, config, shuffle=False, seed=seed, batch_size=batch_size
+        )
+        start = execution_clock(device)
+        result, metrics = _score(model, loader, device, policy, labels)
+        elapsed = execution_clock(device) - start
+    return dataset, result, metrics, inputs, elapsed
 
 
 def _validate_fitting_policies(config):
@@ -395,7 +427,8 @@ def evaluate_corrected_experiment(
         for root in (dataset_root, archive_root)
     ):
         raise ValueError("Run directory is inside a read-only input root")
-    config, selected = load_completed_run(run)
+    checkpoint = resolve_checkpoint(run, expected_mode="corrected")
+    config, selected = checkpoint.config, checkpoint.checkpoint_record
     policy = config.execution_policy("test")
     if policy.batch_tail == "skip":
         raise ValueError("Corrected test scoring requires complete coverage")
@@ -414,16 +447,14 @@ def evaluate_corrected_experiment(
     write_json(out / "evaluation.json", {**status, "status": "running"})
     try:
         selected_device = configure_execution(settings)
-        model, dtype = _build_model(config)
-        restore_checkpoint(run / CHECKPOINT_NAME, model)
-        model.to(selected_device)
-        dataset = make_dataset(config, dataset_root, archive_root, "test")
-        seed = (settings.seed + 2) % 2**32
-        inputs, labels = _phase_input(dataset_root, archive_root, dataset, seed)
-        loader = make_loader(dataset, config, shuffle=False, seed=seed)
-        start = execution_clock(selected_device)
-        result, metrics = _score(model, loader, selected_device, policy, labels)
-        elapsed = execution_clock(selected_device) - start
+        dataset, result, metrics, inputs, elapsed = _score_test(
+            config,
+            checkpoint.model,
+            selected_device,
+            policy,
+            dataset_root,
+            archive_root,
+        )
         return _write_scoring(
             out,
             "test",
@@ -435,7 +466,9 @@ def evaluate_corrected_experiment(
             selected,
             scoring_seconds=elapsed,
             execution=asdict(settings),
-            environment=corrected_environment(settings, selected_device, dtype),
+            environment=corrected_environment(
+                settings, selected_device, checkpoint.dtype
+            ),
         )
     except BaseException as exc:
         write_json(

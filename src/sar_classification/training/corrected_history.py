@@ -68,21 +68,21 @@ def _match_number(actual, expected, field):
         require(finite_number(actual) and actual == expected, f"Inconsistent {field}")
 
 
-def validate_scoring(record, phase):
+def validate_scoring(record, phase, *, phase_name="validation"):
     """Check ordinary CE accounting and derive metrics from true-row counts."""
     n = phase["samples"]
     for key in ("expected_samples", "processed_samples", "cross_entropy_denominator"):
         require(
-            type(record[key]) is int and record[key] == n, f"Invalid validation {key}"
+            type(record[key]) is int and record[key] == n, f"Invalid {phase_name} {key}"
         )
     numerator = record["cross_entropy_numerator"]
-    require(finite_number(numerator), "Invalid validation CE numerator")
-    _match_number(record["unweighted_cross_entropy"], numerator / n, "validation CE")
+    require(finite_number(numerator), f"Invalid {phase_name} CE numerator")
+    _match_number(record["unweighted_cross_entropy"], numerator / n, f"{phase_name} CE")
 
     classes = OPENSARSHIP_CLASSES
     size = len(classes)
     matrix = record["confusion_matrix"]
-    require(record["class_order"] == list(classes), "Wrong validation class order")
+    require(record["class_order"] == list(classes), f"Wrong {phase_name} class order")
     require(
         isinstance(matrix, list)
         and len(matrix) == size
@@ -92,10 +92,10 @@ def validate_scoring(record, phase):
             and all(type(count) is int and count >= 0 for count in row)
             for row in matrix
         ),
-        "Invalid validation confusion matrix",
+        f"Invalid {phase_name} confusion matrix",
     )
     support = [sum(row) for row in matrix]
-    require(support == phase["class_counts"], "Incorrect validation class supports")
+    require(support == phase["class_counts"], f"Incorrect {phase_name} class supports")
     report = record["per_class"]
     require(
         isinstance(report, dict) and report.keys() == set(classes),
@@ -132,12 +132,13 @@ def validate_scoring(record, phase):
             f1s.append(expected["f1"])
     correct = record["correct_predictions"]
     require(
-        type(correct) is int and correct == diagonal, "Invalid validation correct count"
+        type(correct) is int and correct == diagonal,
+        f"Invalid {phase_name} correct count",
     )
-    _match_number(record["accuracy_pct"], 100 * diagonal / n, "validation accuracy")
-    _match_number(record["macro_f1"], mean(f1s), "validation macro F1")
+    _match_number(record["accuracy_pct"], 100 * diagonal / n, f"{phase_name} accuracy")
+    _match_number(record["macro_f1"], mean(f1s), f"{phase_name} macro F1")
     _match_number(
-        record["balanced_accuracy"], mean(recalls), "validation balanced accuracy"
+        record["balanced_accuracy"], mean(recalls), f"{phase_name} balanced accuracy"
     )
 
 

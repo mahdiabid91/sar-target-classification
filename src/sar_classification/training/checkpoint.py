@@ -31,7 +31,7 @@ def save_checkpoint(path, model):
     temporary.replace(path)
 
 
-def restore_checkpoint(path, model):
+def restore_checkpoint(path, model, *, finite=False):
     state = torch.load(path, map_location="cpu", weights_only=True)
     expected = model.state_dict()
     if not isinstance(state, dict) or state.keys() != expected.keys():
@@ -44,4 +44,6 @@ def restore_checkpoint(path, model):
             or tensor.dtype != ref.dtype
         ):
             raise ValueError(f"Incompatible checkpoint tensor: {key}")
+        if finite and not torch.isfinite(tensor).all().item():
+            raise ValueError(f"Nonfinite checkpoint tensor: {key}")
     model.load_state_dict(state, strict=True)

@@ -20,6 +20,7 @@ from .corrected_artifacts import (
     read_record,
     require,
     same_record,
+    sha256_digest,
 )
 from .corrected_history import (
     VALIDATION_FIELDS,
@@ -30,6 +31,7 @@ from .corrected_history import (
     validate_scoring,
 )
 from .runtime import ordered_identifier_digest
+from .runtime_records import absolute_path, validate_runtime
 
 _SUMMARY_FIELDS = {
     "artifact_schema_version",
@@ -158,14 +160,7 @@ def _check_checkpoint(run, config, summary, *, tensors):
         # Construct the CPU model without advancing the supervisor's training RNG.
         with torch.random.fork_rng(devices=[]), torch.device("cpu"):
             model = config.build_model()
-        restore_checkpoint(run / CHECKPOINT_NAME, model)
-        require(
-            all(
-                torch.isfinite(tensor).all().item()
-                for tensor in model.state_dict().values()
-            ),
-            "Nonfinite checkpoint tensor",
-        )
+        restore_checkpoint(run / CHECKPOINT_NAME, model, finite=True)
     else:
         with torch.device("meta"):
             model = config.build_model()
@@ -267,6 +262,99 @@ def validate_corrected_run(
             config.execution, seed=seed, output_dir=str(expected_output or run)
         ),
     )
+    return _validate_corrected_records(
+        run, saved, selected, expected, provenance, recorded_hashes, tensors=tensors
+    )
+
+
+def _recorded_phase(inputs, partition, seed, counts, roots):
+    require(
+        isinstance(inputs, dict)
+        and inputs.keys()
+        == roots.keys()
+        | {
+            "partition",
+            "samples",
+            "loader_seed",
+            "ordered_identifiers_sha256",
+            "ordered_identifier_labels_sha256",
+        }
+        and all(absolute_path(inputs[key]) for key in roots)
+        and all(same_record(inputs[key], value) for key, value in roots.items())
+        and inputs["partition"] == partition
+        and same_record(inputs["loader_seed"], seed)
+        and type(inputs["samples"]) is int
+        and inputs["samples"] > 0
+        and sha256_digest(inputs["ordered_identifiers_sha256"])
+        and sha256_digest(inputs["ordered_identifier_labels_sha256"])
+        and isinstance(counts, list)
+        and len(counts) == len(OPENSARSHIP_CLASSES)
+        and all(type(count) is int and count >= 0 for count in counts)
+        and sum(counts) == inputs["samples"],
+        f"Invalid recorded corrected {partition} input",
+    )
+    return {key: value for key, value in inputs.items() if key != "loader_seed"} | {
+        "class_counts": counts
+    }
+
+
+def validate_corrected_checkpoint_run(run):
+    """Validate a standalone corrected fitting result from its on-disk records."""
+    saved, selected = load_completed_run(run)
+    environment = read_record(run / "environment.json")
+    inputs = environment.pop("inputs", None)
+    validate_runtime(environment, saved.execution)
+    require(
+        isinstance(inputs, dict) and inputs.keys() == {"fitting", "validation"},
+        "Invalid recorded corrected input phases",
+    )
+    loss = read_record(run / "resolved_loss.json")
+    seed = saved.execution.seed
+    fitting = inputs["fitting"]
+    require(isinstance(fitting, dict), "Invalid recorded corrected fitting input")
+    roots = {key: fitting.get(key) for key in ("dataset_root", "archive_root")}
+    fitting = _recorded_phase(
+        fitting, saved.protocol.partition, seed, loss.get("class_counts"), roots
+    )
+    validation = inputs["validation"]
+    partition = saved.protocol.validation_partition
+    if partition is None:
+        require(validation is None, "Unexpected recorded validation input")
+    else:
+        report = read_record(run / "validation" / "evaluation.json")
+        classes = report.get("per_class")
+        require(
+            isinstance(classes, dict)
+            and all(
+                isinstance(classes.get(name), dict) for name in OPENSARSHIP_CLASSES
+            ),
+            "Invalid recorded validation classes",
+        )
+        validation = _recorded_phase(
+            validation,
+            partition,
+            (seed + 1) % 2**32,
+            [classes[name].get("support") for name in OPENSARSHIP_CLASSES],
+            roots,
+        )
+    return saved, _validate_corrected_records(
+        run,
+        saved,
+        selected,
+        saved,
+        {
+            "environment": environment,
+            "inputs": {"fitting": fitting, "validation": validation},
+        },
+        None,
+        tensors=False,
+    )
+
+
+def _validate_corrected_records(
+    run, saved, selected, expected, provenance, recorded_hashes, *, tensors
+):
+    seed = expected.execution.seed
     summary_path = run / "summary.json"
     summary = read_record(summary_path)
     require(
