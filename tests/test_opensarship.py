@@ -132,12 +132,8 @@ class TestDatasetVerification(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.scene = "S1A_IW_GRDH_1SDV_synthetic"
-        self.identifier = self.scene + "/Patch_Cal/Cargo_x12_y34.tif"
-        self.image = self.root / self.identifier
-        self.image.parent.mkdir(parents=True)
-        self.image.touch()
-        self.xml = self.image.parent.parent / "Ship.xml"
-        self.xml.write_text(document(ship()))
+        self.patch_path = "Patch_Cal/Cargo_x12_y34.tif"
+        self.identifier = f"{self.scene}/{self.patch_path}"
         splits = SimpleNamespace(
             generation=HistoricalSplit.OPENSARSHIP_TORCH,
             partitions={"train": (self.identifier,)},
@@ -149,10 +145,19 @@ class TestDatasetVerification(unittest.TestCase):
         self.mock_loader = self.loader.start()
         self.addCleanup(self.loader.stop)
 
+    def write_scene(self, scene=None):
+        scene_root = self.root / (self.scene if scene is None else scene)
+        self.image = scene_root / self.patch_path
+        self.image.parent.mkdir(parents=True)
+        self.image.touch()
+        self.xml = scene_root / "Ship.xml"
+        self.xml.write_text(document(ship()))
+
     def report(self):
         return verify_dataset(self.root, "unused-archive")
 
     def test_distribution_mismatch_is_not_success(self):
+        self.write_scene()
         report = self.report()
         self.assertEqual(report["partitions"]["train"]["labels"]["Cargo"], 1)
         self.assertFalse(report["ok"])
@@ -160,31 +165,41 @@ class TestDatasetVerification(unittest.TestCase):
         self.assertTrue(report["scenes"]["exact_match"])
 
     def test_complete_synthetic_verification(self):
+        self.write_scene()
         with patch.dict(
             "sar_classification.data.verify_opensarship.TABLE_11", {"train": (1, 0, 0)}
         ):
             self.assertTrue(self.report()["ok"])
 
     def test_invalid_identifier_is_an_issue(self):
+        self.write_scene()
         self.mock_loader.return_value.partitions = {"train": ("invalid.tif",)}
         report = self.report()
         self.assertEqual(report["issues"][0]["kind"], "invalid_identifier")
 
     def test_equal_scene_counts_with_different_identifiers_fail(self):
-        other = self.root / (self.scene + "_other")
-        self.image.parent.parent.rename(other)
+        other = self.scene + "_other"
+        self.write_scene(other)
+        self.assertEqual(self.image.read_bytes(), b"")
+        self.assertEqual(
+            opensarship_class_label(f"{other}/{self.patch_path}", self.root), 0
+        )
         report = self.report()
+        self.assertEqual(report["scenes"]["referenced"], [self.scene])
+        self.assertEqual(report["scenes"]["available_grd"], [other])
         self.assertFalse(report["scenes"]["exact_match"])
         self.assertEqual(report["scenes"]["missing"], [self.scene])
-        self.assertEqual(report["scenes"]["unreferenced_grd"], [other.name])
+        self.assertEqual(report["scenes"]["unreferenced_grd"], [other])
 
     def test_missing_image_does_not_prevent_independent_xml_check(self):
+        self.write_scene()
         self.image.unlink()
         report = self.report()
         self.assertEqual(report["issues"][0]["kind"], "missing_image")
         self.assertEqual(report["partitions"]["train"]["labels"]["Cargo"], 1)
 
     def test_missing_xml_and_ambiguous_or_invalid_labels_reported(self):
+        self.write_scene()
         cases = (
             (None, "missing_xml"),
             ("<bad", "malformed_xml"),
@@ -203,6 +218,7 @@ class TestDatasetVerification(unittest.TestCase):
                 self.assertEqual(report["partitions"]["train"]["unresolved_labels"], 1)
 
     def test_unavailable_dataset_is_reported(self):
+        self.write_scene()
         report = verify_dataset(self.root / "absent", "unused-archive")
         self.assertFalse(report["ok"])
         self.assertEqual(report["issues"][0]["kind"], "dataset_unavailable")
