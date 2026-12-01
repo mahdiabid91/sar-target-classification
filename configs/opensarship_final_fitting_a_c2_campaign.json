@@ -1,0 +1,19 @@
+{
+  "schema_version": 3,
+  "training_config": "opensarship_final_fitting_a_c2.json",
+  "seeds": [
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "device": "cuda:0",
+  "workers": 0,
+  "sequential": true,
+  "fresh_initialization": true,
+  "training_only": true,
+  "max_epochs": 300,
+  "deterministic": true,
+  "cache_samples": true
+}

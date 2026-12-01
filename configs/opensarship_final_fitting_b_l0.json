@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "model": {
+    "architecture": "HybridCNNLSTM",
+    "in_channels": 1,
+    "conv_channels": [
+      64,
+      64,
+      128
+    ],
+    "kernel_sizes": [
+      18,
+      18,
+      18
+    ],
+    "lstm_hidden_size": 128,
+    "dense_hidden_size": 128,
+    "num_classes": 3,
+    "dropout": 0.5
+  },
+  "protocol": {
+    "batch_size": 32,
+    "shuffle": false,
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "weight_decay": 0,
+    "amsgrad": false,
+    "partition": "entire_train",
+    "validation_partition": null,
+    "fitting_samples": 673,
+    "complete_epochs": 14,
+    "batches_per_epoch": 22,
+    "optimizer_updates": 308,
+    "processed_observations": 9422,
+    "foreach": false,
+    "fused": false,
+    "checkpoint_role": "terminal"
+  },
+  "execution": {
+    "seed": 57,
+    "device": "cuda:0",
+    "workers": 0,
+    "deterministic": true,
+    "cache_samples": true,
+    "dtype": "float32",
+    "output_dir": "runs/opensarship-final-fitting/b-l0/seed-0057/attempt-001"
+  },
+  "loss": {
+    "name": "cross_entropy",
+    "weighting": "none",
+    "exponent": null,
+    "normalization": null
+  },
+  "fitting_mode": "fixed_budget",
+  "policy": {
+    "recurrent_state": "independent_image",
+    "batch_tail": "process",
+    "loss_denominator": "processed_samples",
+    "accuracy_arithmetic": "integer_counts"
+  }
+}

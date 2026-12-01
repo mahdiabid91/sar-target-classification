@@ -219,10 +219,10 @@ def load_campaign(path):
     )
 
 
-def _git(*args):
+def _git(*args, repo=_REPO):
     return subprocess.run(
-        ["git", "-c", f"safe.directory={_REPO.as_posix()}", *args],
-        cwd=_REPO,
+        ["git", "-c", f"safe.directory={repo.as_posix()}", *args],
+        cwd=repo,
         check=False,
         capture_output=True,
         text=True,
@@ -259,9 +259,9 @@ def _check_locations(campaign, bundle, root):
             raise ValueError(f"Campaign requires a Git-tracked configuration: {path}")
 
 
-def _git_record():
-    revision = _git("rev-parse", "HEAD")
-    worktree = _git("status", "--porcelain", "--untracked-files=all")
+def _git_record(*, repo=_REPO):
+    revision = _git("rev-parse", "HEAD", repo=repo)
+    worktree = _git("status", "--porcelain", "--untracked-files=all", repo=repo)
     if revision.returncode or worktree.returncode:
         raise ValueError(
             "Could not read the repository revision and working tree status"

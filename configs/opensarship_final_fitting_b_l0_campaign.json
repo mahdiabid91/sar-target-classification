@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "training_config": "opensarship_final_fitting_b_l0.json",
+  "seeds": [
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "device": "cuda:0",
+  "workers": 0,
+  "sequential": true,
+  "fresh_initialization": true,
+  "training_only": true,
+  "fitting_mode": "fixed_budget"
+}
