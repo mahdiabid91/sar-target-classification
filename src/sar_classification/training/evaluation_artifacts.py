@@ -46,7 +46,8 @@ def evaluation_execution(config, overrides):
     )
 
 
-def _validate_predictions(path, inputs, report):
+def validate_prediction_rows(path, inputs, report):
+    """Reconstruct true-row counts and return ordered identifier/label/prediction rows."""
     identifiers, labels, predictions = [], [], []
     for identifier, target, prediction in csv_rows(
         path, ("identifier", "target", "prediction")
@@ -82,6 +83,7 @@ def _validate_predictions(path, inputs, report):
     match_fields(
         report, {"confusion_matrix": matrix}, "test predictions and confusion matrix"
     )
+    return tuple(zip(identifiers, labels, predictions, strict=True))
 
 
 def validate_evaluation_directory(out, config, checkpoint, fitting_hashes):
@@ -149,7 +151,7 @@ def validate_evaluation_directory(out, config, checkpoint, fitting_hashes):
     predictions = required_file(out, PREDICTIONS_FILENAME)
     digest = fingerprint(predictions)
     match_fields(report, {"predictions_sha256": digest}, "predictions SHA-256")
-    _validate_predictions(predictions, inputs, report)
+    validate_prediction_rows(predictions, inputs, report)
     counts = [sum(row) for row in report["confusion_matrix"]]
     match_fields(inputs, {"class_counts": counts}, "test class counts")
     validate_scoring(report, inputs, phase_name="test")

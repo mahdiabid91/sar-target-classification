@@ -54,6 +54,19 @@ _CONFIG_KEYS = _SWITCHES.keys() | {
     "device",
     "workers",
 }
+_REGISTERED_RESULT_FIELDS = (
+    "effective_config",
+    "environment",
+    "artifact_sha256",
+    "terminal_checkpoint",
+    "completed_epochs",
+    "observed_optimizer_updates",
+    "observed_processed_observations",
+    "completion_reason",
+    "parameter_count",
+    "training_seconds",
+    "total_fitting_seconds",
+)
 
 
 @dataclass(frozen=True)
@@ -217,22 +230,7 @@ def _validate_attempt(run, config, seed, provenance, recorded_hashes=None):
         expected_runtime={**provenance["environment"], "seed": seed},
         recorded_hashes=recorded_hashes,
     )
-    return {
-        key: checked[key]
-        for key in (
-            "effective_config",
-            "environment",
-            "artifact_sha256",
-            "terminal_checkpoint",
-            "completed_epochs",
-            "observed_optimizer_updates",
-            "observed_processed_observations",
-            "completion_reason",
-            "parameter_count",
-            "training_seconds",
-            "total_fitting_seconds",
-        )
-    }
+    return {key: checked[key] for key in _REGISTERED_RESULT_FIELDS}
 
 
 def _check_inputs(config, fitting, manifest, files):
