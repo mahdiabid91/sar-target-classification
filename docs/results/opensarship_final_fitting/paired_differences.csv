@@ -1,0 +1,221 @@
+candidate_id,architecture,seed,attempt_a,attempt_b,metric,value_unit,a,b,b_minus_a,difference_unit
+C2,TraditionalCNN,57,1,1,completed_epochs,epochs,28,14,-14,epochs
+C2,TraditionalCNN,58,1,1,completed_epochs,epochs,36,14,-22,epochs
+C2,TraditionalCNN,59,1,1,completed_epochs,epochs,26,14,-12,epochs
+C2,TraditionalCNN,60,1,1,completed_epochs,epochs,44,14,-30,epochs
+C2,TraditionalCNN,61,1,1,completed_epochs,epochs,38,14,-24,epochs
+C2,TraditionalCNN,57,1,1,optimizer_updates,updates,476,308,-168,updates
+C2,TraditionalCNN,58,1,1,optimizer_updates,updates,612,308,-304,updates
+C2,TraditionalCNN,59,1,1,optimizer_updates,updates,442,308,-134,updates
+C2,TraditionalCNN,60,1,1,optimizer_updates,updates,748,308,-440,updates
+C2,TraditionalCNN,61,1,1,optimizer_updates,updates,646,308,-338,updates
+C2,TraditionalCNN,57,1,1,processed_observations,observations,15064,9422,-5642,observations
+C2,TraditionalCNN,58,1,1,processed_observations,observations,19368,9422,-9946,observations
+C2,TraditionalCNN,59,1,1,processed_observations,observations,13988,9422,-4566,observations
+C2,TraditionalCNN,60,1,1,processed_observations,observations,23672,9422,-14250,observations
+C2,TraditionalCNN,61,1,1,processed_observations,observations,20444,9422,-11022,observations
+C2,TraditionalCNN,57,1,1,checkpoint_optimizer_updates,updates,221,308,87,updates
+C2,TraditionalCNN,58,1,1,checkpoint_optimizer_updates,updates,357,308,-49,updates
+C2,TraditionalCNN,59,1,1,checkpoint_optimizer_updates,updates,187,308,121,updates
+C2,TraditionalCNN,60,1,1,checkpoint_optimizer_updates,updates,493,308,-185,updates
+C2,TraditionalCNN,61,1,1,checkpoint_optimizer_updates,updates,391,308,-83,updates
+C2,TraditionalCNN,57,1,1,checkpoint_processed_observations,observations,6994,9422,2428,observations
+C2,TraditionalCNN,58,1,1,checkpoint_processed_observations,observations,11298,9422,-1876,observations
+C2,TraditionalCNN,59,1,1,checkpoint_processed_observations,observations,5918,9422,3504,observations
+C2,TraditionalCNN,60,1,1,checkpoint_processed_observations,observations,15602,9422,-6180,observations
+C2,TraditionalCNN,61,1,1,checkpoint_processed_observations,observations,12374,9422,-2952,observations
+C2,TraditionalCNN,57,1,1,training_seconds,seconds,17.07036172086373,10.878265132429078,-6.1920965884346515,seconds
+C2,TraditionalCNN,58,1,1,training_seconds,seconds,22.195376159390435,11.074724193196744,-11.120651966193691,seconds
+C2,TraditionalCNN,59,1,1,training_seconds,seconds,16.29579991218634,11.066338563570753,-5.229461348615587,seconds
+C2,TraditionalCNN,60,1,1,training_seconds,seconds,27.127893407596275,10.847167390631512,-16.280726016964763,seconds
+C2,TraditionalCNN,61,1,1,training_seconds,seconds,23.134931209031492,11.155159594258294,-11.979771614773199,seconds
+C2,TraditionalCNN,57,1,1,total_fitting_seconds,seconds,20.29451270820573,11.592952428152785,-8.701560280052945,seconds
+C2,TraditionalCNN,58,1,1,total_fitting_seconds,seconds,26.007370313163847,11.786752098007128,-14.220618215156719,seconds
+C2,TraditionalCNN,59,1,1,total_fitting_seconds,seconds,19.272746382979676,11.781464958097786,-7.49128142488189,seconds
+C2,TraditionalCNN,60,1,1,total_fitting_seconds,seconds,31.694747858913615,11.589506337186322,-20.105241521727294,seconds
+C2,TraditionalCNN,61,1,1,total_fitting_seconds,seconds,27.27185670705512,11.876219836995006,-15.395636870060116,seconds
+C2,TraditionalCNN,57,1,1,attempt_seconds,seconds,22.189187017036602,13.197275855811313,-8.991911161225289,seconds
+C2,TraditionalCNN,58,1,1,attempt_seconds,seconds,27.853095816913992,13.505414206068963,-14.34768161084503,seconds
+C2,TraditionalCNN,59,1,1,attempt_seconds,seconds,21.13629945507273,13.477985107107088,-7.658314347965643,seconds
+C2,TraditionalCNN,60,1,1,attempt_seconds,seconds,33.64015415497124,13.267801197012886,-20.372352957958356,seconds
+C2,TraditionalCNN,61,1,1,attempt_seconds,seconds,29.14097181102261,13.5499774729833,-15.590994338039309,seconds
+C2,TraditionalCNN,57,1,1,checkpoint_bytes,bytes,14856530,14856594,64,bytes
+C2,TraditionalCNN,58,1,1,checkpoint_bytes,bytes,14856530,14856594,64,bytes
+C2,TraditionalCNN,59,1,1,checkpoint_bytes,bytes,14856530,14856594,64,bytes
+C2,TraditionalCNN,60,1,1,checkpoint_bytes,bytes,14856530,14856594,64,bytes
+C2,TraditionalCNN,61,1,1,checkpoint_bytes,bytes,14856530,14856594,64,bytes
+C2,TraditionalCNN,57,1,1,test.unweighted_cross_entropy,cross_entropy,0.7057015931112527,0.8556088053968531,0.14990721228560044,cross_entropy
+C2,TraditionalCNN,58,1,1,test.unweighted_cross_entropy,cross_entropy,0.7904040235034108,0.7979727355686165,0.007568712065205707,cross_entropy
+C2,TraditionalCNN,59,1,1,test.unweighted_cross_entropy,cross_entropy,0.8024188802087096,0.8002481601647371,-0.0021707200439724517,cross_entropy
+C2,TraditionalCNN,60,1,1,test.unweighted_cross_entropy,cross_entropy,0.8330894525234516,0.7922478074858175,-0.0408416450376341,cross_entropy
+C2,TraditionalCNN,61,1,1,test.unweighted_cross_entropy,cross_entropy,0.7779561415226501,0.7606319880344459,-0.017324153488204264,cross_entropy
+C2,TraditionalCNN,57,1,1,test.accuracy_pct,percent,70.41420118343196,69.23076923076923,-1.1834319526627297,percentage_points
+C2,TraditionalCNN,58,1,1,test.accuracy_pct,percent,70.41420118343196,73.37278106508876,2.958579881656803,percentage_points
+C2,TraditionalCNN,59,1,1,test.accuracy_pct,percent,69.23076923076923,70.41420118343196,1.1834319526627297,percentage_points
+C2,TraditionalCNN,60,1,1,test.accuracy_pct,percent,69.23076923076923,68.04733727810651,-1.1834319526627155,percentage_points
+C2,TraditionalCNN,61,1,1,test.accuracy_pct,percent,72.18934911242603,67.45562130177515,-4.733727810650876,percentage_points
+C2,TraditionalCNN,57,1,1,test.macro_f1,proportion,0.49108367626886146,0.4449533502968617,-4.6130325971999735,percentage_points
+C2,TraditionalCNN,58,1,1,test.macro_f1,proportion,0.5222677865949767,0.5537198144748627,3.145202787988599,percentage_points
+C2,TraditionalCNN,59,1,1,test.macro_f1,proportion,0.49466584917228695,0.5772222222222223,8.255637304993535,percentage_points
+C2,TraditionalCNN,60,1,1,test.macro_f1,proportion,0.6065120065120065,0.4343153300600109,-17.219667645199564,percentage_points
+C2,TraditionalCNN,61,1,1,test.macro_f1,proportion,0.6313803299097417,0.4225109667388528,-20.88693631708889,percentage_points
+C2,TraditionalCNN,57,1,1,test.balanced_accuracy,proportion,0.5232323232323233,0.45454545454545453,-6.868686868686874,percentage_points
+C2,TraditionalCNN,58,1,1,test.balanced_accuracy,proportion,0.5515896290089839,0.5750407298794395,2.3451100870455655,percentage_points
+C2,TraditionalCNN,59,1,1,test.balanced_accuracy,proportion,0.5376623376623376,0.5416468835823675,0.3984545920029836,percentage_points
+C2,TraditionalCNN,60,1,1,test.balanced_accuracy,proportion,0.6065167807103291,0.4481962481962482,-15.832053251408091,percentage_points
+C2,TraditionalCNN,61,1,1,test.balanced_accuracy,proportion,0.615463389656938,0.4380952380952381,-17.736815156169992,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Cargo.precision,proportion,0.0,,,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Cargo.precision,proportion,0.16666666666666666,1.0,83.33333333333334,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Cargo.precision,proportion,0.0,0.4117647058823529,41.17647058823529,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Cargo.precision,proportion,0.47619047619047616,,,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Cargo.precision,proportion,0.5,,,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Cargo.recall,proportion,0.0,0.0,0.0,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Cargo.recall,proportion,0.03225806451612903,0.06451612903225806,3.225806451612903,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Cargo.recall,proportion,0.0,0.22580645161290322,22.58064516129032,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Cargo.recall,proportion,0.3225806451612903,0.0,-32.25806451612903,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Cargo.recall,proportion,0.3225806451612903,0.0,-32.25806451612903,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Cargo.f1,proportion,0.0,0.0,0.0,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Cargo.f1,proportion,0.05405405405405406,0.12121212121212122,6.715806715806716,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Cargo.f1,proportion,0.0,0.2916666666666667,29.166666666666668,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Cargo.f1,proportion,0.38461538461538464,0.0,-38.46153846153847,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Cargo.f1,proportion,0.39215686274509803,0.0,-39.21568627450981,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7101449275362319,0.6687898089171974,-4.135511861903451,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Bulk Carrier.precision,proportion,0.734375,0.7368421052631579,0.24671052631578538,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7265625,0.7111111111111111,-1.5451388888888862,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7567567567567568,0.6645161290322581,-9.22406277244987,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7563025210084033,0.6602564102564102,-9.60461107519931,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Bulk Carrier.recall,proportion,0.9333333333333333,1.0,6.666666666666665,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8952380952380953,0.9333333333333333,3.809523809523807,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8857142857142857,0.9142857142857143,2.857142857142858,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8,0.9809523809523809,18.095238095238088,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8571428571428571,0.9809523809523809,12.380952380952381,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8065843621399177,0.8015267175572519,-0.5057644582665777,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8068669527896996,0.8235294117647058,1.666245897500629,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Bulk Carrier.f1,proportion,0.7982832618025751,0.8,0.17167381974249052,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Bulk Carrier.f1,proportion,0.7777777777777778,0.7923076923076923,1.4529914529914478,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8035714285714286,0.789272030651341,-1.4299397920087609,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Container Ship.precision,proportion,0.7,1.0,30.000000000000004,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Container Ship.precision,proportion,0.6857142857142857,0.7058823529411765,2.0168067226890796,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Container Ship.precision,proportion,0.6486486486486487,0.9411764705882353,29.25278219395866,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Container Ship.precision,proportion,0.6216216216216216,0.8571428571428571,23.55212355212355,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Container Ship.precision,proportion,0.7333333333333333,0.8461538461538461,11.282051282051286,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Container Ship.recall,proportion,0.6363636363636364,0.36363636363636365,-27.27272727272727,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Container Ship.recall,proportion,0.7272727272727273,0.7272727272727273,0.0,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Container Ship.recall,proportion,0.7272727272727273,0.48484848484848486,-24.242424242424242,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Container Ship.recall,proportion,0.696969696969697,0.36363636363636365,-33.333333333333336,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Container Ship.recall,proportion,0.6666666666666666,0.3333333333333333,-33.33333333333333,percentage_points
+C2,TraditionalCNN,57,1,1,test.per_class.Container Ship.f1,proportion,0.6666666666666666,0.5333333333333333,-13.33333333333333,percentage_points
+C2,TraditionalCNN,58,1,1,test.per_class.Container Ship.f1,proportion,0.7058823529411765,0.7164179104477612,1.0535557506584636,percentage_points
+C2,TraditionalCNN,59,1,1,test.per_class.Container Ship.f1,proportion,0.6857142857142857,0.64,-4.571428571428571,percentage_points
+C2,TraditionalCNN,60,1,1,test.per_class.Container Ship.f1,proportion,0.6571428571428571,0.5106382978723404,-14.650455927051675,percentage_points
+C2,TraditionalCNN,61,1,1,test.per_class.Container Ship.f1,proportion,0.6984126984126984,0.4782608695652174,-22.015182884748096,percentage_points
+L0,HybridCNNLSTM,57,1,1,completed_epochs,epochs,35,14,-21,epochs
+L0,HybridCNNLSTM,58,1,1,completed_epochs,epochs,34,14,-20,epochs
+L0,HybridCNNLSTM,59,1,1,completed_epochs,epochs,33,14,-19,epochs
+L0,HybridCNNLSTM,60,1,1,completed_epochs,epochs,36,14,-22,epochs
+L0,HybridCNNLSTM,61,1,1,completed_epochs,epochs,41,14,-27,epochs
+L0,HybridCNNLSTM,57,1,1,optimizer_updates,updates,595,308,-287,updates
+L0,HybridCNNLSTM,58,1,1,optimizer_updates,updates,578,308,-270,updates
+L0,HybridCNNLSTM,59,1,1,optimizer_updates,updates,561,308,-253,updates
+L0,HybridCNNLSTM,60,1,1,optimizer_updates,updates,612,308,-304,updates
+L0,HybridCNNLSTM,61,1,1,optimizer_updates,updates,697,308,-389,updates
+L0,HybridCNNLSTM,57,1,1,processed_observations,observations,18830,9422,-9408,observations
+L0,HybridCNNLSTM,58,1,1,processed_observations,observations,18292,9422,-8870,observations
+L0,HybridCNNLSTM,59,1,1,processed_observations,observations,17754,9422,-8332,observations
+L0,HybridCNNLSTM,60,1,1,processed_observations,observations,19368,9422,-9946,observations
+L0,HybridCNNLSTM,61,1,1,processed_observations,observations,22058,9422,-12636,observations
+L0,HybridCNNLSTM,57,1,1,checkpoint_optimizer_updates,updates,340,308,-32,updates
+L0,HybridCNNLSTM,58,1,1,checkpoint_optimizer_updates,updates,323,308,-15,updates
+L0,HybridCNNLSTM,59,1,1,checkpoint_optimizer_updates,updates,306,308,2,updates
+L0,HybridCNNLSTM,60,1,1,checkpoint_optimizer_updates,updates,357,308,-49,updates
+L0,HybridCNNLSTM,61,1,1,checkpoint_optimizer_updates,updates,442,308,-134,updates
+L0,HybridCNNLSTM,57,1,1,checkpoint_processed_observations,observations,10760,9422,-1338,observations
+L0,HybridCNNLSTM,58,1,1,checkpoint_processed_observations,observations,10222,9422,-800,observations
+L0,HybridCNNLSTM,59,1,1,checkpoint_processed_observations,observations,9684,9422,-262,observations
+L0,HybridCNNLSTM,60,1,1,checkpoint_processed_observations,observations,11298,9422,-1876,observations
+L0,HybridCNNLSTM,61,1,1,checkpoint_processed_observations,observations,13988,9422,-4566,observations
+L0,HybridCNNLSTM,57,1,1,training_seconds,seconds,25.07826530141756,12.726348912809044,-12.351916388608515,seconds
+L0,HybridCNNLSTM,58,1,1,training_seconds,seconds,24.680522934766486,12.741442786995322,-11.939080147771165,seconds
+L0,HybridCNNLSTM,59,1,1,training_seconds,seconds,23.657995673827827,12.744847481837496,-10.91314819199033,seconds
+L0,HybridCNNLSTM,60,1,1,training_seconds,seconds,25.798900300869718,12.751310544321314,-13.047589756548405,seconds
+L0,HybridCNNLSTM,61,1,1,training_seconds,seconds,29.767027065856382,12.923669303068891,-16.84335776278749,seconds
+L0,HybridCNNLSTM,57,1,1,total_fitting_seconds,seconds,28.295038067968562,13.474632274126634,-14.820405793841928,seconds
+L0,HybridCNNLSTM,58,1,1,total_fitting_seconds,seconds,27.859307336155325,13.48533559893258,-14.373971737222746,seconds
+L0,HybridCNNLSTM,59,1,1,total_fitting_seconds,seconds,26.857679127017036,13.497412673197687,-13.36026645381935,seconds
+L0,HybridCNNLSTM,60,1,1,total_fitting_seconds,seconds,29.154465144034475,13.518293188884854,-15.63617195514962,seconds
+L0,HybridCNNLSTM,61,1,1,total_fitting_seconds,seconds,33.445366989122704,13.691364282974973,-19.75400270614773,seconds
+L0,HybridCNNLSTM,57,1,1,attempt_seconds,seconds,30.253498977050185,15.133448390988633,-15.120050586061552,seconds
+L0,HybridCNNLSTM,58,1,1,attempt_seconds,seconds,29.746075798058882,15.23303404590115,-14.513041752157733,seconds
+L0,HybridCNNLSTM,59,1,1,attempt_seconds,seconds,28.781884955940768,15.195678204996511,-13.586206750944257,seconds
+L0,HybridCNNLSTM,60,1,1,attempt_seconds,seconds,31.096739186905324,15.26839247602038,-15.828346710884944,seconds
+L0,HybridCNNLSTM,61,1,1,attempt_seconds,seconds,35.38817444490269,15.434866786934435,-19.953307657968253,seconds
+L0,HybridCNNLSTM,57,1,1,checkpoint_bytes,bytes,24679064,24679136,72,bytes
+L0,HybridCNNLSTM,58,1,1,checkpoint_bytes,bytes,24679064,24679136,72,bytes
+L0,HybridCNNLSTM,59,1,1,checkpoint_bytes,bytes,24679064,24679136,72,bytes
+L0,HybridCNNLSTM,60,1,1,checkpoint_bytes,bytes,24679064,24679136,72,bytes
+L0,HybridCNNLSTM,61,1,1,checkpoint_bytes,bytes,24679064,24679136,72,bytes
+L0,HybridCNNLSTM,57,1,1,test.unweighted_cross_entropy,cross_entropy,0.6949811503731993,0.7102173573872042,0.015236207014004854,cross_entropy
+L0,HybridCNNLSTM,58,1,1,test.unweighted_cross_entropy,cross_entropy,0.7648016344866103,0.7713292794820119,0.006527644995401594,cross_entropy
+L0,HybridCNNLSTM,59,1,1,test.unweighted_cross_entropy,cross_entropy,0.7358932537440013,0.7613522378650642,0.025458984121062955,cross_entropy
+L0,HybridCNNLSTM,60,1,1,test.unweighted_cross_entropy,cross_entropy,0.7513306987356152,0.6889367625558165,-0.062393936179798715,cross_entropy
+L0,HybridCNNLSTM,61,1,1,test.unweighted_cross_entropy,cross_entropy,0.814565566164502,0.7456779677486984,-0.06888759841580361,cross_entropy
+L0,HybridCNNLSTM,57,1,1,test.accuracy_pct,percent,71.59763313609467,71.59763313609467,0.0,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.accuracy_pct,percent,68.63905325443787,71.59763313609467,2.958579881656803,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.accuracy_pct,percent,70.41420118343196,71.59763313609467,1.1834319526627155,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.accuracy_pct,percent,68.04733727810651,71.59763313609467,3.5502958579881607,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.accuracy_pct,percent,72.18934911242603,72.18934911242603,0.0,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.macro_f1,proportion,0.6151043468234751,0.5378971247747182,-7.720722204875696,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.macro_f1,proportion,0.5108477579065814,0.4890049042872963,-2.184285361928512,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.macro_f1,proportion,0.5354497354497354,0.5270056740644976,-0.8444061385237789,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.macro_f1,proportion,0.5995081600715404,0.5134705488621151,-8.603761120942533,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.macro_f1,proportion,0.6398634211134211,0.5111882716049383,-12.86751495084828,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.balanced_accuracy,proportion,0.5908578876320811,0.5516641065028162,-3.919378112926497,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.balanced_accuracy,proportion,0.5357910906298002,0.494949494949495,-4.084159568030526,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.balanced_accuracy,proportion,0.5390401712982358,0.5170320718707815,-2.2008099427454297,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.balanced_accuracy,proportion,0.6008192524321556,0.5233068007261555,-7.751245170600008,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.balanced_accuracy,proportion,0.6236931527254108,0.5466089466089467,-7.708420611646416,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Cargo.precision,proportion,0.5,1.0,50.0,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Cargo.precision,proportion,0.6666666666666666,,,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Cargo.precision,proportion,0.75,0.6666666666666666,-8.333333333333337,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Cargo.precision,proportion,0.4583333333333333,1.0,54.16666666666667,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Cargo.precision,proportion,0.5714285714285714,,,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Cargo.recall,proportion,0.2903225806451613,0.06451612903225806,-22.580645161290324,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Cargo.recall,proportion,0.06451612903225806,0.0,-6.451612903225806,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Cargo.recall,proportion,0.0967741935483871,0.06451612903225806,-3.225806451612903,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Cargo.recall,proportion,0.3548387096774194,0.03225806451612903,-32.25806451612904,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Cargo.recall,proportion,0.3870967741935484,0.0,-38.70967741935484,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Cargo.f1,proportion,0.3673469387755102,0.12121212121212122,-24.6134817563389,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Cargo.f1,proportion,0.11764705882352941,0.0,-11.76470588235294,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Cargo.f1,proportion,0.17142857142857143,0.11764705882352941,-5.378151260504202,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Cargo.f1,proportion,0.4,0.0625,-33.75,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Cargo.f1,proportion,0.46153846153846156,0.0,-46.15384615384615,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Bulk Carrier.precision,proportion,0.736,0.7132352941176471,-2.276470588235291,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7131782945736435,0.6862745098039216,-2.6903784769721883,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7111111111111111,0.6938775510204082,-1.7233560090702982,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7592592592592593,0.7013888888888888,-5.787037037037046,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Bulk Carrier.precision,proportion,0.7606837606837606,0.717391304347826,-4.329245633593459,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8761904761904762,0.9238095238095239,4.761904761904767,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8761904761904762,1.0,12.380952380952381,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Bulk Carrier.recall,proportion,0.9142857142857143,0.9714285714285714,5.714285714285716,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Bulk Carrier.recall,proportion,0.780952380952381,0.9619047619047619,18.0952380952381,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Bulk Carrier.recall,proportion,0.8476190476190476,0.9428571428571428,9.523809523809524,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8,0.8049792531120332,0.49792531120331773,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Bulk Carrier.f1,proportion,0.7863247863247863,0.813953488372093,2.762870204730672,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8,0.8095238095238095,0.952380952380949,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Bulk Carrier.f1,proportion,0.7699530516431925,0.8112449799196787,4.12919282764862,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Bulk Carrier.f1,proportion,0.8018018018018018,0.8148148148148148,1.3013013013012942,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Container Ship.precision,proportion,0.7692307692307693,0.7096774193548387,-5.955334987593053,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Container Ship.precision,proportion,0.5945945945945946,1.0,40.54054054054054,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Container Ship.precision,proportion,0.6666666666666666,0.8947368421052632,22.807017543859654,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Container Ship.precision,proportion,0.5945945945945946,0.7916666666666666,19.7072072072072,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Container Ship.precision,proportion,0.6774193548387096,0.7419354838709677,6.451612903225811,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Container Ship.recall,proportion,0.6060606060606061,0.6666666666666666,6.060606060606055,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Container Ship.recall,proportion,0.6666666666666666,0.48484848484848486,-18.181818181818176,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Container Ship.recall,proportion,0.6060606060606061,0.5151515151515151,-9.090909090909093,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Container Ship.recall,proportion,0.6666666666666666,0.5757575757575758,-9.090909090909083,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Container Ship.recall,proportion,0.6363636363636364,0.696969696969697,6.060606060606066,percentage_points
+L0,HybridCNNLSTM,57,1,1,test.per_class.Container Ship.f1,proportion,0.6779661016949152,0.6875,0.9533898305084776,percentage_points
+L0,HybridCNNLSTM,58,1,1,test.per_class.Container Ship.f1,proportion,0.6285714285714286,0.6530612244897959,2.4489795918367308,percentage_points
+L0,HybridCNNLSTM,59,1,1,test.per_class.Container Ship.f1,proportion,0.6349206349206349,0.6538461538461539,1.892551892551897,percentage_points
+L0,HybridCNNLSTM,60,1,1,test.per_class.Container Ship.f1,proportion,0.6285714285714286,0.6666666666666666,3.809523809523807,percentage_points
+L0,HybridCNNLSTM,61,1,1,test.per_class.Container Ship.f1,proportion,0.65625,0.71875,6.25,percentage_points

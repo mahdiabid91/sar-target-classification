@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "study_id": "opensarship-final-fitting",
+  "protocol_id": "opensarship-8.6.7-v1",
+  "scope": "authorized",
+  "study_source": {
+    "path": "configs/opensarship_final_fitting_study.json",
+    "raw_lf_sha256": "44e5b1ca9dfc47af2639c693525798b16d0d03cd22489573adb93a86041ee228",
+    "canonical_sha256": "4b4003a93fc199b2e75579a60f884965a736781e7d3c2a254a742eebb62f791c"
+  },
+  "fitting_git": {
+    "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+    "dirty": false
+  },
+  "evaluator_git": {
+    "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+    "dirty": false
+  },
+  "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+  "seals": {
+    "fitting_completion_manifest_sha256": "b8a652f50ae399fccac91c8e0837def4c36009f770c88ca61a87a7f45dc7d58b",
+    "evaluation_authorization_sha256": "25c5debff29f6e307959240ec5d7e5ef038d379a5ade751cf118f5568cc17b7d"
+  },
+  "input_fingerprints": {
+    "bundle_inventory_raw_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+    "fitting_preflight_canonical_sha256": "5e5fa2e20b3b208b372292a5b56d8dd50e65a2428211d9d9d3fcfc3b06a88c08",
+    "fitting_input_files_sha256": {
+      "A": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+      "B": "d354d430d590d0ec544b8931e82cc334f4a29fa621672fa836cab811d4ae5199"
+    },
+    "entire_train_ordered_identifier_labels_sha256": "c562d32a6865b687a3008647727bfb34a9aec85adb063adda5b7f9bfc8d1d8b0",
+    "test_manifest_raw_sha256": "3a839447f7eb17a9c759e1a345a44eec62021fb315eda77d84df6dbf445c3f20",
+    "test_input_files_sha256": "8b990854fb671ec88f1d11d4458c672bf56b7e3c790a6cbdc6117ccac64cb7e4",
+    "test_ordered_identifiers_sha256": "58a0d6398f2deb9de7db143cc7a9ba96bf771f44b9e011acaa847b181a3b6211",
+    "test_ordered_identifier_labels_sha256": "1ba3b8cb7436f572cc8d01956943a2f939405fc40c78271af60042f39cb4f846"
+  },
+  "backup_verification": {
+    "source_paths_relative_to": "opensarship-final-fitting backup root",
+    "fitting_only": {
+      "file_manifest": {
+        "source": "fitting-only-snapshot/opensarship-final-fitting-only-files.sha256",
+        "bytes": 35335,
+        "sha256": "7da060df5465ee3d957b4f4dad766425a116e3de4dd7278136aba21a7528c1c2"
+      },
+      "transfer_manifest": {
+        "source": "fitting-only-snapshot/opensarship-final-fitting-only.tar.gz.sha256",
+        "bytes": 104,
+        "sha256": "4a6e1f293718852fec9e8d9870665f2dede4cae5bbe8d1228d7718a88a06fe0c"
+      },
+      "archive": {
+        "source": "fitting-only-snapshot/opensarship-final-fitting-only.tar.gz",
+        "bytes": 509553942,
+        "sha256": "404951492132b011f5f9a1cc5e74dcea4b2bd929b7982519fdf55150e4f91ad5"
+      },
+      "files_verified": 265,
+      "production_files": 205,
+      "pilot_runs": 8
+    },
+    "evaluated": {
+      "file_manifest": {
+        "source": "evaluated-snapshot/opensarship-final-evaluated-files.sha256",
+        "bytes": 39740,
+        "sha256": "9e2940f41d39a863c3ca0a7620d75cda5b98d9a028504b2adb8bee9afa4669e5"
+      },
+      "transfer_manifest": {
+        "source": "evaluated-snapshot/opensarship-final-evaluation-transfer.sha256",
+        "bytes": 215,
+        "sha256": "4d6c29619fa73855cd691d7d4c11bb9da1fb66f0ceb8c5594469d4f8016ab071"
+      },
+      "evaluation_delta_archive": {
+        "source": "evaluated-snapshot/opensarship-final-evaluation-delta.tar.gz",
+        "bytes": 45195,
+        "sha256": "b1efe97798e02db1531471f6909d9c09a127594f1e669f4772b3abd2c725dc0f"
+      },
+      "evaluation_delta_files": 83,
+      "files_verified": 288
+    }
+  },
+  "verification": {
+    "production_fits_attempt_1": 20,
+    "fitting_artifacts_verified": 150,
+    "restricted_cpu_checkpoint_restorations_before_completion": 20,
+    "authorized_evaluations_attempt_1": 20,
+    "evaluation_artifacts_verified": 40,
+    "portable_windows_authorized_verification": "passed without bundle, CUDA or checkpoint deserialization",
+    "offline_replay_files_matching_raw_sha256": 18,
+    "copies_matching_raw_sha256": 23
+  },
+  "published_artifacts": {
+    "artifact_sha256.csv": {
+      "source": "final-analysis-local/artifact_sha256.csv",
+      "bytes": 20555,
+      "sha256": "8d656212856fe7c61ab83cdf6e971ad92e0431eef73b98f84865f13cd95977f1"
+    },
+    "final_fitting_report.md": {
+      "source": "final-analysis-local/final_fitting_report.md",
+      "bytes": 32004,
+      "sha256": "15d9a3741f26ff23d056f491e83aa353b56cf762b5c91b11c1e6eac72c8c0513"
+    },
+    "group_statistics.json": {
+      "source": "final-analysis-local/group_statistics.json",
+      "bytes": 72257,
+      "sha256": "27ff6ed5e3bb50361e4f3d3b6168fa85c11a42fa64d73ab9ec8875718edb77a5"
+    },
+    "paired_differences.csv": {
+      "source": "final-analysis-local/paired_differences.csv",
+      "bytes": 25706,
+      "sha256": "931f355dd87f98e15974389795fbc20a0dcac752985c560fc1a58907785e3a16"
+    },
+    "paired_statistics.json": {
+      "source": "final-analysis-local/paired_statistics.json",
+      "bytes": 16736,
+      "sha256": "54ba9ae1590de40cddb55ac04a5557850c99814a5035e60acfff0f9e75f36edb"
+    },
+    "per_run.csv": {
+      "source": "final-analysis-local/per_run.csv",
+      "bytes": 19229,
+      "sha256": "e76325e200a9864a3a04c610510b7388fac90bf66328cb129d7ef8465ac1a0db"
+    },
+    "per_run.json": {
+      "source": "final-analysis-local/per_run.json",
+      "bytes": 71812,
+      "sha256": "ef03c19db358cf2e8443486c6120157f2be071cfe68e2f6f13a930862ce39b4b"
+    },
+    "provenance.json": {
+      "source": "final-analysis-local/provenance.json",
+      "bytes": 2330376,
+      "sha256": "67a2143947b5fb7221ebc070a183f331c7ba2cef516994fab4fa1dd0b26e269c"
+    },
+    "figures/fitting_durations.png": {
+      "source": "final-analysis-local/figures/fitting_durations.png",
+      "bytes": 107470,
+      "sha256": "ce966661d35df598d20f9f080b8038a6ab2275a4ed42bf2d7b5b87325a46738d"
+    },
+    "figures/fitting_durations.svg": {
+      "source": "final-analysis-local/figures/fitting_durations.svg",
+      "bytes": 36530,
+      "sha256": "56c8275569aa70921dc2b60bca29516663b1d73a3b785acd5a832077d26756ea"
+    },
+    "figures/fitting_effort.png": {
+      "source": "final-analysis-local/figures/fitting_effort.png",
+      "bytes": 77465,
+      "sha256": "92fa465e33d0663a68847a64998c40a603eb881a0d5639ffc9bac2525758e35d"
+    },
+    "figures/fitting_effort.svg": {
+      "source": "final-analysis-local/figures/fitting_effort.svg",
+      "bytes": 27568,
+      "sha256": "2785354431caa2dcb4bc4d40eff78af16929410a1834754117ed83f05fca8417"
+    },
+    "figures/matched_test_differences.png": {
+      "source": "final-analysis-local/figures/matched_test_differences.png",
+      "bytes": 116916,
+      "sha256": "cad258d7988540a82b4105f6f0b4c43b1a263f4fea10abe48baa7ab03528909d"
+    },
+    "figures/matched_test_differences.svg": {
+      "source": "final-analysis-local/figures/matched_test_differences.svg",
+      "bytes": 36214,
+      "sha256": "f0bf86ad5ee7c1c24ab549b6b27acafba968c78e086b8f5924748d5771e0e18b"
+    },
+    "figures/per_class_performance.png": {
+      "source": "final-analysis-local/figures/per_class_performance.png",
+      "bytes": 234769,
+      "sha256": "639f0251ba5bf1b3da90c23df018aedae24abbe64884c8ceb2802fc68f21edd0"
+    },
+    "figures/per_class_performance.svg": {
+      "source": "final-analysis-local/figures/per_class_performance.svg",
+      "bytes": 75547,
+      "sha256": "0201fe96d82a0e0616e921b9d9ce13eb0ebbf2b787f9d6a103a59256388b105f"
+    },
+    "figures/test_performance.png": {
+      "source": "final-analysis-local/figures/test_performance.png",
+      "bytes": 162781,
+      "sha256": "e674b6d2b1fd896369e4dcee7fc848c88c7fb99885684a07cacb45e6badcffab"
+    },
+    "figures/test_performance.svg": {
+      "source": "final-analysis-local/figures/test_performance.svg",
+      "bytes": 52189,
+      "sha256": "4c84e0b241807803a371cbe6f123e2890698bd82d33661e7d9a1478f725018ef"
+    },
+    "records/fitting_preflight.json": {
+      "source": "evaluated-snapshot/opensarship-final-fitting/records/fitting_preflight.json",
+      "bytes": 1107,
+      "sha256": "02f892b99a13e7139cb441600326dedd86fed3812751ec9cd016e9319ff0eda3"
+    },
+    "records/runtime_preflight.json": {
+      "source": "evaluated-snapshot/opensarship-final-fitting/records/runtime_preflight.json",
+      "bytes": 911,
+      "sha256": "f95bf5ae7687041c2817b1610c2b8eefffd67648ffc3868912c94abbee90cb7c"
+    },
+    "records/fitting_completion_manifest.json": {
+      "source": "evaluated-snapshot/opensarship-final-fitting/records/fitting_completion_manifest.json",
+      "bytes": 63054,
+      "sha256": "226928802ae1690c141d74175955d9ac6e28a397ff92a40c952ccdea48579ccc"
+    },
+    "records/evaluation_authorization.json": {
+      "source": "evaluated-snapshot/opensarship-final-fitting/records/evaluation_authorization.json",
+      "bytes": 95870,
+      "sha256": "56d65d492bc1a4e11b50023c2e46de3ee47f357d4880d4e7e3897e4ee6d1fcd6"
+    },
+    "records/evaluation_status.json": {
+      "source": "evaluated-snapshot/opensarship-final-fitting/records/evaluation_status.json",
+      "bytes": 36424,
+      "sha256": "046b32cdf6d1ef127f89722b10f76051e72603e9adb25cf272fc4744900353be"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "python": "3.12.3",
+  "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+  "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+  "torchvision": "0.20.0a0",
+  "numpy": "1.26.4",
+  "device": "cuda:0",
+  "device_name": "NVIDIA GB10",
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "cudnn_version": 90700,
+  "dtype": "torch.float32",
+  "amp": false,
+  "tf32": false,
+  "compiled": false,
+  "deterministic_algorithms": true,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true,
+  "cublas_workspace_config": ":4096:8",
+  "cpu_threads": 2,
+  "git": {
+    "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+    "dirty": false
+  },
+  "requested_device": "cuda:0",
+  "requested_dtype": "float32",
+  "actual_dtype": "float32",
+  "requested_deterministic": true,
+  "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+  "imageio": "2.37.0",
+  "tifffile": "2024.5.22"
+}

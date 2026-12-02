@@ -1,0 +1,872 @@
+{
+  "schema_version": 1,
+  "record_type": "final_fitting_evaluation_status",
+  "authorization": {
+    "file_sha256": "56d65d492bc1a4e11b50023c2e46de3ee47f357d4880d4e7e3897e4ee6d1fcd6",
+    "authorization_sha256": "25c5debff29f6e307959240ec5d7e5ef038d379a5ade751cf118f5568cc17b7d"
+  },
+  "updated_at": "2026-12-02T21:03:53.307885+00:00",
+  "original_attempts_directory": "/output/opensarship-final-fitting/evaluation-attempts",
+  "runs": [
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 13,
+        "sha256": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "639ad30c44bf365254d386d411a99364b7f32093fc43befdc52c52927f08e34f",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:02:53.003753+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:02:52.982089+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "3cc80a4c3c2c22c4c589cb94337a35078d81d0d5627f71e0d908da1b0a0d0b8a",
+              "evaluation/predictions.csv": "4ac4eefa9772b28fa90dd880bc62707badd6b0ca17c82d3047d12f75cbb5fa4f"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "3cc80a4c3c2c22c4c589cb94337a35078d81d0d5627f71e0d908da1b0a0d0b8a",
+            "evaluation/predictions.csv": "4ac4eefa9772b28fa90dd880bc62707badd6b0ca17c82d3047d12f75cbb5fa4f"
+          },
+          "stdout": "A-C2/seed-0057/attempt-001/stdout.log",
+          "stderr": "A-C2/seed-0057/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-C2/seed-0057/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:02:49.910594+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 21,
+        "sha256": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "09fed1ef95a9df1dbaa2e685b3cdc5958d481355c1a19a088a465142d19fd665",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:02:56.149360+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:02:56.127127+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "541c9edf71b7b486237b5a6c22082f3587773ff74d336d59e2a1511d352f729d",
+              "evaluation/predictions.csv": "01070b81ae38ae05961b98551bdf9e4c965bc945d0fff5dd3fab80aa69e54a88"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "541c9edf71b7b486237b5a6c22082f3587773ff74d336d59e2a1511d352f729d",
+            "evaluation/predictions.csv": "01070b81ae38ae05961b98551bdf9e4c965bc945d0fff5dd3fab80aa69e54a88"
+          },
+          "stdout": "A-C2/seed-0058/attempt-001/stdout.log",
+          "stderr": "A-C2/seed-0058/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-C2/seed-0058/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:02:53.004494+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 11,
+        "sha256": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "4191522cc4fe4d51a5ce3eedde09be2c5a78705e7d178082677130d721602e63",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:02:59.271529+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:02:59.249789+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "4cc6658a00a1611a6fd1df1ecdff7ffc127815092886e6c8f2cd85b4215ee32a",
+              "evaluation/predictions.csv": "70360cc07de0c21947ecc0e547b52518bcfe6e5150b31062d194bbc86ee6cb19"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "4cc6658a00a1611a6fd1df1ecdff7ffc127815092886e6c8f2cd85b4215ee32a",
+            "evaluation/predictions.csv": "70360cc07de0c21947ecc0e547b52518bcfe6e5150b31062d194bbc86ee6cb19"
+          },
+          "stdout": "A-C2/seed-0059/attempt-001/stdout.log",
+          "stderr": "A-C2/seed-0059/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-C2/seed-0059/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:02:56.150152+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 29,
+        "sha256": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "100d8f53cbbc7e2121e5407646e7c35aad69b4dd74b235feddfeddf841377b09",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:02.447154+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:02.425293+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "29b0721687f2274199af2ab111a999a4cf742cdbe68002442e10c2314fc5b275",
+              "evaluation/predictions.csv": "812591242fdbb1528136a4a76465e925ccbd9cc2f12aca3685d9ea32736b4a0d"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "29b0721687f2274199af2ab111a999a4cf742cdbe68002442e10c2314fc5b275",
+            "evaluation/predictions.csv": "812591242fdbb1528136a4a76465e925ccbd9cc2f12aca3685d9ea32736b4a0d"
+          },
+          "stdout": "A-C2/seed-0060/attempt-001/stdout.log",
+          "stderr": "A-C2/seed-0060/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-C2/seed-0060/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:02:59.272334+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 23,
+        "sha256": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "f3ca48feab0794f745db80d815248446b5e1a3670784d3f5a92d2cd24fa91b5c",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:05.595418+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:05.572931+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "1b3509a99b7bb75d19ec802bbcf1507d64a210a5b17d4d61cb61270348419284",
+              "evaluation/predictions.csv": "53831a012b2f333f09bf503f67813a99d3c43ec1ec5b09de83cfc3a5b7c8970c"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "1b3509a99b7bb75d19ec802bbcf1507d64a210a5b17d4d61cb61270348419284",
+            "evaluation/predictions.csv": "53831a012b2f333f09bf503f67813a99d3c43ec1ec5b09de83cfc3a5b7c8970c"
+          },
+          "stdout": "A-C2/seed-0061/attempt-001/stdout.log",
+          "stderr": "A-C2/seed-0061/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-C2/seed-0061/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:02.447978+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 20,
+        "sha256": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "a2b7af2ad3987a1d645dd492fc1974abb5ab5716ce87a706a7051d33da91b3a8",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:08.783872+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:08.752913+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "2aa3da134eac45fd85ce120b8642992cd52d914daedbb1652963831b9d8b2131",
+              "evaluation/predictions.csv": "1165719827da416b767c31058a74fbd01e9388d91d2aa8b09686b6099fd9918f"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "2aa3da134eac45fd85ce120b8642992cd52d914daedbb1652963831b9d8b2131",
+            "evaluation/predictions.csv": "1165719827da416b767c31058a74fbd01e9388d91d2aa8b09686b6099fd9918f"
+          },
+          "stdout": "A-L0/seed-0057/attempt-001/stdout.log",
+          "stderr": "A-L0/seed-0057/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-L0/seed-0057/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:05.596304+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 19,
+        "sha256": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "ca45e22fe6f353139752bcaba44396929e0c25b2e3fc168753f6460e7c0994ed",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:12.025086+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:11.994209+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "27bb8e87acb70b899eccaf66f7021a16007c3e910b22d94e58e875b108b09679",
+              "evaluation/predictions.csv": "a2144a59ed2d08ffa6472f7e54977437729edc656d838ab0c7108276ff234de3"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "27bb8e87acb70b899eccaf66f7021a16007c3e910b22d94e58e875b108b09679",
+            "evaluation/predictions.csv": "a2144a59ed2d08ffa6472f7e54977437729edc656d838ab0c7108276ff234de3"
+          },
+          "stdout": "A-L0/seed-0058/attempt-001/stdout.log",
+          "stderr": "A-L0/seed-0058/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-L0/seed-0058/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:08.784795+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 18,
+        "sha256": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "69b2f8daa90df528d682834390b62bbe81016db04bb0b203d841177d8fd5c06a",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:15.195646+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:15.164239+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "23437cbbbd78b2434f46e8651890cffb2d9f1ecbb8ca8bd9c42027f4a6226d61",
+              "evaluation/predictions.csv": "d565186744f745851758cb451f4368b43c8eaa339a1221f948892a36fb1bf00e"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "23437cbbbd78b2434f46e8651890cffb2d9f1ecbb8ca8bd9c42027f4a6226d61",
+            "evaluation/predictions.csv": "d565186744f745851758cb451f4368b43c8eaa339a1221f948892a36fb1bf00e"
+          },
+          "stdout": "A-L0/seed-0059/attempt-001/stdout.log",
+          "stderr": "A-L0/seed-0059/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-L0/seed-0059/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:12.026036+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 21,
+        "sha256": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "10942e4ad229cce8d1d2526906a43d6d29260ee7262906cbf11673b2446a2110",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:18.336638+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:18.305370+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "4d0498b4d2eeabc84c351e176539a1a4f51f35ecf77bf75ee3b496513dc9f2bd",
+              "evaluation/predictions.csv": "a3ee9cc2f806148fda93b3fd8aafba5f60909b142ce0967bf0a9079502d72abb"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "4d0498b4d2eeabc84c351e176539a1a4f51f35ecf77bf75ee3b496513dc9f2bd",
+            "evaluation/predictions.csv": "a3ee9cc2f806148fda93b3fd8aafba5f60909b142ce0967bf0a9079502d72abb"
+          },
+          "stdout": "A-L0/seed-0060/attempt-001/stdout.log",
+          "stderr": "A-L0/seed-0060/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-L0/seed-0060/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:15.196616+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 26,
+        "sha256": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "cfde03b443f96ca54df45500865de463c84728ae550ccbc4e195d27970ee3718",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:21.534647+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:21.503775+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "5ed543f5bfff2f8bc9ba45699d315d92df9e5c45318d51108366fb5bf9549016",
+              "evaluation/predictions.csv": "087fe40f25acd41d7b0904a108d0330bc6c7ae0779326f26ff37f35ec923a134"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "5ed543f5bfff2f8bc9ba45699d315d92df9e5c45318d51108366fb5bf9549016",
+            "evaluation/predictions.csv": "087fe40f25acd41d7b0904a108d0330bc6c7ae0779326f26ff37f35ec923a134"
+          },
+          "stdout": "A-L0/seed-0061/attempt-001/stdout.log",
+          "stderr": "A-L0/seed-0061/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "A-L0/seed-0061/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:18.337634+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8b909ded23f3a31c6155e91f8a77d572a60a90c74526959d1a517df0ae992c8e",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "3bb9a2d0bea3e28a845568e972ce3493c0ee39d6f2b349d500e9ed7c13b40678",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:24.745175+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:24.732410+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "4c57d837eb59f6e67ad79fefd581ed9b9cecce930cde100a24d1ca7b9be43718",
+              "evaluation/predictions.csv": "f0fd4ad700201096444d2d2458644dce32d2cb097c96678ffad9f0ae0425ed16"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "4c57d837eb59f6e67ad79fefd581ed9b9cecce930cde100a24d1ca7b9be43718",
+            "evaluation/predictions.csv": "f0fd4ad700201096444d2d2458644dce32d2cb097c96678ffad9f0ae0425ed16"
+          },
+          "stdout": "B-C2/seed-0057/attempt-001/stdout.log",
+          "stderr": "B-C2/seed-0057/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-C2/seed-0057/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:21.535679+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "2c64cf6bb711abb681f46834781e679b733a954cf4e1c5ecae642dfcf24889f5",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "3714fe783fb7439f37268ad3ebc6b73ef4c997df33701007b414981e3306fdfe",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:27.893701+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:27.880948+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "317ab22e7985e573315aed395a571dc8c2dc46d998e75915bd9cd18f96ead9e1",
+              "evaluation/predictions.csv": "bbaa218dac28f87c467edb1626578423a2f3af61ccda07029975620a9ec2c0b1"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "317ab22e7985e573315aed395a571dc8c2dc46d998e75915bd9cd18f96ead9e1",
+            "evaluation/predictions.csv": "bbaa218dac28f87c467edb1626578423a2f3af61ccda07029975620a9ec2c0b1"
+          },
+          "stdout": "B-C2/seed-0058/attempt-001/stdout.log",
+          "stderr": "B-C2/seed-0058/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-C2/seed-0058/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:24.746122+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "68be45ed10534e98da307a21d037a18d737c7b9c2b4979811994fe6e1b107757",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "8be79c5f92cefd484e59ef0fb2c74d802f0c76c871f35368e3a44aada42baecf",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:31.019506+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:31.006198+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "7f1729a5fbacfeae9cb5fbc1f6f0a3f9fa7c67f9bfdb6a2cd39399050a41aabb",
+              "evaluation/predictions.csv": "ac512dfd0a29766608f2166684dc0d58822f3193db4f04a14a8f2ede62ca11c1"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "7f1729a5fbacfeae9cb5fbc1f6f0a3f9fa7c67f9bfdb6a2cd39399050a41aabb",
+            "evaluation/predictions.csv": "ac512dfd0a29766608f2166684dc0d58822f3193db4f04a14a8f2ede62ca11c1"
+          },
+          "stdout": "B-C2/seed-0059/attempt-001/stdout.log",
+          "stderr": "B-C2/seed-0059/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-C2/seed-0059/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:27.894671+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8273ce631fba001e41d477cd46791b4b71690374830e0229e626aa617d997ee6",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "6632776da6c685b813567d398e78b93457bb429fe10f0f29595215a32cdabb93",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:34.216610+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:34.166399+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "7a9d7488ef7f0f6ccc45f2707b1355a212b539ccb5d22be81406d667473ee2fc",
+              "evaluation/predictions.csv": "78cd550aa89e11ed9e3a6757840ca60c9edf98850e455e0c9e0191f92b750616"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "7a9d7488ef7f0f6ccc45f2707b1355a212b539ccb5d22be81406d667473ee2fc",
+            "evaluation/predictions.csv": "78cd550aa89e11ed9e3a6757840ca60c9edf98850e455e0c9e0191f92b750616"
+          },
+          "stdout": "B-C2/seed-0060/attempt-001/stdout.log",
+          "stderr": "B-C2/seed-0060/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-C2/seed-0060/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:31.045033+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "c6bd7cf5695d3c790b5e14d59557c45cd56e585fb3dd3681828fb846cfbb6272",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "76e8c999fc1c8a74dd65dbfffb4eca6c2a387a25b860e417a6b56a99e16458b6",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:37.362768+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:37.349771+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "5e6b8ace9c06015788089daa8f365e7ee8175619bc6db98a637914a45bb14c97",
+              "evaluation/predictions.csv": "b4f22486caef3d80d6c9a0edbe1db4c2c42370f2be3ba7afe98fcf9510f08d5f"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "5e6b8ace9c06015788089daa8f365e7ee8175619bc6db98a637914a45bb14c97",
+            "evaluation/predictions.csv": "b4f22486caef3d80d6c9a0edbe1db4c2c42370f2be3ba7afe98fcf9510f08d5f"
+          },
+          "stdout": "B-C2/seed-0061/attempt-001/stdout.log",
+          "stderr": "B-C2/seed-0061/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-C2/seed-0061/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:34.217781+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8295e7b7211d730b7a855d4465206f8d11243dbcd3b5244786864a5e5d82c79d",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "99aa56ca818279392f464f913f45a535117e9bc22754ce825b87caf7cc8921e8",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:40.550266+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:40.537358+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "f62041b19ff5c024f33225f8f849c25f56da3543e2ddd96276efd1be3ba09f53",
+              "evaluation/predictions.csv": "fd98231897fa63dbb75c3b896033f0a559590da637b5f81b1beb6dc893fe89ab"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "f62041b19ff5c024f33225f8f849c25f56da3543e2ddd96276efd1be3ba09f53",
+            "evaluation/predictions.csv": "fd98231897fa63dbb75c3b896033f0a559590da637b5f81b1beb6dc893fe89ab"
+          },
+          "stdout": "B-L0/seed-0057/attempt-001/stdout.log",
+          "stderr": "B-L0/seed-0057/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-L0/seed-0057/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:37.363837+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "9acd86038d5f4a1d29d25ba58a49802b2b0be33b56290d18baea3a685005279e",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "362225ca461c109344ef21e8ec4d255bfa07d3e53ee3e1cf60a5be7adea4b304",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:43.777349+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:43.764177+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "e91d42caff13c4fae629eadd36e903b12407313a63d357b5ded489b4c341c440",
+              "evaluation/predictions.csv": "ea0bb120e741343ed0cbf2da0b46fa395304f8f0ef164f5848eaf9532bb5a5bb"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "e91d42caff13c4fae629eadd36e903b12407313a63d357b5ded489b4c341c440",
+            "evaluation/predictions.csv": "ea0bb120e741343ed0cbf2da0b46fa395304f8f0ef164f5848eaf9532bb5a5bb"
+          },
+          "stdout": "B-L0/seed-0058/attempt-001/stdout.log",
+          "stderr": "B-L0/seed-0058/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-L0/seed-0058/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:40.551366+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "5939ec11a4d4987ae3d91135ddd2f52010472b4d52851142655ba0e12667c3c1",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "f1520a4be746d5eca03c503d7b9be5d9e1e041baf9b258d5503f31496e3b9b39",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:46.950665+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:46.937692+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "446d1058e764a6f413916a26abca6b792b29e6ec82b2eb77d629256162587705",
+              "evaluation/predictions.csv": "5fc85e21ddadd242c4932bf9dcdac912f8c7971166b8f17359f94810df345fe9"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "446d1058e764a6f413916a26abca6b792b29e6ec82b2eb77d629256162587705",
+            "evaluation/predictions.csv": "5fc85e21ddadd242c4932bf9dcdac912f8c7971166b8f17359f94810df345fe9"
+          },
+          "stdout": "B-L0/seed-0059/attempt-001/stdout.log",
+          "stderr": "B-L0/seed-0059/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-L0/seed-0059/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:43.778482+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "6b4dc84423151ea016ebfe242b473e92638c7debf7952a2e229914f25fbe591d",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "9bca2d81ad4ff01ec659717403d8198bab886580e7878fcf957273eb1ac8eb2a",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:50.176068+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:50.125610+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "a54987bcf65b1fe1525048fa33a9926c37976739aefb90d15531f5eb1b607ff6",
+              "evaluation/predictions.csv": "09acde2bfd3253d7478abcffadb4b5d1e47a6c587c22061f14218d4a44f86e3d"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "a54987bcf65b1fe1525048fa33a9926c37976739aefb90d15531f5eb1b607ff6",
+            "evaluation/predictions.csv": "09acde2bfd3253d7478abcffadb4b5d1e47a6c587c22061f14218d4a44f86e3d"
+          },
+          "stdout": "B-L0/seed-0060/attempt-001/stdout.log",
+          "stderr": "B-L0/seed-0060/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-L0/seed-0060/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:46.975228+00:00"
+        }
+      ]
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "9d8c01bad18b027cbf3d05c716c2802b9cbf01d31af22dd09f8ad761cbd8bdff",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "5be480e811ba2b5298e59b952b785a71b0f5140ed605df43437f65298c5915a5",
+      "attempts": [
+        {
+          "ended_at": "2026-12-02T21:03:53.307880+00:00",
+          "status": "completed",
+          "returncode": 0,
+          "publication_intent": {
+            "validated_at": "2026-12-02T21:03:53.294700+00:00",
+            "artifact_sha256": {
+              "evaluation/evaluation.json": "333c84e6388d5fd90d1edce7facfe80ed6b98cef24abceabf9068818c2fd59b6",
+              "evaluation/predictions.csv": "ca3a41a3dea0decc697b60671117e5a80f380d06b62ef3feb4b6585afb2af147"
+            }
+          },
+          "recovery": null,
+          "artifact_sha256": {
+            "evaluation/evaluation.json": "333c84e6388d5fd90d1edce7facfe80ed6b98cef24abceabf9068818c2fd59b6",
+            "evaluation/predictions.csv": "ca3a41a3dea0decc697b60671117e5a80f380d06b62ef3feb4b6585afb2af147"
+          },
+          "stdout": "B-L0/seed-0061/attempt-001/stdout.log",
+          "stderr": "B-L0/seed-0061/attempt-001/stderr.log",
+          "attempt": 1,
+          "stage": "B-L0/seed-0061/attempt-001/evaluation",
+          "error": null,
+          "started_at": "2026-12-02T21:03:50.177370+00:00"
+        }
+      ]
+    }
+  ]
+}

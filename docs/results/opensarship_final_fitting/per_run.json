@@ -1,0 +1,2336 @@
+{
+  "schema_version": 1,
+  "scope": "authorized",
+  "runs": [
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "A",
+      "seed": 57,
+      "attempt": 1,
+      "campaign": "a-c2",
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0057/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 13,
+      "checkpoint_sha256": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+      "checkpoint_bytes": 14856530,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 28,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 476,
+      "processed_observations": 15064,
+      "checkpoint_optimizer_updates": 221,
+      "checkpoint_processed_observations": 6994,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 17.07036172086373,
+      "epoch_validation_seconds": 2.097861946327612,
+      "selected_validation_seconds": 0.07489963504485786,
+      "total_fitting_seconds": 20.29451270820573,
+      "attempt_seconds": 22.189187017036602,
+      "selected_validation": {
+        "accuracy_pct": 71.85185185185185,
+        "balanced_accuracy": 0.5442612942612942,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            24,
+            1
+          ],
+          [
+            1,
+            79,
+            4
+          ],
+          [
+            2,
+            6,
+            18
+          ]
+        ],
+        "correct_predictions": 97,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 84.93021267652512,
+        "expected_samples": 135,
+        "macro_f1": 0.5177822424306511,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 79,
+            "precision": 0.7247706422018348,
+            "recall": 0.9404761904761905,
+            "f1": 0.8186528497409327
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 18,
+            "precision": 0.782608695652174,
+            "recall": 0.6923076923076923,
+            "f1": 0.7346938775510204
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.6291126864927786
+      },
+      "test": {
+        "accuracy_pct": 70.41420118343196,
+        "balanced_accuracy": 0.5232323232323233,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            29,
+            2
+          ],
+          [
+            0,
+            98,
+            7
+          ],
+          [
+            1,
+            11,
+            21
+          ]
+        ],
+        "correct_predictions": 119,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 119.2635692358017,
+        "expected_samples": 169,
+        "macro_f1": 0.49108367626886146,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 98,
+            "precision": 0.7101449275362319,
+            "recall": 0.9333333333333333,
+            "f1": 0.8065843621399177
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 21,
+            "precision": 0.7,
+            "recall": 0.6363636363636364,
+            "f1": 0.6666666666666666
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7057015931112527
+      },
+      "test_scoring_seconds": 0.2350166409742087
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "A",
+      "seed": 58,
+      "attempt": 1,
+      "campaign": "a-c2",
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0058/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 21,
+      "checkpoint_sha256": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+      "checkpoint_bytes": 14856530,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 36,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 612,
+      "processed_observations": 19368,
+      "checkpoint_optimizer_updates": 357,
+      "checkpoint_processed_observations": 11298,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 22.195376159390435,
+      "epoch_validation_seconds": 2.6675681066699326,
+      "selected_validation_seconds": 0.07476508896797895,
+      "total_fitting_seconds": 26.007370313163847,
+      "attempt_seconds": 27.853095816913992,
+      "selected_validation": {
+        "accuracy_pct": 72.5925925925926,
+        "balanced_accuracy": 0.5758119658119658,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            22,
+            1
+          ],
+          [
+            3,
+            77,
+            4
+          ],
+          [
+            1,
+            6,
+            19
+          ]
+        ],
+        "correct_predictions": 98,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 82.30227994918823,
+        "expected_samples": 135,
+        "macro_f1": 0.5679490242931103,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 2,
+            "precision": 0.3333333333333333,
+            "recall": 0.08,
+            "f1": 0.12903225806451613
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 77,
+            "precision": 0.7333333333333333,
+            "recall": 0.9166666666666666,
+            "f1": 0.8148148148148148
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 19,
+            "precision": 0.7916666666666666,
+            "recall": 0.7307692307692307,
+            "f1": 0.76
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.6096465181421351
+      },
+      "test": {
+        "accuracy_pct": 70.41420118343196,
+        "balanced_accuracy": 0.5515896290089839,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            27,
+            3
+          ],
+          [
+            3,
+            94,
+            8
+          ],
+          [
+            2,
+            7,
+            24
+          ]
+        ],
+        "correct_predictions": 119,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 133.57827997207642,
+        "expected_samples": 169,
+        "macro_f1": 0.5222677865949767,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 1,
+            "precision": 0.16666666666666666,
+            "recall": 0.03225806451612903,
+            "f1": 0.05405405405405406
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 94,
+            "precision": 0.734375,
+            "recall": 0.8952380952380953,
+            "f1": 0.8068669527896996
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 24,
+            "precision": 0.6857142857142857,
+            "recall": 0.7272727272727273,
+            "f1": 0.7058823529411765
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7904040235034108
+      },
+      "test_scoring_seconds": 0.23481519520282745
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "A",
+      "seed": 59,
+      "attempt": 1,
+      "campaign": "a-c2",
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0059/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 11,
+      "checkpoint_sha256": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+      "checkpoint_bytes": 14856530,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 26,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 442,
+      "processed_observations": 13988,
+      "checkpoint_optimizer_updates": 187,
+      "checkpoint_processed_observations": 5918,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 16.29579991218634,
+      "epoch_validation_seconds": 1.9620400676503778,
+      "selected_validation_seconds": 0.07533286605030298,
+      "total_fitting_seconds": 19.272746382979676,
+      "attempt_seconds": 21.13629945507273,
+      "selected_validation": {
+        "accuracy_pct": 71.85185185185185,
+        "balanced_accuracy": 0.5442612942612942,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            25,
+            0
+          ],
+          [
+            1,
+            79,
+            4
+          ],
+          [
+            2,
+            6,
+            18
+          ]
+        ],
+        "correct_predictions": 97,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 89.51038086414337,
+        "expected_samples": 135,
+        "macro_f1": 0.5214776632302406,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 79,
+            "precision": 0.7181818181818181,
+            "recall": 0.9404761904761905,
+            "f1": 0.8144329896907216
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 18,
+            "precision": 0.8181818181818182,
+            "recall": 0.6923076923076923,
+            "f1": 0.75
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.6630398582529139
+      },
+      "test": {
+        "accuracy_pct": 69.23076923076923,
+        "balanced_accuracy": 0.5376623376623376,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            27,
+            4
+          ],
+          [
+            3,
+            93,
+            9
+          ],
+          [
+            1,
+            8,
+            24
+          ]
+        ],
+        "correct_predictions": 117,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 135.6087907552719,
+        "expected_samples": 169,
+        "macro_f1": 0.49466584917228695,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 93,
+            "precision": 0.7265625,
+            "recall": 0.8857142857142857,
+            "f1": 0.7982832618025751
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 24,
+            "precision": 0.6486486486486487,
+            "recall": 0.7272727272727273,
+            "f1": 0.6857142857142857
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.8024188802087096
+      },
+      "test_scoring_seconds": 0.22833469696342945
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "A",
+      "seed": 60,
+      "attempt": 1,
+      "campaign": "a-c2",
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0060/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 29,
+      "checkpoint_sha256": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+      "checkpoint_bytes": 14856530,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 44,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 748,
+      "processed_observations": 23672,
+      "checkpoint_optimizer_updates": 493,
+      "checkpoint_processed_observations": 15602,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 27.127893407596275,
+      "epoch_validation_seconds": 3.2776146547403187,
+      "selected_validation_seconds": 0.07455626898445189,
+      "total_fitting_seconds": 31.694747858913615,
+      "attempt_seconds": 33.64015415497124,
+      "selected_validation": {
+        "accuracy_pct": 73.33333333333333,
+        "balanced_accuracy": 0.6453357753357754,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            16,
+            0
+          ],
+          [
+            9,
+            71,
+            4
+          ],
+          [
+            1,
+            6,
+            19
+          ]
+        ],
+        "correct_predictions": 99,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 82.56581112742424,
+        "expected_samples": 135,
+        "macro_f1": 0.6622870000593972,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 9,
+            "precision": 0.47368421052631576,
+            "recall": 0.36,
+            "f1": 0.4090909090909091
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 71,
+            "precision": 0.7634408602150538,
+            "recall": 0.8452380952380952,
+            "f1": 0.8022598870056498
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 19,
+            "precision": 0.8260869565217391,
+            "recall": 0.7307692307692307,
+            "f1": 0.7755102040816326
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.6115986009438833
+      },
+      "test": {
+        "accuracy_pct": 69.23076923076923,
+        "balanced_accuracy": 0.6065167807103291,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            10,
+            19,
+            2
+          ],
+          [
+            9,
+            84,
+            12
+          ],
+          [
+            2,
+            8,
+            23
+          ]
+        ],
+        "correct_predictions": 117,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 140.79211747646332,
+        "expected_samples": 169,
+        "macro_f1": 0.6065120065120065,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 10,
+            "precision": 0.47619047619047616,
+            "recall": 0.3225806451612903,
+            "f1": 0.38461538461538464
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 84,
+            "precision": 0.7567567567567568,
+            "recall": 0.8,
+            "f1": 0.7777777777777778
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 23,
+            "precision": 0.6216216216216216,
+            "recall": 0.696969696969697,
+            "f1": 0.6571428571428571
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.8330894525234516
+      },
+      "test_scoring_seconds": 0.2317092779558152
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "A",
+      "seed": 61,
+      "attempt": 1,
+      "campaign": "a-c2",
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0061/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 23,
+      "checkpoint_sha256": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+      "checkpoint_bytes": 14856530,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 38,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 646,
+      "processed_observations": 20444,
+      "checkpoint_optimizer_updates": 391,
+      "checkpoint_processed_observations": 12374,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 23.134931209031492,
+      "epoch_validation_seconds": 2.8323887607548386,
+      "selected_validation_seconds": 0.07427631504833698,
+      "total_fitting_seconds": 27.27185670705512,
+      "attempt_seconds": 29.14097181102261,
+      "selected_validation": {
+        "accuracy_pct": 71.85185185185185,
+        "balanced_accuracy": 0.6196947496947497,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            16,
+            0
+          ],
+          [
+            9,
+            71,
+            4
+          ],
+          [
+            2,
+            7,
+            17
+          ]
+        ],
+        "correct_predictions": 97,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 83.35535827279091,
+        "expected_samples": 135,
+        "macro_f1": 0.6403856881026376,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 9,
+            "precision": 0.45,
+            "recall": 0.36,
+            "f1": 0.4
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 71,
+            "precision": 0.7553191489361702,
+            "recall": 0.8452380952380952,
+            "f1": 0.797752808988764
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 17,
+            "precision": 0.8095238095238095,
+            "recall": 0.6538461538461539,
+            "f1": 0.723404255319149
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.6174470983169696
+      },
+      "test": {
+        "accuracy_pct": 72.18934911242603,
+        "balanced_accuracy": 0.615463389656938,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            10,
+            20,
+            1
+          ],
+          [
+            8,
+            90,
+            7
+          ],
+          [
+            2,
+            9,
+            22
+          ]
+        ],
+        "correct_predictions": 122,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 131.47458791732788,
+        "expected_samples": 169,
+        "macro_f1": 0.6313803299097417,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 10,
+            "precision": 0.5,
+            "recall": 0.3225806451612903,
+            "f1": 0.39215686274509803
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 90,
+            "precision": 0.7563025210084033,
+            "recall": 0.8571428571428571,
+            "f1": 0.8035714285714286
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 22,
+            "precision": 0.7333333333333333,
+            "recall": 0.6666666666666666,
+            "f1": 0.6984126984126984
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7779561415226501
+      },
+      "test_scoring_seconds": 0.23419129312969744
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "A",
+      "seed": 57,
+      "attempt": 1,
+      "campaign": "a-l0",
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0057/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 20,
+      "checkpoint_sha256": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+      "checkpoint_bytes": 24679064,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 35,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 595,
+      "processed_observations": 18830,
+      "checkpoint_optimizer_updates": 340,
+      "checkpoint_processed_observations": 10760,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 25.07826530141756,
+      "epoch_validation_seconds": 1.8519480300601572,
+      "selected_validation_seconds": 0.051867994014173746,
+      "total_fitting_seconds": 28.295038067968562,
+      "attempt_seconds": 30.253498977050185,
+      "selected_validation": {
+        "accuracy_pct": 76.29629629629629,
+        "balanced_accuracy": 0.642991452991453,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            8,
+            17,
+            0
+          ],
+          [
+            7,
+            77,
+            0
+          ],
+          [
+            0,
+            8,
+            18
+          ]
+        ],
+        "correct_predictions": 103,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 77.55694705247879,
+        "expected_samples": 135,
+        "macro_f1": 0.6820462691430433,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 8,
+            "precision": 0.5333333333333333,
+            "recall": 0.32,
+            "f1": 0.4
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 77,
+            "precision": 0.7549019607843137,
+            "recall": 0.9166666666666666,
+            "f1": 0.8279569892473119
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 18,
+            "precision": 1.0,
+            "recall": 0.6923076923076923,
+            "f1": 0.8181818181818182
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.5744959040924354
+      },
+      "test": {
+        "accuracy_pct": 71.59763313609467,
+        "balanced_accuracy": 0.5908578876320811,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            22,
+            0
+          ],
+          [
+            7,
+            92,
+            6
+          ],
+          [
+            2,
+            11,
+            20
+          ]
+        ],
+        "correct_predictions": 121,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 117.45181441307068,
+        "expected_samples": 169,
+        "macro_f1": 0.6151043468234751,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 9,
+            "precision": 0.5,
+            "recall": 0.2903225806451613,
+            "f1": 0.3673469387755102
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 92,
+            "precision": 0.736,
+            "recall": 0.8761904761904762,
+            "f1": 0.8
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 20,
+            "precision": 0.7692307692307693,
+            "recall": 0.6060606060606061,
+            "f1": 0.6779661016949152
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.6949811503731993
+      },
+      "test_scoring_seconds": 0.20277591096237302
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "A",
+      "seed": 58,
+      "attempt": 1,
+      "campaign": "a-l0",
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0058/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 19,
+      "checkpoint_sha256": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+      "checkpoint_bytes": 24679064,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 34,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 578,
+      "processed_observations": 18292,
+      "checkpoint_optimizer_updates": 323,
+      "checkpoint_processed_observations": 10222,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 24.680522934766486,
+      "epoch_validation_seconds": 1.7960482316557318,
+      "selected_validation_seconds": 0.053195246029645205,
+      "total_fitting_seconds": 27.859307336155325,
+      "attempt_seconds": 29.746075798058882,
+      "selected_validation": {
+        "accuracy_pct": 71.85185185185185,
+        "balanced_accuracy": 0.5713308913308913,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            23,
+            1
+          ],
+          [
+            1,
+            76,
+            7
+          ],
+          [
+            0,
+            6,
+            20
+          ]
+        ],
+        "correct_predictions": 97,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 80.937500923872,
+        "expected_samples": 135,
+        "macro_f1": 0.5396825396825397,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 1,
+            "precision": 0.5,
+            "recall": 0.04,
+            "f1": 0.07407407407407407
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 76,
+            "precision": 0.7238095238095238,
+            "recall": 0.9047619047619048,
+            "f1": 0.8042328042328042
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 20,
+            "precision": 0.7142857142857143,
+            "recall": 0.7692307692307693,
+            "f1": 0.7407407407407407
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.5995370438805333
+      },
+      "test": {
+        "accuracy_pct": 68.63905325443787,
+        "balanced_accuracy": 0.5357910906298002,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            26,
+            3
+          ],
+          [
+            1,
+            92,
+            12
+          ],
+          [
+            0,
+            11,
+            22
+          ]
+        ],
+        "correct_predictions": 116,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 129.25147622823715,
+        "expected_samples": 169,
+        "macro_f1": 0.5108477579065814,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 2,
+            "precision": 0.6666666666666666,
+            "recall": 0.06451612903225806,
+            "f1": 0.11764705882352941
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 92,
+            "precision": 0.7131782945736435,
+            "recall": 0.8761904761904762,
+            "f1": 0.7863247863247863
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 22,
+            "precision": 0.5945945945945946,
+            "recall": 0.6666666666666666,
+            "f1": 0.6285714285714286
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7648016344866103
+      },
+      "test_scoring_seconds": 0.19907541596330702
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "A",
+      "seed": 59,
+      "attempt": 1,
+      "campaign": "a-l0",
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0059/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 18,
+      "checkpoint_sha256": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+      "checkpoint_bytes": 24679064,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 33,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 561,
+      "processed_observations": 17754,
+      "checkpoint_optimizer_updates": 306,
+      "checkpoint_processed_observations": 9684,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 23.657995673827827,
+      "epoch_validation_seconds": 1.7533520197030157,
+      "selected_validation_seconds": 0.05336858984082937,
+      "total_fitting_seconds": 26.857679127017036,
+      "attempt_seconds": 28.781884955940768,
+      "selected_validation": {
+        "accuracy_pct": 77.03703703703704,
+        "balanced_accuracy": 0.6282295482295482,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            19,
+            0
+          ],
+          [
+            3,
+            80,
+            1
+          ],
+          [
+            1,
+            7,
+            18
+          ]
+        ],
+        "correct_predictions": 104,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 78.76844957470894,
+        "expected_samples": 135,
+        "macro_f1": 0.6616541353383458,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 6,
+            "precision": 0.6,
+            "recall": 0.24,
+            "f1": 0.34285714285714286
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 80,
+            "precision": 0.7547169811320755,
+            "recall": 0.9523809523809523,
+            "f1": 0.8421052631578947
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 18,
+            "precision": 0.9473684210526315,
+            "recall": 0.6923076923076923,
+            "f1": 0.8
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.5834699968496958
+      },
+      "test": {
+        "accuracy_pct": 70.41420118343196,
+        "balanced_accuracy": 0.5390401712982358,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            26,
+            2
+          ],
+          [
+            1,
+            96,
+            8
+          ],
+          [
+            0,
+            13,
+            20
+          ]
+        ],
+        "correct_predictions": 119,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 124.3659598827362,
+        "expected_samples": 169,
+        "macro_f1": 0.5354497354497354,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 3,
+            "precision": 0.75,
+            "recall": 0.0967741935483871,
+            "f1": 0.17142857142857143
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 96,
+            "precision": 0.7111111111111111,
+            "recall": 0.9142857142857143,
+            "f1": 0.8
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 20,
+            "precision": 0.6666666666666666,
+            "recall": 0.6060606060606061,
+            "f1": 0.6349206349206349
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7358932537440013
+      },
+      "test_scoring_seconds": 0.19655803497880697
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "A",
+      "seed": 60,
+      "attempt": 1,
+      "campaign": "a-l0",
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0060/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 21,
+      "checkpoint_sha256": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+      "checkpoint_bytes": 24679064,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 36,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 612,
+      "processed_observations": 19368,
+      "checkpoint_optimizer_updates": 357,
+      "checkpoint_processed_observations": 11298,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 25.798900300869718,
+      "epoch_validation_seconds": 1.9080272163264453,
+      "selected_validation_seconds": 0.0543214560020715,
+      "total_fitting_seconds": 29.154465144034475,
+      "attempt_seconds": 31.096739186905324,
+      "selected_validation": {
+        "accuracy_pct": 72.5925925925926,
+        "balanced_accuracy": 0.6325152625152625,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            16,
+            0
+          ],
+          [
+            8,
+            71,
+            5
+          ],
+          [
+            0,
+            8,
+            18
+          ]
+        ],
+        "correct_predictions": 98,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 78.20877122879028,
+        "expected_samples": 135,
+        "macro_f1": 0.6521871318359747,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 9,
+            "precision": 0.5294117647058824,
+            "recall": 0.36,
+            "f1": 0.42857142857142855
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 71,
+            "precision": 0.7473684210526316,
+            "recall": 0.8452380952380952,
+            "f1": 0.7932960893854749
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 18,
+            "precision": 0.782608695652174,
+            "recall": 0.6923076923076923,
+            "f1": 0.7346938775510204
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.5793242313243725
+      },
+      "test": {
+        "accuracy_pct": 68.04733727810651,
+        "balanced_accuracy": 0.6008192524321556,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            11,
+            17,
+            3
+          ],
+          [
+            11,
+            82,
+            12
+          ],
+          [
+            2,
+            9,
+            22
+          ]
+        ],
+        "correct_predictions": 115,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 126.97488808631897,
+        "expected_samples": 169,
+        "macro_f1": 0.5995081600715404,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 11,
+            "precision": 0.4583333333333333,
+            "recall": 0.3548387096774194,
+            "f1": 0.4
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 82,
+            "precision": 0.7592592592592593,
+            "recall": 0.780952380952381,
+            "f1": 0.7699530516431925
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 22,
+            "precision": 0.5945945945945946,
+            "recall": 0.6666666666666666,
+            "f1": 0.6285714285714286
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7513306987356152
+      },
+      "test_scoring_seconds": 0.20361349009908736
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "A",
+      "seed": 61,
+      "attempt": 1,
+      "campaign": "a-l0",
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0061/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "validation_selected_best",
+      "checkpoint_epoch": 26,
+      "checkpoint_sha256": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+      "checkpoint_bytes": 24679064,
+      "checkpoint_filename": "best_model.pt",
+      "fitting_partition": "train",
+      "fitting_samples": 538,
+      "validation_samples": 135,
+      "completed_epochs": 41,
+      "completion_reason": "early_stopping",
+      "optimizer_updates": 697,
+      "processed_observations": 22058,
+      "checkpoint_optimizer_updates": 442,
+      "checkpoint_processed_observations": 13988,
+      "optimization_accounting": "derived_from_validated_epoch_coverage_and_batch_size",
+      "training_seconds": 29.767027065856382,
+      "epoch_validation_seconds": 2.171247331192717,
+      "selected_validation_seconds": 0.05368394893594086,
+      "total_fitting_seconds": 33.445366989122704,
+      "attempt_seconds": 35.38817444490269,
+      "selected_validation": {
+        "accuracy_pct": 76.29629629629629,
+        "balanced_accuracy": 0.6887912087912088,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            11,
+            14,
+            0
+          ],
+          [
+            10,
+            72,
+            2
+          ],
+          [
+            1,
+            5,
+            20
+          ]
+        ],
+        "correct_predictions": 103,
+        "cross_entropy_denominator": 135,
+        "cross_entropy_numerator": 74.57922720909119,
+        "expected_samples": 135,
+        "macro_f1": 0.7080918608578183,
+        "per_class": {
+          "Cargo": {
+            "support": 25,
+            "correct": 11,
+            "precision": 0.5,
+            "recall": 0.44,
+            "f1": 0.46808510638297873
+          },
+          "Bulk Carrier": {
+            "support": 84,
+            "correct": 72,
+            "precision": 0.7912087912087912,
+            "recall": 0.8571428571428571,
+            "f1": 0.8228571428571428
+          },
+          "Container Ship": {
+            "support": 26,
+            "correct": 20,
+            "precision": 0.9090909090909091,
+            "recall": 0.7692307692307693,
+            "f1": 0.8333333333333334
+          }
+        },
+        "processed_samples": 135,
+        "unweighted_cross_entropy": 0.5524387200673421
+      },
+      "test": {
+        "accuracy_pct": 72.18934911242603,
+        "balanced_accuracy": 0.6236931527254108,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            12,
+            18,
+            1
+          ],
+          [
+            7,
+            89,
+            9
+          ],
+          [
+            2,
+            10,
+            21
+          ]
+        ],
+        "correct_predictions": 122,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 137.66158068180084,
+        "expected_samples": 169,
+        "macro_f1": 0.6398634211134211,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 12,
+            "precision": 0.5714285714285714,
+            "recall": 0.3870967741935484,
+            "f1": 0.46153846153846156
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 89,
+            "precision": 0.7606837606837606,
+            "recall": 0.8476190476190476,
+            "f1": 0.8018018018018018
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 21,
+            "precision": 0.6774193548387096,
+            "recall": 0.6363636363636364,
+            "f1": 0.65625
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.814565566164502
+      },
+      "test_scoring_seconds": 0.20870787603780627
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "B",
+      "seed": 57,
+      "attempt": 1,
+      "campaign": "b-c2",
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0057/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "8b909ded23f3a31c6155e91f8a77d572a60a90c74526959d1a517df0ae992c8e",
+      "checkpoint_bytes": 14856594,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 10.878265132429078,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 11.592952428152785,
+      "attempt_seconds": 13.197275855811313,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 69.23076923076923,
+        "balanced_accuracy": 0.45454545454545453,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            31,
+            0
+          ],
+          [
+            0,
+            105,
+            0
+          ],
+          [
+            0,
+            21,
+            12
+          ]
+        ],
+        "correct_predictions": 117,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 144.59788811206818,
+        "expected_samples": 169,
+        "macro_f1": 0.4449533502968617,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 105,
+            "precision": 0.6687898089171974,
+            "recall": 1.0,
+            "f1": 0.8015267175572519
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 12,
+            "precision": 1.0,
+            "recall": 0.36363636363636365,
+            "f1": 0.5333333333333333
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.8556088053968531
+      },
+      "test_scoring_seconds": 0.2328643649816513
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "B",
+      "seed": 58,
+      "attempt": 1,
+      "campaign": "b-c2",
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0058/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "2c64cf6bb711abb681f46834781e679b733a954cf4e1c5ecae642dfcf24889f5",
+      "checkpoint_bytes": 14856594,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 11.074724193196744,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 11.786752098007128,
+      "attempt_seconds": 13.505414206068963,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 73.37278106508876,
+        "balanced_accuracy": 0.5750407298794395,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            26,
+            3
+          ],
+          [
+            0,
+            98,
+            7
+          ],
+          [
+            0,
+            9,
+            24
+          ]
+        ],
+        "correct_predictions": 124,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 134.8573923110962,
+        "expected_samples": 169,
+        "macro_f1": 0.5537198144748627,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 2,
+            "precision": 1.0,
+            "recall": 0.06451612903225806,
+            "f1": 0.12121212121212122
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 98,
+            "precision": 0.7368421052631579,
+            "recall": 0.9333333333333333,
+            "f1": 0.8235294117647058
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 24,
+            "precision": 0.7058823529411765,
+            "recall": 0.7272727272727273,
+            "f1": 0.7164179104477612
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7979727355686165
+      },
+      "test_scoring_seconds": 0.23380420706234872
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "B",
+      "seed": 59,
+      "attempt": 1,
+      "campaign": "b-c2",
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0059/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "68be45ed10534e98da307a21d037a18d737c7b9c2b4979811994fe6e1b107757",
+      "checkpoint_bytes": 14856594,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 11.066338563570753,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 11.781464958097786,
+      "attempt_seconds": 13.477985107107088,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 70.41420118343196,
+        "balanced_accuracy": 0.5416468835823675,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            7,
+            24,
+            0
+          ],
+          [
+            8,
+            96,
+            1
+          ],
+          [
+            2,
+            15,
+            16
+          ]
+        ],
+        "correct_predictions": 119,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 135.24193906784058,
+        "expected_samples": 169,
+        "macro_f1": 0.5772222222222223,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 7,
+            "precision": 0.4117647058823529,
+            "recall": 0.22580645161290322,
+            "f1": 0.2916666666666667
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 96,
+            "precision": 0.7111111111111111,
+            "recall": 0.9142857142857143,
+            "f1": 0.8
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 16,
+            "precision": 0.9411764705882353,
+            "recall": 0.48484848484848486,
+            "f1": 0.64
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.8002481601647371
+      },
+      "test_scoring_seconds": 0.22669639298692346
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "B",
+      "seed": 60,
+      "attempt": 1,
+      "campaign": "b-c2",
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0060/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "8273ce631fba001e41d477cd46791b4b71690374830e0229e626aa617d997ee6",
+      "checkpoint_bytes": 14856594,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 10.847167390631512,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 11.589506337186322,
+      "attempt_seconds": 13.267801197012886,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 68.04733727810651,
+        "balanced_accuracy": 0.4481962481962482,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            31,
+            0
+          ],
+          [
+            0,
+            103,
+            2
+          ],
+          [
+            0,
+            21,
+            12
+          ]
+        ],
+        "correct_predictions": 115,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 133.88987946510315,
+        "expected_samples": 169,
+        "macro_f1": 0.4343153300600109,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 103,
+            "precision": 0.6645161290322581,
+            "recall": 0.9809523809523809,
+            "f1": 0.7923076923076923
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 12,
+            "precision": 0.8571428571428571,
+            "recall": 0.36363636363636365,
+            "f1": 0.5106382978723404
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7922478074858175
+      },
+      "test_scoring_seconds": 0.22924500005319715
+    },
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "strategy": "B",
+      "seed": 61,
+      "attempt": 1,
+      "campaign": "b-c2",
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0061/attempt-001",
+      "parameter_count": 3713091,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "c6bd7cf5695d3c790b5e14d59557c45cd56e585fb3dd3681828fb846cfbb6272",
+      "checkpoint_bytes": 14856594,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 11.155159594258294,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 11.876219836995006,
+      "attempt_seconds": 13.5499774729833,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 67.45562130177515,
+        "balanced_accuracy": 0.4380952380952381,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            31,
+            0
+          ],
+          [
+            0,
+            103,
+            2
+          ],
+          [
+            0,
+            22,
+            11
+          ]
+        ],
+        "correct_predictions": 114,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 128.54680597782135,
+        "expected_samples": 169,
+        "macro_f1": 0.4225109667388528,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 103,
+            "precision": 0.6602564102564102,
+            "recall": 0.9809523809523809,
+            "f1": 0.789272030651341
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 11,
+            "precision": 0.8461538461538461,
+            "recall": 0.3333333333333333,
+            "f1": 0.4782608695652174
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7606319880344459
+      },
+      "test_scoring_seconds": 0.23548403312452137
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "B",
+      "seed": 57,
+      "attempt": 1,
+      "campaign": "b-l0",
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0057/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "8295e7b7211d730b7a855d4465206f8d11243dbcd3b5244786864a5e5d82c79d",
+      "checkpoint_bytes": 24679136,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 12.726348912809044,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 13.474632274126634,
+      "attempt_seconds": 15.133448390988633,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 71.59763313609467,
+        "balanced_accuracy": 0.5516641065028162,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            28,
+            1
+          ],
+          [
+            0,
+            97,
+            8
+          ],
+          [
+            0,
+            11,
+            22
+          ]
+        ],
+        "correct_predictions": 121,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 120.0267333984375,
+        "expected_samples": 169,
+        "macro_f1": 0.5378971247747182,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 2,
+            "precision": 1.0,
+            "recall": 0.06451612903225806,
+            "f1": 0.12121212121212122
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 97,
+            "precision": 0.7132352941176471,
+            "recall": 0.9238095238095239,
+            "f1": 0.8049792531120332
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 22,
+            "precision": 0.7096774193548387,
+            "recall": 0.6666666666666666,
+            "f1": 0.6875
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7102173573872042
+      },
+      "test_scoring_seconds": 0.19546600291505456
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "B",
+      "seed": 58,
+      "attempt": 1,
+      "campaign": "b-l0",
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0058/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "9acd86038d5f4a1d29d25ba58a49802b2b0be33b56290d18baea3a685005279e",
+      "checkpoint_bytes": 24679136,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 12.741442786995322,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 13.48533559893258,
+      "attempt_seconds": 15.23303404590115,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 71.59763313609467,
+        "balanced_accuracy": 0.494949494949495,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            31,
+            0
+          ],
+          [
+            0,
+            105,
+            0
+          ],
+          [
+            0,
+            17,
+            16
+          ]
+        ],
+        "correct_predictions": 121,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 130.35464823246002,
+        "expected_samples": 169,
+        "macro_f1": 0.4890049042872963,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 105,
+            "precision": 0.6862745098039216,
+            "recall": 1.0,
+            "f1": 0.813953488372093
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 16,
+            "precision": 1.0,
+            "recall": 0.48484848484848486,
+            "f1": 0.6530612244897959
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7713292794820119
+      },
+      "test_scoring_seconds": 0.20517272409051657
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "B",
+      "seed": 59,
+      "attempt": 1,
+      "campaign": "b-l0",
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0059/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "5939ec11a4d4987ae3d91135ddd2f52010472b4d52851142655ba0e12667c3c1",
+      "checkpoint_bytes": 24679136,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 12.744847481837496,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 13.497412673197687,
+      "attempt_seconds": 15.195678204996511,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 71.59763313609467,
+        "balanced_accuracy": 0.5170320718707815,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            29,
+            0
+          ],
+          [
+            1,
+            102,
+            2
+          ],
+          [
+            0,
+            16,
+            17
+          ]
+        ],
+        "correct_predictions": 121,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 128.66852819919586,
+        "expected_samples": 169,
+        "macro_f1": 0.5270056740644976,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 2,
+            "precision": 0.6666666666666666,
+            "recall": 0.06451612903225806,
+            "f1": 0.11764705882352941
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 102,
+            "precision": 0.6938775510204082,
+            "recall": 0.9714285714285714,
+            "f1": 0.8095238095238095
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 17,
+            "precision": 0.8947368421052632,
+            "recall": 0.5151515151515151,
+            "f1": 0.6538461538461539
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7613522378650642
+      },
+      "test_scoring_seconds": 0.20511695998720825
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "B",
+      "seed": 60,
+      "attempt": 1,
+      "campaign": "b-l0",
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0060/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "6b4dc84423151ea016ebfe242b473e92638c7debf7952a2e229914f25fbe591d",
+      "checkpoint_bytes": 24679136,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 12.751310544321314,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 13.518293188884854,
+      "attempt_seconds": 15.26839247602038,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 71.59763313609467,
+        "balanced_accuracy": 0.5233068007261555,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            29,
+            1
+          ],
+          [
+            0,
+            101,
+            4
+          ],
+          [
+            0,
+            14,
+            19
+          ]
+        ],
+        "correct_predictions": 121,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 116.43031287193298,
+        "expected_samples": 169,
+        "macro_f1": 0.5134705488621151,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 0.03225806451612903,
+            "f1": 0.0625
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 101,
+            "precision": 0.7013888888888888,
+            "recall": 0.9619047619047619,
+            "f1": 0.8112449799196787
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 19,
+            "precision": 0.7916666666666666,
+            "recall": 0.5757575757575758,
+            "f1": 0.6666666666666666
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.6889367625558165
+      },
+      "test_scoring_seconds": 0.20053935702890158
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "strategy": "B",
+      "seed": 61,
+      "attempt": 1,
+      "campaign": "b-l0",
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0061/attempt-001",
+      "parameter_count": 6168579,
+      "checkpoint_role": "terminal",
+      "checkpoint_epoch": 14,
+      "checkpoint_sha256": "9d8c01bad18b027cbf3d05c716c2802b9cbf01d31af22dd09f8ad761cbd8bdff",
+      "checkpoint_bytes": 24679136,
+      "checkpoint_filename": "terminal_model.pt",
+      "fitting_partition": "entire_train",
+      "fitting_samples": 673,
+      "validation_samples": null,
+      "completed_epochs": 14,
+      "completion_reason": "fixed_budget_satisfied",
+      "optimizer_updates": 308,
+      "processed_observations": 9422,
+      "checkpoint_optimizer_updates": 308,
+      "checkpoint_processed_observations": 9422,
+      "optimization_accounting": "recorded_successful_adam_updates_and_observations",
+      "training_seconds": 12.923669303068891,
+      "epoch_validation_seconds": null,
+      "selected_validation_seconds": null,
+      "total_fitting_seconds": 13.691364282974973,
+      "attempt_seconds": 15.434866786934435,
+      "selected_validation": null,
+      "test": {
+        "accuracy_pct": 72.18934911242603,
+        "balanced_accuracy": 0.5466089466089467,
+        "class_order": [
+          "Cargo",
+          "Bulk Carrier",
+          "Container Ship"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            29,
+            2
+          ],
+          [
+            0,
+            99,
+            6
+          ],
+          [
+            0,
+            10,
+            23
+          ]
+        ],
+        "correct_predictions": 122,
+        "cross_entropy_denominator": 169,
+        "cross_entropy_numerator": 126.01957654953003,
+        "expected_samples": 169,
+        "macro_f1": 0.5111882716049383,
+        "per_class": {
+          "Cargo": {
+            "support": 31,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Bulk Carrier": {
+            "support": 105,
+            "correct": 99,
+            "precision": 0.717391304347826,
+            "recall": 0.9428571428571428,
+            "f1": 0.8148148148148148
+          },
+          "Container Ship": {
+            "support": 33,
+            "correct": 23,
+            "precision": 0.7419354838709677,
+            "recall": 0.696969696969697,
+            "f1": 0.71875
+          }
+        },
+        "processed_samples": 169,
+        "unweighted_cross_entropy": 0.7456779677486984
+      },
+      "test_scoring_seconds": 0.196045754943043
+    }
+  ]
+}

@@ -2,3 +2,6 @@
 
 # Preserve exact bytes of verified model-selection evidence
 docs/results/opensarship_model_selection/** -text
+
+# Preserve exact bytes of verified final-fitting evidence
+docs/results/opensarship_final_fitting/** -text

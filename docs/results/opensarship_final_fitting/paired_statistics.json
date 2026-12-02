@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "scope": "authorized",
+  "groups": [
+    {
+      "candidate_id": "C2",
+      "architecture": "TraditionalCNN",
+      "seeds": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "metrics": {
+        "completed_epochs": {
+          "unit": "epochs",
+          "n": 5,
+          "mean": -20.4,
+          "sample_sd": 7.402702209328699,
+          "sample_sd_unit": "epochs",
+          "median": -22,
+          "minimum": -30,
+          "maximum": -12,
+          "undefined": 0
+        },
+        "optimizer_updates": {
+          "unit": "updates",
+          "n": 5,
+          "mean": -276.8,
+          "sample_sd": 125.84593755858788,
+          "sample_sd_unit": "updates",
+          "median": -304,
+          "minimum": -440,
+          "maximum": -134,
+          "undefined": 0
+        },
+        "processed_observations": {
+          "unit": "observations",
+          "n": 5,
+          "mean": -9085.2,
+          "sample_sd": 3982.65378861884,
+          "sample_sd_unit": "observations",
+          "median": -9946,
+          "minimum": -14250,
+          "maximum": -4566,
+          "undefined": 0
+        },
+        "checkpoint_optimizer_updates": {
+          "unit": "updates",
+          "n": 5,
+          "mean": -21.8,
+          "sample_sd": 125.84593755858788,
+          "sample_sd_unit": "updates",
+          "median": -49,
+          "minimum": -185,
+          "maximum": 121,
+          "undefined": 0
+        },
+        "checkpoint_processed_observations": {
+          "unit": "observations",
+          "n": 5,
+          "mean": -1015.2,
+          "sample_sd": 3982.65378861884,
+          "sample_sd_unit": "observations",
+          "median": -1876,
+          "minimum": -6180,
+          "maximum": 3504,
+          "undefined": 0
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -10.160541506996378,
+          "sample_sd": 4.5208454772031805,
+          "sample_sd_unit": "seconds",
+          "median": -11.120651966193691,
+          "minimum": -16.280726016964763,
+          "maximum": -5.229461348615587,
+          "undefined": 0
+        },
+        "total_fitting_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -13.182867662375793,
+          "sample_sd": 5.156762632180127,
+          "sample_sd_unit": "seconds",
+          "median": -14.220618215156719,
+          "minimum": -20.105241521727294,
+          "maximum": -7.49128142488189,
+          "undefined": 0
+        },
+        "attempt_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -13.392250883206724,
+          "sample_sd": 5.165030578042515,
+          "sample_sd_unit": "seconds",
+          "median": -14.34768161084503,
+          "minimum": -20.372352957958356,
+          "maximum": -7.658314347965643,
+          "undefined": 0
+        },
+        "checkpoint_bytes": {
+          "unit": "bytes",
+          "n": 5,
+          "mean": 64,
+          "sample_sd": 0.0,
+          "sample_sd_unit": "bytes",
+          "median": 64,
+          "minimum": 64,
+          "maximum": 64,
+          "undefined": 0
+        },
+        "test.unweighted_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 5,
+          "mean": 0.01942788115619907,
+          "sample_sd": 0.07519162711938304,
+          "sample_sd_unit": "cross_entropy",
+          "median": -0.0021707200439724517,
+          "minimum": -0.0408416450376341,
+          "maximum": 0.14990721228560044,
+          "undefined": 0
+        },
+        "test.accuracy_pct": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -0.5917159763313578,
+          "sample_sd": 2.8988044293292017,
+          "sample_sd_unit": "percentage_points",
+          "median": -1.1834319526627155,
+          "minimum": -4.733727810650876,
+          "maximum": 2.958579881656803,
+          "undefined": 0
+        },
+        "test.macro_f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -6.263759293301258,
+          "sample_sd": 12.608881569504605,
+          "sample_sd_unit": "percentage_points",
+          "median": -4.6130325971999735,
+          "minimum": -20.88693631708889,
+          "maximum": 8.255637304993535,
+          "undefined": 0
+        },
+        "test.balanced_accuracy": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -7.538798119443282,
+          "sample_sd": 9.136715811675412,
+          "sample_sd_unit": "percentage_points",
+          "median": -6.868686868686874,
+          "minimum": -17.736815156169992,
+          "maximum": 2.3451100870455655,
+          "undefined": 0
+        },
+        "test.per_class.Cargo.precision": {
+          "unit": "percentage_points",
+          "n": 2,
+          "mean": 62.254901960784316,
+          "sample_sd": 29.809403520609365,
+          "sample_sd_unit": "percentage_points",
+          "median": 62.254901960784316,
+          "minimum": 41.17647058823529,
+          "maximum": 83.33333333333334,
+          "undefined": 3
+        },
+        "test.per_class.Cargo.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -7.741935483870968,
+          "sample_sd": 23.9883773452622,
+          "sample_sd_unit": "percentage_points",
+          "median": 0.0,
+          "minimum": -32.25806451612903,
+          "maximum": 22.58064516129032,
+          "undefined": 0
+        },
+        "test.per_class.Cargo.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -8.358950270714978,
+          "sample_sd": 29.847932285822868,
+          "sample_sd_unit": "percentage_points",
+          "median": 0.0,
+          "minimum": -39.21568627450981,
+          "maximum": 29.166666666666668,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.precision": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -4.852522814425146,
+          "sample_sd": 4.448251854466259,
+          "sample_sd_unit": "percentage_points",
+          "median": -4.135511861903451,
+          "minimum": -9.60461107519931,
+          "maximum": 0.24671052631578538,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 8.76190476190476,
+          "sample_sd": 6.402947167227278,
+          "sample_sd_unit": "percentage_points",
+          "median": 6.666666666666665,
+          "minimum": 2.857142857142858,
+          "maximum": 18.095238095238088,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 0.27104138399184574,
+          "sample_sd": 1.3086481374517291,
+          "sample_sd_unit": "percentage_points",
+          "median": 0.17167381974249052,
+          "minimum": -1.4299397920087609,
+          "maximum": 1.666245897500629,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.precision": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 19.220752750164515,
+          "sample_sd": 12.192141925994923,
+          "sample_sd_unit": "percentage_points",
+          "median": 23.55212355212355,
+          "minimum": 2.0168067226890796,
+          "maximum": 30.000000000000004,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -23.636363636363637,
+          "sample_sd": 13.78704626191191,
+          "sample_sd_unit": "percentage_points",
+          "median": -27.27272727272727,
+          "minimum": -33.333333333333336,
+          "maximum": 0.0,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -10.703368993180643,
+          "sample_sd": 9.031601657232256,
+          "sample_sd_unit": "percentage_points",
+          "median": -13.33333333333333,
+          "minimum": -22.015182884748096,
+          "maximum": 1.0535557506584636,
+          "undefined": 0
+        }
+      }
+    },
+    {
+      "candidate_id": "L0",
+      "architecture": "HybridCNNLSTM",
+      "seeds": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "metrics": {
+        "completed_epochs": {
+          "unit": "epochs",
+          "n": 5,
+          "mean": -21.8,
+          "sample_sd": 3.1144823004794873,
+          "sample_sd_unit": "epochs",
+          "median": -21,
+          "minimum": -27,
+          "maximum": -19,
+          "undefined": 0
+        },
+        "optimizer_updates": {
+          "unit": "updates",
+          "n": 5,
+          "mean": -300.6,
+          "sample_sd": 52.94619910815128,
+          "sample_sd_unit": "updates",
+          "median": -287,
+          "minimum": -389,
+          "maximum": -253,
+          "undefined": 0
+        },
+        "processed_observations": {
+          "unit": "observations",
+          "n": 5,
+          "mean": -9838.4,
+          "sample_sd": 1675.591477657964,
+          "sample_sd_unit": "observations",
+          "median": -9408,
+          "minimum": -12636,
+          "maximum": -8332,
+          "undefined": 0
+        },
+        "checkpoint_optimizer_updates": {
+          "unit": "updates",
+          "n": 5,
+          "mean": -45.6,
+          "sample_sd": 52.94619910815128,
+          "sample_sd_unit": "updates",
+          "median": -32,
+          "minimum": -134,
+          "maximum": 2,
+          "undefined": 0
+        },
+        "checkpoint_processed_observations": {
+          "unit": "observations",
+          "n": 5,
+          "mean": -1768.4,
+          "sample_sd": 1675.591477657964,
+          "sample_sd_unit": "observations",
+          "median": -1338,
+          "minimum": -4566,
+          "maximum": -262,
+          "undefined": 0
+        },
+        "training_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -13.019018449541182,
+          "sample_sd": 2.2733438443949234,
+          "sample_sd_unit": "seconds",
+          "median": -12.351916388608515,
+          "minimum": -16.84335776278749,
+          "maximum": -10.91314819199033,
+          "undefined": 0
+        },
+        "total_fitting_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -15.588963729236275,
+          "sample_sd": 2.4689955792766702,
+          "sample_sd_unit": "seconds",
+          "median": -14.820405793841928,
+          "minimum": -19.75400270614773,
+          "maximum": -13.36026645381935,
+          "undefined": 0
+        },
+        "attempt_seconds": {
+          "unit": "seconds",
+          "n": 5,
+          "mean": -15.800190691603348,
+          "sample_sd": 2.4632418244413476,
+          "sample_sd_unit": "seconds",
+          "median": -15.120050586061552,
+          "minimum": -19.953307657968253,
+          "maximum": -13.586206750944257,
+          "undefined": 0
+        },
+        "checkpoint_bytes": {
+          "unit": "bytes",
+          "n": 5,
+          "mean": 72,
+          "sample_sd": 0.0,
+          "sample_sd_unit": "bytes",
+          "median": 72,
+          "minimum": 72,
+          "maximum": 72,
+          "undefined": 0
+        },
+        "test.unweighted_cross_entropy": {
+          "unit": "cross_entropy",
+          "n": 5,
+          "mean": -0.016811739693026583,
+          "sample_sd": 0.04513381092875809,
+          "sample_sd_unit": "cross_entropy",
+          "median": 0.006527644995401594,
+          "minimum": -0.06888759841580361,
+          "maximum": 0.025458984121062955,
+          "undefined": 0
+        },
+        "test.accuracy_pct": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 1.5384615384615359,
+          "sample_sd": 1.6525727862448436,
+          "sample_sd_unit": "percentage_points",
+          "median": 1.1834319526627155,
+          "minimum": 0.0,
+          "maximum": 3.5502958579881607,
+          "undefined": 0
+        },
+        "test.macro_f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -6.44413795542376,
+          "sample_sd": 4.9258692666333825,
+          "sample_sd_unit": "percentage_points",
+          "median": -7.720722204875696,
+          "minimum": -12.86751495084828,
+          "maximum": -0.8444061385237789,
+          "undefined": 0
+        },
+        "test.balanced_accuracy": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -5.132802681189776,
+          "sample_sd": 2.48287543857773,
+          "sample_sd_unit": "percentage_points",
+          "median": -4.084159568030526,
+          "minimum": -7.751245170600008,
+          "maximum": -2.2008099427454297,
+          "undefined": 0
+        },
+        "test.per_class.Cargo.precision": {
+          "unit": "percentage_points",
+          "n": 3,
+          "mean": 31.944444444444443,
+          "sample_sd": 34.94373784835868,
+          "sample_sd_unit": "percentage_points",
+          "median": 50.0,
+          "minimum": -8.333333333333337,
+          "maximum": 54.16666666666667,
+          "undefined": 2
+        },
+        "test.per_class.Cargo.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -20.645161290322584,
+          "sample_sd": 15.57099146599635,
+          "sample_sd_unit": "percentage_points",
+          "median": -22.580645161290324,
+          "minimum": -38.70967741935484,
+          "maximum": -3.225806451612903,
+          "undefined": 0
+        },
+        "test.per_class.Cargo.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -24.33203701060844,
+          "sample_sd": 16.44807123201354,
+          "sample_sd_unit": "percentage_points",
+          "median": -24.6134817563389,
+          "minimum": -46.15384615384615,
+          "maximum": -5.378151260504202,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.precision": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -3.3612975489816566,
+          "sample_sd": 1.6681554171097424,
+          "sample_sd_unit": "percentage_points",
+          "median": -2.6903784769721883,
+          "minimum": -5.787037037037046,
+          "maximum": -1.7233560090702982,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 10.095238095238097,
+          "sample_sd": 5.412675138431551,
+          "sample_sd_unit": "percentage_points",
+          "median": 9.523809523809524,
+          "minimum": 4.761904761904767,
+          "maximum": 18.0952380952381,
+          "undefined": 0
+        },
+        "test.per_class.Bulk Carrier.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 1.9287341194529706,
+          "sample_sd": 1.4943186431570232,
+          "sample_sd_unit": "percentage_points",
+          "median": 1.3013013013012942,
+          "minimum": 0.49792531120331773,
+          "maximum": 4.12919282764862,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.precision": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 16.71020864144803,
+          "sample_sd": 17.55707444405837,
+          "sample_sd_unit": "percentage_points",
+          "median": 19.7072072072072,
+          "minimum": -5.955334987593053,
+          "maximum": 40.54054054054054,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.recall": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": -4.848484848484846,
+          "sample_sd": 10.6276835859092,
+          "sample_sd_unit": "percentage_points",
+          "median": -9.090909090909083,
+          "minimum": -18.181818181818176,
+          "maximum": 6.060606060606066,
+          "undefined": 0
+        },
+        "test.per_class.Container Ship.f1": {
+          "unit": "percentage_points",
+          "n": 5,
+          "mean": 3.0708890248841825,
+          "sample_sd": 2.056172446300997,
+          "sample_sd_unit": "percentage_points",
+          "median": 2.4489795918367308,
+          "minimum": 0.9533898305084776,
+          "maximum": 6.25,
+          "undefined": 0
+        }
+      }
+    }
+  ]
+}

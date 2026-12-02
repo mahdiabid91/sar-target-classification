@@ -1,0 +1,1867 @@
+{
+  "schema_version": 1,
+  "record_type": "final_fitting_evaluation_authorization",
+  "status": "authorized",
+  "protocol_id": "opensarship-8.6.7-v1",
+  "study": {
+    "id": "opensarship-final-fitting",
+    "raw_lf_sha256": "44e5b1ca9dfc47af2639c693525798b16d0d03cd22489573adb93a86041ee228",
+    "canonical_sha256": "4b4003a93fc199b2e75579a60f884965a736781e7d3c2a254a742eebb62f791c",
+    "sources": {
+      "revision": "d82d60bea1d699b441f1597c9378b2449d1b72d5",
+      "final_selection": {
+        "path": "docs/results/opensarship_model_selection/confirmation/final_selection.json",
+        "raw_sha256": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+        "canonical_sha256": "43228a4bb9cc916bb9773622e365c9491747c4a866008805b29df43d2a26c5a5"
+      },
+      "promotion_manifest": {
+        "path": "docs/results/opensarship_model_selection/screening/promotion_manifest.json",
+        "raw_sha256": "08afd100eae9ec2bcfcbcc55b3e27fa00b95b13ae000d54f2b3e4e7fef42e364",
+        "manifest_sha256": "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f"
+      }
+    }
+  },
+  "preflight": {
+    "canonical_sha256": "5e5fa2e20b3b208b372292a5b56d8dd50e65a2428211d9d9d3fcfc3b06a88c08",
+    "file_sha256": "02f892b99a13e7139cb441600326dedd86fed3812751ec9cd016e9319ff0eda3"
+  },
+  "completion": {
+    "manifest_sha256": "b8a652f50ae399fccac91c8e0837def4c36009f770c88ca61a87a7f45dc7d58b",
+    "file_sha256": "226928802ae1690c141d74175955d9ac6e28a397ff92a40c952ccdea48579ccc"
+  },
+  "eligible_runs": [
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 13,
+        "sha256": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "639ad30c44bf365254d386d411a99364b7f32093fc43befdc52c52927f08e34f"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 21,
+        "sha256": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "09fed1ef95a9df1dbaa2e685b3cdc5958d481355c1a19a088a465142d19fd665"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 11,
+        "sha256": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "4191522cc4fe4d51a5ce3eedde09be2c5a78705e7d178082677130d721602e63"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 29,
+        "sha256": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "100d8f53cbbc7e2121e5407646e7c35aad69b4dd74b235feddfeddf841377b09"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "C2",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 23,
+        "sha256": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+        "serialized_size_bytes": 14856530,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "f3ca48feab0794f745db80d815248446b5e1a3670784d3f5a92d2cd24fa91b5c"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 20,
+        "sha256": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "a2b7af2ad3987a1d645dd492fc1974abb5ab5716ce87a706a7051d33da91b3a8"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 19,
+        "sha256": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "ca45e22fe6f353139752bcaba44396929e0c25b2e3fc168753f6460e7c0994ed"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 18,
+        "sha256": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "69b2f8daa90df528d682834390b62bbe81016db04bb0b203d841177d8fd5c06a"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 21,
+        "sha256": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "10942e4ad229cce8d1d2526906a43d6d29260ee7262906cbf11673b2446a2110"
+    },
+    {
+      "strategy": "A",
+      "candidate_id": "L0",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "validation_selected_best",
+        "filename": "best_model.pt",
+        "epoch": 26,
+        "sha256": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+        "serialized_size_bytes": 24679064,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "cfde03b443f96ca54df45500865de463c84728ae550ccbc4e195d27970ee3718"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8b909ded23f3a31c6155e91f8a77d572a60a90c74526959d1a517df0ae992c8e",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "3bb9a2d0bea3e28a845568e972ce3493c0ee39d6f2b349d500e9ed7c13b40678"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "2c64cf6bb711abb681f46834781e679b733a954cf4e1c5ecae642dfcf24889f5",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "3714fe783fb7439f37268ad3ebc6b73ef4c997df33701007b414981e3306fdfe"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "68be45ed10534e98da307a21d037a18d737c7b9c2b4979811994fe6e1b107757",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "8be79c5f92cefd484e59ef0fb2c74d802f0c76c871f35368e3a44aada42baecf"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8273ce631fba001e41d477cd46791b4b71690374830e0229e626aa617d997ee6",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "6632776da6c685b813567d398e78b93457bb429fe10f0f29595215a32cdabb93"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "C2",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "c6bd7cf5695d3c790b5e14d59557c45cd56e585fb3dd3681828fb846cfbb6272",
+        "serialized_size_bytes": 14856594,
+        "dtype": "float32",
+        "trainable_parameters": 3713091
+      },
+      "fitting_artifacts_sha256": "76e8c999fc1c8a74dd65dbfffb4eca6c2a387a25b860e417a6b56a99e16458b6"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 57,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0057/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0057/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "8295e7b7211d730b7a855d4465206f8d11243dbcd3b5244786864a5e5d82c79d",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "99aa56ca818279392f464f913f45a535117e9bc22754ce825b87caf7cc8921e8"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 58,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0058/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0058/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "9acd86038d5f4a1d29d25ba58a49802b2b0be33b56290d18baea3a685005279e",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "362225ca461c109344ef21e8ec4d255bfa07d3e53ee3e1cf60a5be7adea4b304"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 59,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0059/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0059/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "5939ec11a4d4987ae3d91135ddd2f52010472b4d52851142655ba0e12667c3c1",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "f1520a4be746d5eca03c503d7b9be5d9e1e041baf9b258d5503f31496e3b9b39"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 60,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0060/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0060/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "6b4dc84423151ea016ebfe242b473e92638c7debf7952a2e229914f25fbe591d",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "9bca2d81ad4ff01ec659717403d8198bab886580e7878fcf957273eb1ac8eb2a"
+    },
+    {
+      "strategy": "B",
+      "candidate_id": "L0",
+      "seed": 61,
+      "fitting_attempt": 1,
+      "run_dir": "seed-0061/attempt-001",
+      "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0061/attempt-001",
+      "checkpoint": {
+        "role": "terminal",
+        "filename": "terminal_model.pt",
+        "epoch": 14,
+        "sha256": "9d8c01bad18b027cbf3d05c716c2802b9cbf01d31af22dd09f8ad761cbd8bdff",
+        "serialized_size_bytes": 24679136,
+        "dtype": "float32",
+        "trainable_parameters": 6168579
+      },
+      "fitting_artifacts_sha256": "5be480e811ba2b5298e59b952b785a71b0f5140ed605df43437f65298c5915a5"
+    }
+  ],
+  "policy": {
+    "partition": "test",
+    "scoring": {
+      "runs": 20,
+      "phase_policy": "shared.policies.test",
+      "execution": "shared.execution",
+      "batch_size": 32,
+      "shuffle": false,
+      "loader_seed": "(fitting seed + 2) modulo 2**32",
+      "objective": "unweighted",
+      "metrics": [
+        "unweighted_cross_entropy",
+        "accuracy_pct",
+        "macro_f1",
+        "balanced_accuracy"
+      ],
+      "per_class_metrics": [
+        "support",
+        "correct",
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "confusion_matrix": "true rows and predicted columns in frozen class order",
+      "undefined_class_metrics": "Use null for zero denominators and average defined class terms.",
+      "model_mode": "eval",
+      "gradients_enabled": false
+    },
+    "execution": {
+      "device": "cuda:0",
+      "workers": 0,
+      "deterministic": true,
+      "cache_samples": true,
+      "dtype": "float32"
+    },
+    "phase_policy": {
+      "recurrent_state": "independent_image",
+      "batch_tail": "process",
+      "loss_denominator": "processed_samples",
+      "accuracy_arithmetic": "integer_counts"
+    },
+    "loss": {
+      "name": "cross_entropy",
+      "weighting": "none",
+      "exponent": null,
+      "normalization": null
+    }
+  },
+  "test_input": {
+    "dataset_root": "/bundle/OpenSARShip",
+    "archive_root": "/bundle/historical_archive",
+    "bundle_root": "/bundle",
+    "inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+    "class_order": [
+      "Cargo",
+      "Bulk Carrier",
+      "Container Ship"
+    ],
+    "partition": "test",
+    "samples": 169,
+    "class_counts": [
+      31,
+      105,
+      33
+    ],
+    "ordered_identifiers_sha256": "58a0d6398f2deb9de7db143cc7a9ba96bf771f44b9e011acaa847b181a3b6211",
+    "ordered_identifier_labels_sha256": "1ba3b8cb7436f572cc8d01956943a2f939405fc40c78271af60042f39cb4f846",
+    "manifest": {
+      "path": "historical_archive/data/OpenSARShip/metadata/BCC_GRD_min70_torch/test_split.txt",
+      "kind": "manifest",
+      "bytes": 17052,
+      "sha256": "3a839447f7eb17a9c759e1a345a44eec62021fb315eda77d84df6dbf445c3f20"
+    },
+    "input_files": {
+      "historical_archive/data/OpenSARShip/metadata/BCC_GRD_min70_torch/test_split.txt": {
+        "kind": "manifest",
+        "bytes": 17052,
+        "sha256": "3a839447f7eb17a9c759e1a345a44eec62021fb315eda77d84df6dbf445c3f20"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED/Patch_Cal/Cargo_x3988_y5699.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2415307be8bb2cdcfcec40d7c3960fc61bee8796010de82c6f4ccdc084cc66ce"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED/Ship.xml": {
+        "kind": "xml",
+        "bytes": 161748,
+        "sha256": "0ff774cf76356e139c76677d94e2e7bd4091b221fa9ca99210517fdd7dfb0a1c"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x14753_y14037.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "9d1f492469f8b916b73451154390e805c028110f525b71f7dfb0b9d7de593494"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Ship.xml": {
+        "kind": "xml",
+        "bytes": 794078,
+        "sha256": "9ef161cd1010dc3db07389e79eabcfe7d56b53aae1b89908ce8ec09b404a85a4"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x9387_y13688.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "317a4a857ea92d13e1ccb9142659d7f64d96884890f64370a067da17647d429e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Ship.xml": {
+        "kind": "xml",
+        "bytes": 255265,
+        "sha256": "a9397f582eb6df6236b54ca7f1ef7c5c7631e0a6a8df24cdedb56a4165c57114"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x893_y12763.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "997a9b2efbe734f083a41194e9792fa87d31e68a7d3f9e57dd0cfe9b02b33385"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Ship.xml": {
+        "kind": "xml",
+        "bytes": 257962,
+        "sha256": "b4d6e5e98e8afc15c9c5685d28d6b0916be86e5ceef8093759c826437696d73f"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x1006_y13027.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "62e3c067ffc296b319ad7e6ad3fb90bb9e82a70ea02d13e1c827f9fd2c30ed36"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x5521_y14000.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "089aee64f3440f4158db9cde7ebce1563f6c5f287554a0fed9b1ffa9ce665904"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Ship.xml": {
+        "kind": "xml",
+        "bytes": 328889,
+        "sha256": "2910b250eb548ae5ed5209ff63d6428e817611d1dad013a26e00f8a2ab3f1caf"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x5187_y13801.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "4c5a820d306b59b225c7dafd4959c3d5c28c8ed0f3c3e6b445cd37e0abb1d0b2"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x8667_y14216.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "0ee5a3736bcef21e9d7c618ec047f81b2a72576ed7c330674de4011c7508a6cc"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Ship.xml": {
+        "kind": "xml",
+        "bytes": 229399,
+        "sha256": "ab2b57dc7e3fa346489be3be1a27258bc4205847a115bfc4a07ae0913e561756"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x9876_y14823.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "a4db6c87124501337c5276fa5851477b7b8920a9aec5a1f932399919dc94544a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x10913_y14681.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "65a01055034d657c74783d672d6dd4ce661628a28f4272e115e3ed62d2c5ec06"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Ship.xml": {
+        "kind": "xml",
+        "bytes": 342461,
+        "sha256": "bb8b795cfab2bad8213b672339ca18a9ce34aad35b8fea1fa0e5e06af0cd06a0"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x10565_y12067.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "d8295b3af9812b200cdd8df85629df04cc7393592dcd66da0170d2283f3c393e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Ship.xml": {
+        "kind": "xml",
+        "bytes": 234897,
+        "sha256": "4e2a6ead25f9aa0db81db501ae140d9400940454fa35c6c8738173ebf92f0f9d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x1865_y11553.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "8446115a213f67fc433a569911a7b55bbd4a819a5d341c657f285bc9ce42fa0b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x1677_y11618.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "b1e03893623e8baa8658553e4d314b579256bece72568cf6cc86d92114e714e3"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x10996_y14603.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "91de9bef66d994aca5da5ab48f579e828a8f52ace7030996dce0779a5118c494"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x562_y8960.tif": {
+        "kind": "tiff",
+        "bytes": 133281,
+        "sha256": "6548aa4ab0e0d84fb7d23d57222a40768227291ef7c4cacd73d9ae2971725b00"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Ship.xml": {
+        "kind": "xml",
+        "bytes": 124652,
+        "sha256": "52b54dc12eb6a705603e741def55ed713d69ce7c3c19260406472f85929980c8"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x404_y7115.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "71f0782171155f39e1a5e88cf1c5e50fb4147e4df667624f6b8d9ac23957b1f2"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Ship.xml": {
+        "kind": "xml",
+        "bytes": 288369,
+        "sha256": "254156616391145a98b1e4d71921f8d454a54a6b2797fd51bfbfd80c3773a46b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x8765_y12545.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "4793e14ec59a39b97ebfe28430d72f765a627eea18c3e0eb629a3ce46ff027c1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Ship.xml": {
+        "kind": "xml",
+        "bytes": 457625,
+        "sha256": "4887f4624c06a6d66600279830946f2fe9ffce33d4ef28ec41d298e7e482804b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x2503_y11378.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "ecc953a59913f3765db460f87412d763b8d61b674507a7ed1a4732ff5800c812"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x8921_y14424.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "71e3ce63ae1629479bba52708df92cba91de572567628395081ff31476418620"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x1626_y9512.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "45efbcc22791aad095a944ab4f87cb3f4b9303e43a857bcb7be5f115e1ea3ece"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Ship.xml": {
+        "kind": "xml",
+        "bytes": 318301,
+        "sha256": "65fd75cea219ea63238f0f077b241b961b73e8039da03180781ef91759e58828"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9200_y12312.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "c505b219ebb250395a0aa8d3fe4a6d9a214b31b4a25b59101227eb60091ac668"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Ship.xml": {
+        "kind": "xml",
+        "bytes": 350050,
+        "sha256": "bccbf794ecc67a05b08935ced8f05302f7467687ddd98c4eecad36d36557910d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x8802_y14381.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "fca2a47ab9cb73cce6439467bfc7752d201ac6ef948864cfcf4644c34e949421"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x2895_y13750.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "a608293a8058bf0259a21a89e6d5f326fc6c9d731d623f338b67e243b47990c8"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x1759_y8386.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "d98af5c1d6a5da127921481b89ef20fbd6aa3b548b7a8a9aa8dca9cbafe1ae4c"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x1818_y11224.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "a4c639594632b3b812bccf2433e09680f408047084916835560a0868bb43472e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x6354_y13780.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "d2efa5b4c4e436c13188a9f17dd69e26021f5eedf19428ebe641ee4e2d005241"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x8958_y15214.tif": {
+        "kind": "tiff",
+        "bytes": 117281,
+        "sha256": "7c1d1ffaeb1fadbcddbd628e35786fe301debe7c6f8ec305bdcd0fc8480df549"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Ship.xml": {
+        "kind": "xml",
+        "bytes": 263906,
+        "sha256": "3fcc664136e715cb1dbc45149f25607aec7763b28c3ef60c94c400fd960c5962"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x10405_y13802.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2295a01a0a5680a2210d657fe131c11bd0a83ae372626221961df9887f571217"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x3834_y6145.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "295faecf05b04e66af91e38fb9c7a9483082b6c66c4f06bd882a9340ae4bda72"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x10548_y12667.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "6b3190c5df6cd58bd12ef948ae4c552dce66143ebe07b362eefa8ae6efb061aa"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x991_y12225.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "5b4c3e329f2be723f733fe4544403d5eceadfed34ca8f5cc9b620bf60386ce86"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x9026_y14216.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "82a87b83db867ecd65a281840cd04342a9d426ef786996b79a6ba68b98b37b61"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x7133_y16452.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "d9672f986d93bf86cc711d994209229f601837972506d5314ab08b25b71384e4"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44/Patch_Cal/Cargo_x9639_y13563.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "51a2d7a0cbc637943568960d8ba9b1fd05a077bca791c5225d1a75bf1314bd28"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44/Ship.xml": {
+        "kind": "xml",
+        "bytes": 292407,
+        "sha256": "a558b5c5f8ea6d3cb6d0fba4ed9717dfe3a116ea9df61f8a5d1786347e476923"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x618_y7092.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "d3b90c99ea5ee1df6cc6cce420ed7b1a5418767477e4d893d0e10c7c4c72c268"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9473_y12314.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "9b95b73f77e758f0ac5718e952022ad18b1623aad4e04ac4c0d11de7eb9fae89"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x11847_y14060.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "f14bd70a93d0a2a936bf367d300f7cd4b1ba7c011152c7ed34eed11a45644016"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20161018T095407_20161018T095432_013543_015ACD_AB15/Patch_Cal/Cargo_x16169_y10865.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "8eda0e29206261a2c934fb989d9e5c96b45092e430ad494c014768668203cc24"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20161018T095407_20161018T095432_013543_015ACD_AB15/Ship.xml": {
+        "kind": "xml",
+        "bytes": 79238,
+        "sha256": "661c1145938eca899919ad2ca33524a211def0175f329ab2d6d5e25884f85ff9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x1245_y12712.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "856144747d4608bb92e6b557b34a7b7eee0bcf92dae6b86f9659729b4696da4a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150823T221233_20150823T221258_007396_00A2CA_54D0/Patch_Cal/Cargo_x9747_y10282.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "01174415451e982aa13714c01a8a6fcd5ce603cca5d856534bbd3fffbef50ab4"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150823T221233_20150823T221258_007396_00A2CA_54D0/Ship.xml": {
+        "kind": "xml",
+        "bytes": 23826,
+        "sha256": "0ef23e182596e293cc2a95a304019c7144676d8fe68e319e43ca0a789cda9369"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x18182_y11682.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "a379dd55494739cac1505c44dbb7a41b4c70d9f289c8a865eedfd5fec13fb04b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x5885_y12175.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "17239e93ec9d32a1b509f48e3c12db967d00768ca63f1e6af6d96cf4ebe0bb81"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Ship.xml": {
+        "kind": "xml",
+        "bytes": 377405,
+        "sha256": "eb7363fa6ace1fa07d1f77fd15f6a9dfa1ff0eb71ca3dc0f291768d2147f6369"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x9003_y12522.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "91b966d690cd789aee0f82a5f4eefa6bbc58e9cdf51e5ef13ebc171a58fbc646"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD/Patch_Cal/Cargo_x5752_y13864.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "fe0e8896a308dbbbddf878c94804624819fd1ac9d1399d8491ac0d2d0ce8abb6"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD/Ship.xml": {
+        "kind": "xml",
+        "bytes": 272387,
+        "sha256": "3e6bbc8142977e9a96b6a4ac82b7beee2c0b5c4676625d932d9a1ba6b8974721"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x4524_y7295.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2565c66451ac2d1016a977a39eabdf44a32a38def7e01b6b747ec0d0f412a383"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x8590_y15855.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "be01303969e9141c9ac28d1247055a0d33da75515002582a69f672778936e440"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x9521_y14762.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "7999de7c0ef90540127945ed4e4b467eeaeae69f5ae3bbda50694574571890f9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x4566_y14216.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "d96035326189f5ee45b8b2bd9542750de104d355ac80c12bdd25c089142be6c5"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x6543_y14563.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "be33446bddf1dcde7f229da305c227c998a249c6380351fcf04652881154ed64"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x9998_y14036.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2d877106326486b6641aa62e4b3914132f06de517555277cc9dc52e663321cd3"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x1803_y11393.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "3261f8694a409f8ae00b09a3313d780efabd5c8b23fe2da26d0051c1a9bae4bf"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x13421_y14742.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "96e4aa3e586167a0777f9af639291051f7e2f800a437789ec89af072f7c29477"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x6464_y16603.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "d293a3ac0392bc3ff016b0c9d8ad4229599785162591d33442f371e7cb467622"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x8669_y15141.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "aece0f92cab4e323fa1770f0162b4296eb9ed4909aca44ca5544f3b542089b5b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x650_y12799.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "cf1394b0e3e9a3be5559fab148937da4e58074bf86e0cb167d2b04b5e5459c20"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x8715_y14051.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "cb86e93b4377a87503f7a5e454f191a0ee57934c5405d1ca8404d67d6d71b339"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x10809_y12615.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "815016fd9cc59cffe9efd69c2b11cce6501371e507ae7f1fae4e7ac2542bc614"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x9685_y6594.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "2daaf8c3aa035f18567026f0a91bd753d94b00bb9ab50be2b5986a843ad93045"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Ship.xml": {
+        "kind": "xml",
+        "bytes": 187420,
+        "sha256": "5e092471d0588fcc15c9f4858c7544c980736c18ada92569e059c67821f27764"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x9368_y13792.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "18b9f11eb64248b845c0ece07c724a134ce4da9fb48921356b8f22f7cb777225"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x19781_y13767.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "ca926ebf730896bce1026c8f0ea78b7ab5f8fcbe91e8368885a2ba303ba7ae41"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x8499_y12088.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "85386ba9c74d3ff3c7ed54ba50520f04ff4e0596176b6d310d1d30e7feb5b4d5"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x2272_y11791.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "1d918a25f13305c1009d5c2f02699ea9b7d9ed3df5e73219e3669cd19f7d2be0"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x8805_y14396.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "6bf9ec0b4b0e12ed60825cfe929149e5caa88cd108ea7ae1103fa2080417bf39"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x20441_y3312.tif": {
+        "kind": "tiff",
+        "bytes": 141665,
+        "sha256": "ea33ab59e72f87b43a4063698fd430102049d3073401792dbe258187bc79929e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x2213_y11714.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "3546f2b968f36ecb41d18219028df208900ef2ae9ec062b14f990dcf3ee9eef6"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x8796_y12043.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "6d832301f3bc68caac94f6f1b4f1329d926041a52307f3a020bef576a6ca8c23"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x2043_y4612.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "275e041bba61e30bfb32a01259c429df3d774a7ee58aeb16b8dc12c8e54e00e2"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x21628_y10399.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "004afc75056f9206a2a6049132b29384761242fe88682b90492b2b151f4a279a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x9351_y13307.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "6817df096d013a562515bff24f145a5236a5397e71018bd4d99d4ba6237f7e6b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x8787_y12310.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "5b273b6dc76206d089d1952cb2dfa87e1c3ad271dddf7f6d4a305cb94652f0ac"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9054_y11973.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "e8d38acff492091644234d9aba774845807b5978ff16d6b50f7722552fa5c31b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x8563_y12346.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "b5aa6090f81ede80e8d4864bc9f68be3f526832ab01950fd8f8fc2080d5cc884"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x6299_y10302.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "9ce5bcefcce43a0a725b92ed0f07bc8117187d020159d74dc0a464307a343694"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x10503_y11757.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "d89084775e05f915e65f98bf8efaf643625f0e30d8d6718220acb2b3da803fb1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x10424_y14347.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "5092ca99507be337043ffa1720418e31b5349e5320d39c25caa5305e755adb53"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x6608_y16655.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "ba646850525fffbf6997701a7630721439923bd59ec785aed170d938a091df4c"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x19953_y4648.tif": {
+        "kind": "tiff",
+        "bytes": 217953,
+        "sha256": "c727ca4a2da00bff394ed8f2e9c06233c15e95f60183ceb3d55ba7db6a2ac668"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44/Patch_Cal/Cargo_x10164_y14486.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "3dae1f0f68bff9f1bda6952660ddf278269f378628cf312d8d893c93c3ea01af"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x9154_y13948.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "f2742893347dc1b53668e4be454cf79d7410dfff2b4d318118c3ee8aae4eb40b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x6420_y14666.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "8c79a79e581133f15f11a1b70c28f5be2073eef06d783d19070fb924e82e3af9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x674_y12965.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "759e6c7cfaf48016bedf9ba44b63f61f66cdcbefd52e68ac42dab600adeffc4b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x21810_y10198.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "4f1349b77c2efd58d174a6be71f8ff8fc86cf1ae046cab9ab7cde65a9770be24"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x9331_y14069.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "d6a832a07b1e49f6cc964bf128fb2625779742d2c47286946f9d74922985b9c2"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x2932_y14729.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "8edf23d345c0eea1fb2a6a31bd6e978fac9918c4bd8672a8da977c259a45374b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD/Patch_Cal/Cargo_x9168_y14053.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "b8786e4a8f69b865f088e534ed9844f72d7a50835c129d2d018f3f5ec2ac790c"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x1453_y13967.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "bd26928850564a072af143b7b27b8bd63a590218542cd1880bda8aa81ee83337"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x5452_y14344.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "8c9503f0d70902be4ee1fcbe8b46d12e6db0265797ac2a4c53bf27a93351f1ef"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x20420_y2747.tif": {
+        "kind": "tiff",
+        "bytes": 117281,
+        "sha256": "0dbc022099140d56bd84604db469c60be22009345fcbb98defa309a24076310e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x8983_y13532.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "d5bee018dce0a9081c8eee797b379a24a94cfcf1ddf449bb7bf329af6a0288b0"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED/Patch_Cal/Cargo_x3259_y6809.tif": {
+        "kind": "tiff",
+        "bytes": 207521,
+        "sha256": "2c16c47bce87f7b635afe94d15587b7ca2e2d5bb51191484b742f96f7f27685a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x19592_y12565.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "04c6340a0e20ebd434c6e26b1d3b380807e18fc14aab3b143bd721e4480cefc0"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x2080_y11652.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "89a6bf3fed648162a8e22dac59b189b31c60ab7ed5d88272c34a559b2726da52"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x7820_y11453.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "c7561bc962db3ffaf5ba0ad1a507672dbbb989c4d566167ed3d83d8adc37df9e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x1122_y12884.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "17bb074b61c8ee3058fa3bc86969ea8ec8a258b2d9de9e2429e214f3262a9423"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x8292_y16086.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "e58ce5cf8e13462f123fd42520fbb6b23dc9bfcff022551db6bd6cb7ff333e8b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x1889_y9444.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "7411b0cd24a146e52cbce7976ca51b5f7f3d2588b6ff28662b081320da8f5f09"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x8303_y12213.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "adcf0953cd9f86a733817e5e3ffb311116a77c1c13117aa3af97941040325204"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x8598_y16236.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "8750f59824b5c0401a673d6a8bd93d0135c3a2086d28c2984231e5ffadcb95f1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x9081_y14003.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "373c679f8d784abc875962da4174ac90b372a93e4adc1aeb3713071aaa507773"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x10203_y12579.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "cc29415dfa8d53e8beba93b6de80630da52bd7beaebfbecf180c25e661b7843b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x716_y7081.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "ad3c2599deec20fd565381a08159d1f64e7c8d43c9b12e217eb3691c1648daae"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569/Patch_Cal/Cargo_x673_y6686.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "9c26540084423a4f7edc15cdf6c2c920170ceb5b585acfcdc97cf2c6886368bd"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569/Ship.xml": {
+        "kind": "xml",
+        "bytes": 114422,
+        "sha256": "4b9d19fdc46c05e0195fe92e0183f85aac7f289a71dd3d62b7c709479c12df62"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8/Patch_Cal/Cargo_x8399_y14454.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "874369192d8e5e964ef775de7c29a3d6fd407823a362e073939bf78ebb5e047d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x6078_y14470.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "8d14bdaf58f720d148fd2fe0dec46b05f428ad377a19d84b4c4b1e9b433a095c"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x8222_y10216.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "01c5e8b218796f26a1dc568de5025974d157936288ae94c288b1abd1b3ffc22b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x9099_y6818.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "0cc2d60120ee6d3fd2172a48ec8e41e324a07c2e9a8506b88ea3d9e188a599ce"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x5314_y10138.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "ddb1df6d2a60537d40fde7964f06f033a0239929ce4afd1d466053844b7799cc"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x9140_y13083.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "91223ef6ecf13903aa821a3592fde8902b241f296d2775ea0980506622196592"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25/Patch_Cal/Cargo_x5665_y10120.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "5803493f94f6adb2094fd889f77e4f220786f2a77e809856a3c741d02407cd69"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x20420_y6605.tif": {
+        "kind": "tiff",
+        "bytes": 109665,
+        "sha256": "6c2c7f4a552355c51f36c737323bb2a016b104214d7343007fb106a61aa093ba"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x418_y6842.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "e41cb2b8a79392c71ee127b04e7722139de6dd1fe98b3d73f70c087ba7cebd31"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x7376_y16522.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "496be67c33bafbf9fa3971d30c1898802faa18fd17c7f105b146b01902ac73d7"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x1099_y12617.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "ac6608a6583111196cb6488bc53cb7625179a6bc96820cfd0ce9ccc870ccda9d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x19259_y12944.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "5a5e06b79224f77602c54d811814e26eba2d887531c5a3c5eab321c83ca1f3c5"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x5474_y15922.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "10b49d209c25041f2347611d867eb993b30399b734d4882a3ab617e27d344d55"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x4096_y4818.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "5ca3bf7d006e1a982038fa10e7b86a77e219643ac45d26fbc5fdd1a048140607"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x10805_y11715.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "d4bf555003f285a27309469378a3714a2ee90e2863385ed2a8299e4a34cd874a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x6261_y11850.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "bbb5a1a03eb2bf161849889d4a0fa9ecd0575147f01cf09127387f5982e70a77"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x10190_y13764.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "61295011656c2162f17049ded0d3e89948b6e568f208f5c5f95538452ee205bb"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x2134_y9502.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "855212260a2abc8d205ce2439fcf968dfb816093584252ff7754c821ecad67d4"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x7700_y15330.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "b88328d9c94ba5b88240314f7494b2672838ae3f845673291b708be5bd6cdb30"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x4635_y13723.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "47d8f8fde413651266d69a51f46261186c0d3e72a1371cbe8c8ce6474290c1f1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x698_y12437.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "6a904d3c4ed5e6c3e3d0b28f66ba25651d85e1baccb443d6e99a090ac5be65a6"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x6147_y16493.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "bb366c1d7381e23def0b9f8e9b6e12909e8c52a88bad45b7866363f97d07a6c9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9509_y11730.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "a36d18bcf6514d421810928ce44ebc537f50e12074ab2ecb7c986471d9dd9681"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x5704_y12139.tif": {
+        "kind": "tiff",
+        "bytes": 125153,
+        "sha256": "713e44105ed1d963b7c54995433000a04a5469b94619ff77f33cf8467f109db8"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED/Patch_Cal/Other Type_x296_y6831.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "ca192ee6beef22c677ccb95ecdaf22547417df722ac88d3345fa888d24e1836a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x6608_y14441.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "fcd982c80f85d9dd2532cf5bacd4e469005ec345ffce50b974c77436473d9d64"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x2020_y9806.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "63277c2d0e0b9e17ad939a514b05ab6b90cf860ef5350ae5e93006db9758ab42"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1/Patch_Cal/Cargo_x1488_y9697.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "2cb59d597dc96cca6b5219a159622024f7ab6b92ae557086134f286d0a88c99a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x5195_y13830.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "fec3a5ba6db4aa9524881922add353d7985b78acac44a9b7fda92d6cfb7375d7"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44/Patch_Cal/Cargo_x5717_y13893.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "8af3baa3757cf03707119991a2eb84b73905dfd3aca397b5b7fa4cdedb63ff79"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x922_y12848.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "25941cb5a98c71eae75ba4238b20f0e044566160e09f44b7964c1d13890a5c63"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x20206_y4335.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "9d6337146487782d66670cfe29f34b0578ff834e1a426724f2a19530c9e49e4f"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x813_y15315.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "07a1f62d2243449bc1b89ed47d2730048257f00ca06cb1cc389b4319140c639d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x4884_y9836.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "7135a49898c85013d909ea56bc557cce41de5e668ce2edd4d065aeedb211e00d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x7201_y16589.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "3f49838ec960728d27737462be3d6530787238e16cfaeb1f95cd4cb3ee7f66d9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x8723_y14999.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2a5b7aecc0574964b15096570cd0fb011cc3cefb5b6606e2f4eee7f6e5767684"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x9685_y7467.tif": {
+        "kind": "tiff",
+        "bytes": 117281,
+        "sha256": "b04fbe31acdebdf0769ec176d0fe2f355e8c9eeff198fb69b360ad62f045b6ce"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1/Patch_Cal/Cargo_x10303_y11943.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "1a455267d0c4d7563de3e27c260fd47b86e4dd23a7f7319b6f59bb26b5dbadea"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x2562_y11694.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "96ea081a777196ec3c9708002c847aedc3717a5e0c110061afb6acc0434de7ea"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x20624_y3516.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "8afaacd94ca86e6010d495ddc54cb5cdf2b3a95ed9a326942777be44fd61dd9a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150916T221233_20150916T221258_007746_00AC44_BA63/Patch_Cal/Cargo_x8920_y10502.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "2236b288be8e6355308b2adaf534e7c1fbb63e8755d6c16549b4a32455e8d42e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150916T221233_20150916T221258_007746_00AC44_BA63/Ship.xml": {
+        "kind": "xml",
+        "bytes": 235440,
+        "sha256": "bdcbb72e94288ea7a56969040788e4e07bc1e4a61f3ca49a6604359de04e844d"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x8938_y15057.tif": {
+        "kind": "tiff",
+        "bytes": 81761,
+        "sha256": "d7758e94c5dc0e59e00604928dda82f2e95d82c551f9ed80ed754d4f5ce74eb6"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x9108_y14889.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "57b8f103d179cfc8f1722ecd23b129b2756951b73342b8e4bf2d7d564d80b4cb"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F/Patch_Cal/Cargo_x9597_y14729.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "3efa215f6345ec8256f18a1149c958056446d6d40d1e1c59333a35b49ea0fbf1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x1542_y7623.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "b29ebc9dd7e77fa57ed6df56767cea45d869965f93892451ee28f5502474b028"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA/Patch_Cal/Cargo_x880_y13904.tif": {
+        "kind": "tiff",
+        "bytes": 133281,
+        "sha256": "e438c4b54fba4e0b754df157b49b79077b65757e31551d3c9586c3f2e8650e0b"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED/Patch_Cal/Cargo_x4938_y9713.tif": {
+        "kind": "tiff",
+        "bytes": 88353,
+        "sha256": "a35dd1fddb97f1ebb6142d43d75d704476dc31780d6bc3d3327d4d857a3dbcb0"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x6835_y16068.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "b675eb10553dc4cba4a4f25a703acf9b58857a428ced4e51d956c87dce17e4ea"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x6986_y15979.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "5b7b3f21482bc76b77fcb8775742fedb259e243139eddd693ca0273cd5876103"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD/Patch_Cal/Cargo_x5146_y14041.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "5433fb2edfdf9c935c092cf4fc077476409781ce8f16d5b231f73de79e82d4d2"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3/Patch_Cal/Cargo_x8659_y10507.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "a0c3cc3d3ea9d11b830512390d8fcbdb23c7d0a9362782d9850e832af3929bed"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A/Patch_Cal/Cargo_x2021_y10049.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "b0d9ff9d976ceb8a2ecae80161638233e1398cc28adfe625cb68ce72280e013e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x1486_y9546.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "ecf95639dec578decece677aaa899311e8862e1d6811cfc8eb7bc0d1b3b5e397"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x612_y12625.tif": {
+        "kind": "tiff",
+        "bytes": 69345,
+        "sha256": "c5ea4b4dfffc041e425887d652e238a89e51d289f367db86c7d34567166f8905"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9939_y11646.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "fa80ebf769911fd929b332735394b287a6e7f2dd4ca62a05e70af5f86b1f716e"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x9074_y12239.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "5ac832f3380c50edf8b982cbbf6a4043aeac63a9f667a2a54c54ab878eb9cbd9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2/Patch_Cal/Cargo_x9267_y14320.tif": {
+        "kind": "tiff",
+        "bytes": 42785,
+        "sha256": "b9130ff3eee0c8a2ea5a4d52a1d656d8617f3e9bba3d377e1ee6f4745d1b68c5"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054/Patch_Cal/Cargo_x7130_y16381.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "3d7104a1e522570b819c16fbc2c527ec8e626bff74177d5f5f83b7ff9498fcfd"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2/Patch_Cal/Cargo_x2229_y11787.tif": {
+        "kind": "tiff",
+        "bytes": 75425,
+        "sha256": "1d8574a520e3a2752e3c6e89077083760c32d8dc851c87c06f03589e15215072"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x18594_y6173.tif": {
+        "kind": "tiff",
+        "bytes": 47585,
+        "sha256": "e8b68ee6deb499ef9863b20307b03e09415a16a514b75e9fa4a71b01d7d0219f"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x24232_y13202.tif": {
+        "kind": "tiff",
+        "bytes": 102305,
+        "sha256": "aef87c8a1c600a1e52a5ff7f929b10af60c72fffdf2144bb667b37653c63077a"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929/Patch_Cal/Cargo_x872_y10537.tif": {
+        "kind": "tiff",
+        "bytes": 95201,
+        "sha256": "c5ce1084bbbf2e3566e1169c4b0c2de1aae881756ce8488159fcdc8c3f6da3e1"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44/Patch_Cal/Cargo_x1780_y13352.tif": {
+        "kind": "tiff",
+        "bytes": 57953,
+        "sha256": "e9e595598b8f986afb25bf0c2b2f8417b2ad149396c78a93a5e0180fd94d3ef9"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569/Patch_Cal/Cargo_x1807_y5957.tif": {
+        "kind": "tiff",
+        "bytes": 52641,
+        "sha256": "c1c6b0564754f1d0c0bd4ddd9dcd2182b01cd724ca023d3c2d99eee474081b82"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5/Patch_Cal/Cargo_x3826_y5848.tif": {
+        "kind": "tiff",
+        "bytes": 63521,
+        "sha256": "9a9bd35f405efb44a28660cedf95f00c457268c9e09c03416bf7c75c1ee29cc3"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C/Patch_Cal/Cargo_x19217_y4517.tif": {
+        "kind": "tiff",
+        "bytes": 141665,
+        "sha256": "9889db4b1a10389fcfb6004fbc4dcfba3a9477a7d19e7bc049b493eb3c7ef2de"
+      },
+      "OpenSARShip/S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5/Patch_Cal/Cargo_x510_y12605.tif": {
+        "kind": "tiff",
+        "bytes": 150305,
+        "sha256": "d3d77b2470e97b3931b3c50278babbb19d6c32cdbb43392623a0263b402f01c3"
+      }
+    },
+    "input_files_sha256": "8b990854fb671ec88f1d11d4458c672bf56b7e3c790a6cbdc6117ccac64cb7e4",
+    "ordered_identifiers": [
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED\\Patch_Cal\\Cargo_x3988_y5699.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x14753_y14037.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x9387_y13688.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x893_y12763.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x1006_y13027.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x5521_y14000.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x5187_y13801.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x8667_y14216.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x9876_y14823.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x10913_y14681.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x10565_y12067.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x1865_y11553.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x1677_y11618.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x10996_y14603.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x562_y8960.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x404_y7115.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x8765_y12545.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x2503_y11378.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x8921_y14424.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x1626_y9512.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9200_y12312.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x8802_y14381.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x2895_y13750.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x1759_y8386.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x1818_y11224.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x6354_y13780.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x8958_y15214.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x10405_y13802.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x3834_y6145.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x10548_y12667.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x991_y12225.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x9026_y14216.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x7133_y16452.tif",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44\\Patch_Cal\\Cargo_x9639_y13563.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x618_y7092.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9473_y12314.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x11847_y14060.tif",
+      "S1A_IW_GRDH_1SDV_20161018T095407_20161018T095432_013543_015ACD_AB15\\Patch_Cal\\Cargo_x16169_y10865.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x1245_y12712.tif",
+      "S1A_IW_GRDH_1SDV_20150823T221233_20150823T221258_007396_00A2CA_54D0\\Patch_Cal\\Cargo_x9747_y10282.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x18182_y11682.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x5885_y12175.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x9003_y12522.tif",
+      "S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD\\Patch_Cal\\Cargo_x5752_y13864.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x4524_y7295.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x8590_y15855.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x9521_y14762.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x4566_y14216.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x6543_y14563.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x9998_y14036.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x1803_y11393.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x13421_y14742.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x6464_y16603.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x8669_y15141.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x650_y12799.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x8715_y14051.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x10809_y12615.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x9685_y6594.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x9368_y13792.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x19781_y13767.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x8499_y12088.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x2272_y11791.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x8805_y14396.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x20441_y3312.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x2213_y11714.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x8796_y12043.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x2043_y4612.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x21628_y10399.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x9351_y13307.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x8787_y12310.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9054_y11973.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x8563_y12346.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x6299_y10302.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x10503_y11757.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x10424_y14347.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x6608_y16655.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x19953_y4648.tif",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44\\Patch_Cal\\Cargo_x10164_y14486.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x9154_y13948.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x6420_y14666.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x674_y12965.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x21810_y10198.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x9331_y14069.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x2932_y14729.tif",
+      "S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD\\Patch_Cal\\Cargo_x9168_y14053.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x1453_y13967.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x5452_y14344.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x20420_y2747.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x8983_y13532.tif",
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED\\Patch_Cal\\Cargo_x3259_y6809.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x19592_y12565.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x2080_y11652.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x7820_y11453.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x1122_y12884.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x8292_y16086.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x1889_y9444.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x8303_y12213.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x8598_y16236.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x9081_y14003.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x10203_y12579.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x716_y7081.tif",
+      "S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569\\Patch_Cal\\Cargo_x673_y6686.tif",
+      "S1A_IW_GRDH_1SDV_20160302T221225_20160302T221250_010196_00F0D2_D0C8\\Patch_Cal\\Cargo_x8399_y14454.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x6078_y14470.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x8222_y10216.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x9099_y6818.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x5314_y10138.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x9140_y13083.tif",
+      "S1A_IW_GRDH_1SDV_20151010T221234_20151010T221259_008096_00B5A1_5C25\\Patch_Cal\\Cargo_x5665_y10120.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x20420_y6605.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x418_y6842.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x7376_y16522.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x1099_y12617.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x19259_y12944.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x5474_y15922.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x4096_y4818.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x10805_y11715.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x6261_y11850.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x10190_y13764.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x2134_y9502.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x7700_y15330.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x4635_y13723.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x698_y12437.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x6147_y16493.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9509_y11730.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x5704_y12139.tif",
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED\\Patch_Cal\\Other Type_x296_y6831.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x6608_y14441.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x2020_y9806.tif",
+      "S1A_IW_GRDH_1SDV_20160606T221232_20160606T221257_011596_011B8A_E6B1\\Patch_Cal\\Cargo_x1488_y9697.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x5195_y13830.tif",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44\\Patch_Cal\\Cargo_x5717_y13893.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x922_y12848.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x20206_y4335.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x813_y15315.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x4884_y9836.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x7201_y16589.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x8723_y14999.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x9685_y7467.tif",
+      "S1A_IW_GRDH_1SDV_20160630T221233_20160630T221258_011946_012696_1AA1\\Patch_Cal\\Cargo_x10303_y11943.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x2562_y11694.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x20624_y3516.tif",
+      "S1A_IW_GRDH_1SDV_20150916T221233_20150916T221258_007746_00AC44_BA63\\Patch_Cal\\Cargo_x8920_y10502.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x8938_y15057.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x9108_y14889.tif",
+      "S1A_IW_GRDH_1SDV_20160126T221225_20160126T221250_009671_00E1AF_228F\\Patch_Cal\\Cargo_x9597_y14729.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x1542_y7623.tif",
+      "S1A_IW_GRDH_1SDV_20160102T221226_20160102T221251_009321_00D788_F5BA\\Patch_Cal\\Cargo_x880_y13904.tif",
+      "S1A_IW_GRDH_1SDV_20160523T102501_20160523T102530_011385_0114CC_4FED\\Patch_Cal\\Cargo_x4938_y9713.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x6835_y16068.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x6986_y15979.tif",
+      "S1A_IW_GRDH_1SDV_20160407T221226_20160407T221251_010721_00FFEA_ADBD\\Patch_Cal\\Cargo_x5146_y14041.tif",
+      "S1A_IW_GRDH_1SDV_20150928T221239_20150928T221304_007921_00B100_32A3\\Patch_Cal\\Cargo_x8659_y10507.tif",
+      "S1A_IW_GRDH_1SDV_20160513T221231_20160513T221256_011246_011040_617A\\Patch_Cal\\Cargo_x2021_y10049.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x1486_y9546.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x612_y12625.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9939_y11646.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x9074_y12239.tif",
+      "S1A_IW_GRDH_1SDV_20160419T221227_20160419T221252_010896_01052F_69E2\\Patch_Cal\\Cargo_x9267_y14320.tif",
+      "S1A_IW_GRDH_1SDV_20160525T221231_20160525T221256_011421_0115FD_6054\\Patch_Cal\\Cargo_x7130_y16381.tif",
+      "S1A_IW_GRDH_1SDV_20160114T221226_20160114T221251_009496_00DC88_46B2\\Patch_Cal\\Cargo_x2229_y11787.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x18594_y6173.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x24232_y13202.tif",
+      "S1A_IW_GRDH_1SDV_20160817T221236_20160817T221301_012646_013D9A_4929\\Patch_Cal\\Cargo_x872_y10537.tif",
+      "S1A_IW_GRDH_1SDV_20160326T221226_20160326T221251_010546_00FAC9_4D44\\Patch_Cal\\Cargo_x1780_y13352.tif",
+      "S1A_IW_GRDH_1SDV_20160712T221240_20160712T221305_012121_012C5B_8569\\Patch_Cal\\Cargo_x1807_y5957.tif",
+      "S1A_IW_GRDH_1SDV_20160405T102459_20160405T102528_010685_00FED5_97D5\\Patch_Cal\\Cargo_x3826_y5848.tif",
+      "S1A_IW_GRDH_1SDV_20160328T095421_20160328T095446_010568_00FB64_215C\\Patch_Cal\\Cargo_x19217_y4517.tif",
+      "S1A_IW_GRDH_1SDV_20160219T221225_20160219T221250_010021_00EBE1_C9D5\\Patch_Cal\\Cargo_x510_y12605.tif"
+    ],
+    "ordered_labels": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      2,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      2,
+      1,
+      2,
+      1,
+      2,
+      2,
+      1
+    ],
+    "tiff_count": 169,
+    "xml_count": 22
+  },
+  "evaluator": {
+    "git": {
+      "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+      "dirty": false
+    },
+    "source_lf_sha256": {
+      "scripts/dgx_run.sh": "9ddb66764ac40dc187f39a0d9d1641feff30188593bf04f69e392d9d1cb36166",
+      "src/sar_classification/_campaign_artifacts.py": "f6eee5c2d03616d31e62f7f7173cc6e03f33cfd6def849f79bf6a9bc4227c1f8",
+      "src/sar_classification/_campaign_inputs.py": "5320af311514ad908556dd5df9a460ba02e93cf94bfb8f99b3b0cbec63dc2039",
+      "src/sar_classification/_campaign_lock.py": "7f88a4563484561eca1929f6f318f63208292905f04ce30062647ece077303a5",
+      "src/sar_classification/_final_evaluation_evidence.py": "0bbed82b91b3674249ffa7d3be243622463493ab02f53fc4cf0e9d3dc1ae92fb",
+      "src/sar_classification/_final_evaluation_registry.py": "f50a5ec6a004ec6f0bd16841b5ebc1c3bca3e3027337e4f9a5d55d1c7f1ef723",
+      "src/sar_classification/_final_fitting_completion_schema.py": "11d95c839fa71a900c420f015c11a038545346978113cd9e5eee00e49367792c",
+      "src/sar_classification/analysis/_portable_campaign.py": "9534a575a102e1ef07f5cac806773ac6b722803cb3325022f33200bc5c9ae9e8",
+      "src/sar_classification/analysis/ablation_provenance.py": "319cf7f938ad1229a34da9529809ea6819f882be587abb59e0829958eef964cc",
+      "src/sar_classification/analysis/corrected_campaign.py": "e88daef856e4cc0df777e7ae4694842f31885ff47da691f338f00381d32b0af6",
+      "src/sar_classification/analysis/final_fitting.py": "ca31820602709ea30143345a40daa6f4fb4370ee958efb131d38557bd1e8449e",
+      "src/sar_classification/analysis/final_fitting_evaluation.py": "2671dd6acc58f6a41ccef7d833599ff4a5f24772554fdd22fbab9177fb264725",
+      "src/sar_classification/analysis/final_fitting_spec.py": "c6106f3a59e8ff01b2c0d7d01defdc64685f45d84dab75db24ebc8b541c9e5f3",
+      "src/sar_classification/analysis/final_fitting_validation.py": "b603469ffeb64883bb5a102939842ee58d22bf8ed2770a44f96f9a622414ce32",
+      "src/sar_classification/analysis/fixed_budget_campaign.py": "c43059fdb02b2f9b36fc100c0c6c2aa96c618f35c09ec62564d324637694fdf6",
+      "src/sar_classification/analysis/model_selection.py": "f64b2985720cb8302bdb5a74b4bec035562b14d8b4b6767297901394f625bb34",
+      "src/sar_classification/analysis/model_selection_artifacts.py": "2731c1837d367c57a8cb82a054b3b8a20307d7e6f3bd663bf7a0b8701b2b634c",
+      "src/sar_classification/campaign.py": "cb5fc23e9d5e5f843277e3090fa56dbabf7568f6d5b738ad15dde6f33b38c3d1",
+      "src/sar_classification/campaign_corrected.py": "764ab673c24d24556db3cd08844f6fac6f7b791dee3e6a3d3843569e9abeb96e",
+      "src/sar_classification/campaign_fixed_budget.py": "ea58c1db395b1c74836a1fd51d0d207f16a4f60ce18d0d868aabdca2ea4013cc",
+      "src/sar_classification/data/dataset.py": "6b12912f4efb1f81a777de13fa0213f5fea8cc83003790b743a107eafc4e6e11",
+      "src/sar_classification/data/manifests.py": "d9330ae910134d2677cf1ed0b4e5caa796160a63473a3f2b68068cae9bd9bced",
+      "src/sar_classification/data/opensarship.py": "a8b5ac0105b0e5ca8a8dd20bf7cf1d471dab6bc95c026b3586ac621d7a144416",
+      "src/sar_classification/data/preprocessing.py": "4538556cc70f79e80e6e17632157c982508ab58d4f404f981cb49af9439beb2c",
+      "src/sar_classification/final_fitting_completion.py": "1ace9e1472b06318685b4afb147372a1f917e36822169d2989d089a7d62f2934",
+      "src/sar_classification/final_fitting_evaluation.py": "ce72419adf60f55186e01d396127d93b006bb307b273422459bda2dce8fa34bc",
+      "src/sar_classification/models/__init__.py": "4e1784aed6a80a29c294c02986acd962bf119ea9f811c7ff84cf05b0194161eb",
+      "src/sar_classification/models/cnn.py": "9bf92578e610d1660c66c687f7f25fd26595e5aaff4e1dc76e2c67dd70a531c6",
+      "src/sar_classification/models/cnn_lstm.py": "87039597e11fb4241f25f4ea1589f7d9f359e218bcd786322debb9e1aed7d478",
+      "src/sar_classification/training/__init__.py": "3daf2c34651f47470d03bd60fe1137f939a838107c144d1a623ed79b5ad7450d",
+      "src/sar_classification/training/checkpoint.py": "9663ceb8673d59a3618c39b2a5891121ff30b39cf146c45a43c30486319f120c",
+      "src/sar_classification/training/checkpoint_resolution.py": "dd642b59eabe84628175506c56add87b699399e70d2387d9e049f30711f1cad5",
+      "src/sar_classification/training/config.py": "2bb41e20c42d8a0b8144343e936143a72db35f58f22f6e7167baff7cec703855",
+      "src/sar_classification/training/control.py": "a65344d4504660425762c28a8646becfca14b488b4b2922c8671cad1e75379d1",
+      "src/sar_classification/training/corrected_artifacts.py": "2a244e049e3d37d38ec6be37788efacd69f6a51aa22ae46cf57c748dc67a5416",
+      "src/sar_classification/training/corrected_experiment.py": "ca5b3a689504f511f99729df7f5731e84dd60ada3975bdd04ae57aa5c3b47bd7",
+      "src/sar_classification/training/corrected_history.py": "81f1eba6f73eb03de6d46fbae4f18decacfecaa85370b70832963e2d28bffa12",
+      "src/sar_classification/training/corrected_validation.py": "041d1c6981e34dc84cea82ac798fe39a02d1c6ab55a08390180d0c94f8416bc6",
+      "src/sar_classification/training/engine.py": "abc996167c019861304994a869736e4c3f42f73ca466304523de8663d20aa5a4",
+      "src/sar_classification/training/evaluation_artifacts.py": "164b2612f84fe74a37ad8f6b0700c9df8647a857de7a82b43717b640d5531d4a",
+      "src/sar_classification/training/fixed_budget_artifacts.py": "51ea93fb3f465f53ea21e496834051e0f94d96592b479c772230845ca549bb8a",
+      "src/sar_classification/training/fixed_budget_config.py": "b115913e327d09f0ec4d8e8e04b5b51c652d68b5c6421beadf4c07ecf6e24395",
+      "src/sar_classification/training/fixed_budget_evaluation.py": "500d63ae28edc0effa0ff71cb128b28564e0748bb706f585f0e537f82db5c7f8",
+      "src/sar_classification/training/fixed_budget_history.py": "e60e20c331598147a9af90924f8c44cb0113ebcb16dcd7f5631e9e55d790347e",
+      "src/sar_classification/training/losses.py": "93a05857336930c20a5ca03eae796c53f866e3d8ed3247690657a3319f90aa99",
+      "src/sar_classification/training/metrics.py": "20a559cee00692185c7349bfafc0c5d6887471c4e1403b60ef2913c4a5a266b5",
+      "src/sar_classification/training/precision.py": "b646e96cbfd1d7e009eef226f52177face6b77782203e05fbb3ef3b34c580dc0",
+      "src/sar_classification/training/runtime.py": "5f1e1b85047b0a6212014811ecbdbaaa9f9c138065614f35b19249c1025e256e",
+      "src/sar_classification/training/runtime_records.py": "93eb8c683266f6c37819ee3a7b3af5f9256adb0954bf8208210e72fed446aec9"
+    },
+    "python_executable": "/usr/bin/python",
+    "runtime": {
+      "python": "3.12.3",
+      "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+      "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+      "torchvision": "0.20.0a0",
+      "numpy": "1.26.4",
+      "device": "cuda:0",
+      "device_name": "NVIDIA GB10",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 90700,
+      "dtype": "torch.float32",
+      "amp": false,
+      "tf32": false,
+      "compiled": false,
+      "deterministic_algorithms": true,
+      "cudnn_benchmark": false,
+      "cudnn_deterministic": true,
+      "cublas_workspace_config": ":4096:8",
+      "cpu_threads": 2,
+      "git": {
+        "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+        "dirty": false
+      },
+      "requested_device": "cuda:0",
+      "requested_dtype": "float32",
+      "actual_dtype": "float32",
+      "requested_deterministic": true,
+      "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+      "imageio": "2.37.0",
+      "tifffile": "2024.5.22"
+    }
+  },
+  "published_at": "2026-12-02T21:02:16.530683+00:00",
+  "authorization_sha256": "25c5debff29f6e307959240ec5d7e5ef038d379a5ade751cf118f5568cc17b7d"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "study_canonical_sha256": "4b4003a93fc199b2e75579a60f884965a736781e7d3c2a254a742eebb62f791c",
+  "fitting_revision": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+  "original_input_roots": {
+    "dataset_root": "/bundle/OpenSARShip",
+    "archive_root": "/bundle/historical_archive"
+  },
+  "entire_train_ordered_identifier_labels_sha256": "c562d32a6865b687a3008647727bfb34a9aec85adb063adda5b7f9bfc8d1d8b0",
+  "configuration_paths": {
+    "A:C2": {
+      "campaign": "configs/opensarship_final_fitting_a_c2_campaign.json",
+      "single_run": "configs/opensarship_final_fitting_a_c2.json"
+    },
+    "A:L0": {
+      "campaign": "configs/opensarship_final_fitting_a_l0_campaign.json",
+      "single_run": "configs/opensarship_final_fitting_a_l0.json"
+    },
+    "B:C2": {
+      "campaign": "configs/opensarship_final_fitting_b_c2_campaign.json",
+      "single_run": "configs/opensarship_final_fitting_b_c2.json"
+    },
+    "B:L0": {
+      "campaign": "configs/opensarship_final_fitting_b_l0_campaign.json",
+      "single_run": "configs/opensarship_final_fitting_b_l0.json"
+    }
+  }
+}

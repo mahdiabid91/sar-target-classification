@@ -114,8 +114,37 @@ differences are in percentage points.*
 parameters.*
 
 These scores come from the architecture-selection validation set.
-Corrected final fitting and independent test evaluation are pending.
 [Detailed results](docs/opensarship_model_selection_results.md) · [Frozen final selection](docs/results/opensarship_model_selection/confirmation/final_selection.json) · [Offline analysis CLI](docs/opensarship_model_selection.md#offline-publication-replay)
+
+## Authorized OpenSARShip final-fitting study
+
+The frozen study applied two strategies to C2 (TraditionalCNN) and L0
+(HybridCNNLSTM), with five matched seeds per configuration. Strategy A fit
+on 538 images and selected the checkpoint by cross-entropy (CE) on 135
+validation images. Strategy B fit on the combined 673 images for 14 epochs
+and used the terminal checkpoint. All 20 fits were scored on the same
+historical test partition of 169 images.
+
+| Configuration | Mean accuracy | Mean macro-F1 | Mean balanced accuracy | Mean test CE |
+| --- | ---: | ---: | ---: | ---: |
+| C2-A | 70.296% | 54.918% | 56.689% | 0.781914 |
+| C2-B | 69.704% | 48.654% | 49.150% | 0.801342 |
+| L0-A | 70.178% | 58.015% | 57.804% | 0.752314 |
+| L0-B | 71.716% | 51.571% | 52.671% | 0.735503 |
+
+With Strategy B, L0 gained 1.54 percentage points in mean accuracy while
+losing macro-F1 and balanced accuracy at every seed. Both architectures
+predicted the majority class more often and showed lower mean Cargo recall.
+These are descriptive comparisons on the historical partition.
+
+![Matched-seed changes in test accuracy, macro-F1, balanced accuracy and cross-entropy](docs/results/opensarship_final_fitting/figures/matched_test_differences.svg)
+
+*Each marker shows Strategy B minus Strategy A for the same seed and architecture.*
+
+Mean total fitting duration fell by about 53% under Strategy B. Across the
+study, 6,497 of the 9,047 total optimizer updates produced the scored
+checkpoints. The rest were Strategy A updates after checkpoint selection.
+[Frozen protocol](docs/opensarship_final_fitting_protocol.md) · [Detailed results](docs/opensarship_final_fitting_results.md) · [Reproducibility instructions](docs/opensarship_final_fitting_results.md#reproducibility) · [Machine-readable results](docs/results/opensarship_final_fitting/)
 
 ## Reproducibility
 

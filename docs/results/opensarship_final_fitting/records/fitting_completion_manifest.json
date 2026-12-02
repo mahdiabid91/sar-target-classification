@@ -1,0 +1,1426 @@
+{
+  "schema_version": 1,
+  "record_type": "fitting_completion_manifest",
+  "status": "fitting_complete",
+  "fitting_identity": {
+    "protocol_id": "opensarship-8.6.7-v1",
+    "study": {
+      "id": "opensarship-final-fitting",
+      "raw_lf_sha256": "44e5b1ca9dfc47af2639c693525798b16d0d03cd22489573adb93a86041ee228",
+      "canonical_sha256": "4b4003a93fc199b2e75579a60f884965a736781e7d3c2a254a742eebb62f791c",
+      "sources": {
+        "revision": "d82d60bea1d699b441f1597c9378b2449d1b72d5",
+        "final_selection": {
+          "path": "docs/results/opensarship_model_selection/confirmation/final_selection.json",
+          "raw_sha256": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a",
+          "canonical_sha256": "43228a4bb9cc916bb9773622e365c9491747c4a866008805b29df43d2a26c5a5"
+        },
+        "promotion_manifest": {
+          "path": "docs/results/opensarship_model_selection/screening/promotion_manifest.json",
+          "raw_sha256": "08afd100eae9ec2bcfcbcc55b3e27fa00b95b13ae000d54f2b3e4e7fef42e364",
+          "manifest_sha256": "e16e5af846c6fa37ab7b5d05cc7b2204e920ee68ab11574055f56cf3c4ec193f"
+        }
+      }
+    },
+    "preflight": {
+      "schema_version": 1,
+      "study_canonical_sha256": "4b4003a93fc199b2e75579a60f884965a736781e7d3c2a254a742eebb62f791c",
+      "fitting_revision": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+      "original_input_roots": {
+        "dataset_root": "/bundle/OpenSARShip",
+        "archive_root": "/bundle/historical_archive"
+      },
+      "entire_train_ordered_identifier_labels_sha256": "c562d32a6865b687a3008647727bfb34a9aec85adb063adda5b7f9bfc8d1d8b0",
+      "configuration_paths": {
+        "A:C2": {
+          "campaign": "configs/opensarship_final_fitting_a_c2_campaign.json",
+          "single_run": "configs/opensarship_final_fitting_a_c2.json"
+        },
+        "A:L0": {
+          "campaign": "configs/opensarship_final_fitting_a_l0_campaign.json",
+          "single_run": "configs/opensarship_final_fitting_a_l0.json"
+        },
+        "B:C2": {
+          "campaign": "configs/opensarship_final_fitting_b_c2_campaign.json",
+          "single_run": "configs/opensarship_final_fitting_b_c2.json"
+        },
+        "B:L0": {
+          "campaign": "configs/opensarship_final_fitting_b_l0_campaign.json",
+          "single_run": "configs/opensarship_final_fitting_b_l0.json"
+        }
+      }
+    },
+    "preflight_sha256": "5e5fa2e20b3b208b372292a5b56d8dd50e65a2428211d9d9d3fcfc3b06a88c08",
+    "fitting_git": {
+      "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+      "dirty": false
+    },
+    "runtime": {
+      "python": "3.12.3",
+      "os": "Linux-6.14.0-1015-nvidia-aarch64-with-glibc2.39",
+      "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+      "torchvision": "0.20.0a0",
+      "numpy": "1.26.4",
+      "device": "cuda:0",
+      "device_name": "NVIDIA GB10",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 90700,
+      "dtype": "torch.float32",
+      "amp": false,
+      "tf32": false,
+      "compiled": false,
+      "deterministic_algorithms": true,
+      "cudnn_benchmark": false,
+      "cudnn_deterministic": true,
+      "cublas_workspace_config": ":4096:8",
+      "cpu_threads": 2,
+      "git": {
+        "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+        "dirty": false
+      },
+      "requested_device": "cuda:0",
+      "requested_dtype": "float32",
+      "actual_dtype": "float32",
+      "requested_deterministic": true,
+      "docker_image_id": "sha256:1a52013c9ce31187c4025fdcdbb22bc2cd4d8e995710250c93f6ca598fea8a77",
+      "imageio": "2.37.0",
+      "tifffile": "2024.5.22"
+    },
+    "bundle": {
+      "inventory_sha256": "3accd224e9251b5663e0031227de9906b4562f68dffe93a8e0aae13c54bb2dd4",
+      "class_order": [
+        "Cargo",
+        "Bulk Carrier",
+        "Container Ship"
+      ],
+      "partitions": {
+        "fitting": {
+          "partition": "train",
+          "samples": 538,
+          "ordered_identifiers_sha256": "2ed5ee0e060be7c021c2b48832a720abf93c3a70e8e2fedd81cd6c2d3b9dd848",
+          "ordered_identifier_labels_sha256": "23671a7df87ad1b100f5be50f48ff58c8592ec996d2ee24895dd866c01504fde",
+          "class_counts": [
+            99,
+            335,
+            104
+          ]
+        },
+        "validation": {
+          "partition": "validation",
+          "samples": 135,
+          "ordered_identifiers_sha256": "c10e953382fe31922363f20c10c43d24c55cbb010969dab308da8ea14573a02b",
+          "ordered_identifier_labels_sha256": "068d5fbe7a7e2598176bcc8ffbff6ced43e37e727b3ac72fef21a0e91b5a6f85",
+          "class_counts": [
+            25,
+            84,
+            26
+          ]
+        },
+        "entire_train": {
+          "partition": "entire_train",
+          "samples": 673,
+          "class_counts": [
+            124,
+            419,
+            130
+          ],
+          "ordered_identifiers_sha256": "e401151210ec03ddb8dba42332cdc8769592502246ca6e4b2214b4c5919c5789",
+          "ordered_identifier_labels_sha256": "c562d32a6865b687a3008647727bfb34a9aec85adb063adda5b7f9bfc8d1d8b0"
+        }
+      }
+    },
+    "matrix": [
+      {
+        "strategy": "A",
+        "candidate_id": "C2",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "A",
+        "candidate_id": "L0",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "C2",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "L0",
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61
+        ]
+      }
+    ],
+    "campaigns": [
+      {
+        "strategy": "A",
+        "candidate_id": "C2",
+        "name": "a-c2",
+        "original_directory": "/output/opensarship-final-fitting/a-c2",
+        "specification_sha256": "47f375c95340aa3b52276eaf330b50754cee272e256c7c7cfef1ad3c1e119183",
+        "status_sha256": "20648ecacbc247a36877f3b0178e18950072d73c4fdc458e68856534baae9d98",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_final_fitting_a_c2_campaign.json",
+            "git_blob_sha256": "4651524a2ff8dd55f4f0add6c3c99a4c7a9c14769ebea568492249c5f7fd9db7",
+            "recorded_sha256": "4651524a2ff8dd55f4f0add6c3c99a4c7a9c14769ebea568492249c5f7fd9db7",
+            "verified_byte_representation": "raw_git_blob"
+          },
+          "single_run": {
+            "path": "configs/opensarship_final_fitting_a_c2.json",
+            "git_blob_sha256": "e3587129f2d4730a05809c8846c5960593308f1d00a08352de022727c331a89c",
+            "recorded_sha256": "e3587129f2d4730a05809c8846c5960593308f1d00a08352de022727c331a89c",
+            "verified_byte_representation": "raw_git_blob"
+          }
+        },
+        "effective_single_run": {
+          "model": {
+            "architecture": "TraditionalCNN",
+            "in_channels": 1,
+            "conv_channels": [
+              64,
+              128,
+              128
+            ],
+            "kernel_sizes": [
+              12,
+              12,
+              12
+            ],
+            "hidden_dims": [
+              256,
+              128
+            ],
+            "num_classes": 3
+          },
+          "protocol": {
+            "partition": "train",
+            "batch_size": 32,
+            "max_epochs": 300,
+            "shuffle": false,
+            "optimizer": "Adam",
+            "learning_rate": 0.0001,
+            "betas": [
+              0.9,
+              0.999
+            ],
+            "epsilon": 1e-08,
+            "weight_decay": 0,
+            "amsgrad": false,
+            "lr_factor": 0.2,
+            "lr_patience": 10,
+            "stop_patience": 15,
+            "validation_partition": "validation",
+            "monitor": "validation_loss",
+            "checkpoint_comparison": "strict",
+            "min_delta": 0
+          },
+          "execution": {
+            "device": "cuda:0",
+            "workers": 0,
+            "deterministic": true,
+            "cache_samples": true,
+            "dtype": "float32"
+          },
+          "loss": {
+            "name": "cross_entropy",
+            "weighting": "none",
+            "exponent": null,
+            "normalization": null
+          },
+          "policies": {
+            "train": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            },
+            "validation": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            },
+            "test": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            }
+          },
+          "schema_version": 2
+        },
+        "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+        "runs": [
+          {
+            "seed": 57,
+            "attempt": 1,
+            "run_dir": "seed-0057/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0057/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "b7dd275e46b3b1272784706b752a3e4d81ab998069f5145ba739f9b086604bb2",
+              "environment.json": "2c3a37674ec033419f26203d526e5ae9b1f0b16197b442bedd7bc5389bc80e1d",
+              "resolved_loss.json": "cf19e84af4e14a934edf96cd0dd229723a2bd446e8442d8894ce5438274736dc",
+              "history.csv": "024d752871a74cc1ed03f1dbcdb5cfbf72bf9fa343891cc4b8b22091a0dce1e9",
+              "best_model.pt": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+              "validation_history.jsonl": "f75003a2050bfb93416d0e2b654915581171d5de00bb259557ce5a05634d7de0",
+              "validation/evaluation.json": "9631f3f9570b2d9773e23c2c4b19d54def95ba3e53a94735900d1281c82de9eb",
+              "validation/predictions.csv": "f63d14e95695c4020f713ed03994a580f5cb59ff5b3ed844fe900b013947e72a",
+              "summary.json": "4b9731edfe7b4367d7b73b38ec837ac01007ffefab1cc33fd464e758168effa6"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 13,
+              "sha256": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+              "serialized_size_bytes": 14856530,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 28,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 221,
+              "checkpoint_processed_observations": 6994,
+              "optimizer_updates": 476,
+              "processed_observations": 15064,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 58,
+            "attempt": 1,
+            "run_dir": "seed-0058/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0058/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "acc84cda286aa5c162bbe28a54cec219a934bdd6c40835fa7a83e7a17e782ba9",
+              "environment.json": "3a0899b03a4512148a24d5a6bba979137ab5b9b564c87d796cfa0fa910e10dcb",
+              "resolved_loss.json": "275a0713b6a14a953bc9311ef4c82e74ad7fd77105dd6ddbdb48839b2247cb00",
+              "history.csv": "edc6786c5953fac0d288c7d1e1ba0a151ea698833f2bae240f78b6d7c124739f",
+              "best_model.pt": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+              "validation_history.jsonl": "f33d3c9a9f90e6de851f0cfc5ccf9765952acb37c7fb17c18b0ff869292c4180",
+              "validation/evaluation.json": "87b6a95614bfaacdb19af93a5681617637ad994cf5125ea2a1fbc69158859e87",
+              "validation/predictions.csv": "6a84685bb5d1351b23669470fa53fe133d0f8bad700d74d743618db09a902082",
+              "summary.json": "4ba451db9a73291ca969feda0d77d4e984727bb15ff41928057523d6a44e5437"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 21,
+              "sha256": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+              "serialized_size_bytes": 14856530,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 36,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 357,
+              "checkpoint_processed_observations": 11298,
+              "optimizer_updates": 612,
+              "processed_observations": 19368,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 59,
+            "attempt": 1,
+            "run_dir": "seed-0059/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0059/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "a1dc6438dde0f0188a4868c8b028f86846db60883d4dbf84c9e0a0086faeeb9e",
+              "environment.json": "7549452ecba6cb10e2d2a9df6193d71d76d0550633cdf99244b0689eeb2402f1",
+              "resolved_loss.json": "a8d12d570984551f3dd65dabc7ba63680d9828599f77807733dd0f081c680e23",
+              "history.csv": "1fdd6f2f67772d0b0b964430536c3618bbd35a0f75b1e15e464d66c518b0561f",
+              "best_model.pt": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+              "validation_history.jsonl": "9775c8d9772c489b767b94dc630306e722c17a23231a95aad45091df8a588b7c",
+              "validation/evaluation.json": "5c14a9c751af3c3337591ef61d45cb8b82ef988ffc9a6694717270f3a5503bcb",
+              "validation/predictions.csv": "40ca53d5d14b296862fecbb1d138b9f51edb345083a02402d43bea71d8207da0",
+              "summary.json": "2487d8994abc721b76c81d535d8b06ca96a709fc11b80edb713a321b695e4dfc"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 11,
+              "sha256": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+              "serialized_size_bytes": 14856530,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 26,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 187,
+              "checkpoint_processed_observations": 5918,
+              "optimizer_updates": 442,
+              "processed_observations": 13988,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 60,
+            "attempt": 1,
+            "run_dir": "seed-0060/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0060/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "183e80782607441f0465675cf33d5a6628c16518dd8a33008c7820c11771253e",
+              "environment.json": "81f8465ef4d6d37ee1e2642f237de99d3aab7d1e9df4341a18fe6a64428901d1",
+              "resolved_loss.json": "87bc5abb8c74443fe05795c94d97b3d235fdb71c588cdffc271d87a7ba41d92c",
+              "history.csv": "c7e8420f6df9c59be4429bfcfc7a8a32014c92445fa1faf9bc0fa18de6d99a99",
+              "best_model.pt": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+              "validation_history.jsonl": "6fb8afd674c0bbf69292c2faf2c3889a1b75e199502a3d529ab10d07e2937336",
+              "validation/evaluation.json": "fddc3e883ee278032495a44cd5b2306fd3466097b32410863405b5e0c31a9f82",
+              "validation/predictions.csv": "21b8a5f521641abcf7a2dc1a531c0f6cca460fc2e3a2bad715a2de51ab6554ad",
+              "summary.json": "86b8844f65eedd89eed0aa88759457013f4f1e5ec2ae4bd17ea42730c6fb49d3"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 29,
+              "sha256": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+              "serialized_size_bytes": 14856530,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 44,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 493,
+              "checkpoint_processed_observations": 15602,
+              "optimizer_updates": 748,
+              "processed_observations": 23672,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 61,
+            "attempt": 1,
+            "run_dir": "seed-0061/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-c2/seed-0061/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "f58d0ace520ca1c57f9faad6ce727c3ecf954e6d30bbea2a8e9d4104b2588e31",
+              "environment.json": "1fb8835069cb681ad3712437a9f5038c8255dea888add960ec681d35edd2d35d",
+              "resolved_loss.json": "609b0967726102371a8489f2dfb6b752a24e316033f78f88c0e03613ba642dd3",
+              "history.csv": "de1ea15391423bd73198332bef6ebdfa55b42dced0b169f95e2fdd8ed6161ea9",
+              "best_model.pt": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+              "validation_history.jsonl": "bf8722d070f3fe0b119af67d3d03c25e1e7f2599f92f16217622b15f5fcf499f",
+              "validation/evaluation.json": "f680c1ff68024f434cc575d7e9ddf323a949817d2d7f0f3fc4d6f80476290b93",
+              "validation/predictions.csv": "84810c51bc909567bfc046d88292c26f895b463543592910a9c5b0761eb21bfd",
+              "summary.json": "c1518c5f35b34afb9b457b97709b28f8a9fbb21c5d9df8bf972fc9bde62c3055"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 23,
+              "sha256": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+              "serialized_size_bytes": 14856530,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 38,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 391,
+              "checkpoint_processed_observations": 12374,
+              "optimizer_updates": 646,
+              "processed_observations": 20444,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          }
+        ]
+      },
+      {
+        "strategy": "A",
+        "candidate_id": "L0",
+        "name": "a-l0",
+        "original_directory": "/output/opensarship-final-fitting/a-l0",
+        "specification_sha256": "ab5bfa282c12be6b84622a956fc6273ecc8471234ea5bf020ba3932d47e9de71",
+        "status_sha256": "5610bbae76221fdf0e64d6b43fb7cb6eafb19d0c29241955edab0b31afdcad8e",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_final_fitting_a_l0_campaign.json",
+            "git_blob_sha256": "cb12285610f40e6d80fc0c99b9213455b03b9da1f66459f09b739073a3499158",
+            "recorded_sha256": "cb12285610f40e6d80fc0c99b9213455b03b9da1f66459f09b739073a3499158",
+            "verified_byte_representation": "raw_git_blob"
+          },
+          "single_run": {
+            "path": "configs/opensarship_final_fitting_a_l0.json",
+            "git_blob_sha256": "29e1428a815e29537375e917ed3bcd7da22a8f3aedd34546aed92f7f1ef30c14",
+            "recorded_sha256": "29e1428a815e29537375e917ed3bcd7da22a8f3aedd34546aed92f7f1ef30c14",
+            "verified_byte_representation": "raw_git_blob"
+          }
+        },
+        "effective_single_run": {
+          "model": {
+            "architecture": "HybridCNNLSTM",
+            "in_channels": 1,
+            "conv_channels": [
+              64,
+              64,
+              128
+            ],
+            "kernel_sizes": [
+              18,
+              18,
+              18
+            ],
+            "lstm_hidden_size": 128,
+            "dense_hidden_size": 128,
+            "num_classes": 3,
+            "dropout": 0.5
+          },
+          "protocol": {
+            "partition": "train",
+            "batch_size": 32,
+            "max_epochs": 300,
+            "shuffle": false,
+            "optimizer": "Adam",
+            "learning_rate": 0.0001,
+            "betas": [
+              0.9,
+              0.999
+            ],
+            "epsilon": 1e-08,
+            "weight_decay": 0,
+            "amsgrad": false,
+            "lr_factor": 0.2,
+            "lr_patience": 10,
+            "stop_patience": 15,
+            "validation_partition": "validation",
+            "monitor": "validation_loss",
+            "checkpoint_comparison": "strict",
+            "min_delta": 0
+          },
+          "execution": {
+            "device": "cuda:0",
+            "workers": 0,
+            "deterministic": true,
+            "cache_samples": true,
+            "dtype": "float32"
+          },
+          "loss": {
+            "name": "cross_entropy",
+            "weighting": "none",
+            "exponent": null,
+            "normalization": null
+          },
+          "policies": {
+            "train": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            },
+            "validation": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            },
+            "test": {
+              "recurrent_state": "independent_image",
+              "batch_tail": "process",
+              "loss_denominator": "processed_samples",
+              "accuracy_arithmetic": "integer_counts"
+            }
+          },
+          "schema_version": 2
+        },
+        "input_files_sha256": "f76d7226cc1e2258aa1d5a36acd0cc1f97b59fae3fecd9c6bb81b4bac1b08bcc",
+        "runs": [
+          {
+            "seed": 57,
+            "attempt": 1,
+            "run_dir": "seed-0057/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0057/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "60a4a497d489edbda325fd4ccc5bd017294940f3c22471edd5e4861a0b79e1bb",
+              "environment.json": "2c3a37674ec033419f26203d526e5ae9b1f0b16197b442bedd7bc5389bc80e1d",
+              "resolved_loss.json": "cf19e84af4e14a934edf96cd0dd229723a2bd446e8442d8894ce5438274736dc",
+              "history.csv": "78fa81509dd0bcc1a026eea9d46a8d59a9174678f718436fa50c0febf5009f9c",
+              "best_model.pt": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+              "validation_history.jsonl": "57464482c93215720acd8046c4c2de9724932aa231dc745ddd9dbc724bea814a",
+              "validation/evaluation.json": "5b419e549d544e2308a54acbac2c5560f4de9414b6b64923d2f31287f6b1037a",
+              "validation/predictions.csv": "262f2f14d754f7b79623b4366c7bccbef12b26c6935b2350d31256940ebf38bc",
+              "summary.json": "c851155b0b2d0d8a1a8fbf2adbf16f1908c5e7114c4b9d0d2ccd907b7fa79449"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 20,
+              "sha256": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+              "serialized_size_bytes": 24679064,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 35,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 340,
+              "checkpoint_processed_observations": 10760,
+              "optimizer_updates": 595,
+              "processed_observations": 18830,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 58,
+            "attempt": 1,
+            "run_dir": "seed-0058/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0058/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "06c553b94ba51166fe751dac3c32d3ffe7888374595d27600c992159b8bcd0ca",
+              "environment.json": "3a0899b03a4512148a24d5a6bba979137ab5b9b564c87d796cfa0fa910e10dcb",
+              "resolved_loss.json": "275a0713b6a14a953bc9311ef4c82e74ad7fd77105dd6ddbdb48839b2247cb00",
+              "history.csv": "fd38cde72682350e5b1094a597fbffd08a4d19f1e9e344d1b61f9f7dd715d2e3",
+              "best_model.pt": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+              "validation_history.jsonl": "24430e8db72e146ceb4d5ff2afdb870e1e50634e0c39c08f5ed896ae67f4ea59",
+              "validation/evaluation.json": "950e2810519dd3a05a8592c20b50bf9d11a1496fac17b79f06077ce3aa435fe0",
+              "validation/predictions.csv": "5c68808a3e52f0ae0aca1c7ccffe1c04b0f6a221a77bafb76e1582a75ccae5b3",
+              "summary.json": "205c4f35a25d54bac062cee534a437b890a080e98fb95cbb8d80d32043415116"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 19,
+              "sha256": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+              "serialized_size_bytes": 24679064,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 34,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 323,
+              "checkpoint_processed_observations": 10222,
+              "optimizer_updates": 578,
+              "processed_observations": 18292,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 59,
+            "attempt": 1,
+            "run_dir": "seed-0059/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0059/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "53f60826b52c85c67fc913320bbe8dba1b48d749c66fd3476b0131d25a03761b",
+              "environment.json": "7549452ecba6cb10e2d2a9df6193d71d76d0550633cdf99244b0689eeb2402f1",
+              "resolved_loss.json": "a8d12d570984551f3dd65dabc7ba63680d9828599f77807733dd0f081c680e23",
+              "history.csv": "bc0b08ca5d6ee280883627fec385093122e5389d3a359eb18d18779f263bf1ae",
+              "best_model.pt": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+              "validation_history.jsonl": "11611b7121653ae637acb60918e653a2eb2d59d7009f44d92b9c4626478162d0",
+              "validation/evaluation.json": "3ef412818a5fdff527bc86658d7befeeefa632fde86602b043a540ef01b2d4f6",
+              "validation/predictions.csv": "578d0ea8e5f0f0606aeec12d82e05aa29cc22d438ff0c3cbb692b9592d43ccaa",
+              "summary.json": "75be0467c51e13869a1900c33b5cf376f1321706c93f7c1ad42d0c7b9b3945fc"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 18,
+              "sha256": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+              "serialized_size_bytes": 24679064,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 33,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 306,
+              "checkpoint_processed_observations": 9684,
+              "optimizer_updates": 561,
+              "processed_observations": 17754,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 60,
+            "attempt": 1,
+            "run_dir": "seed-0060/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0060/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "d8cf4de68ebd0fd4537e820e97b0bbecf85b639a9aaa09dd9921e76de02e775f",
+              "environment.json": "81f8465ef4d6d37ee1e2642f237de99d3aab7d1e9df4341a18fe6a64428901d1",
+              "resolved_loss.json": "87bc5abb8c74443fe05795c94d97b3d235fdb71c588cdffc271d87a7ba41d92c",
+              "history.csv": "15603e964371ca4277948a44d91d3fc828cd15ec991f13e50d0af1f648163fc3",
+              "best_model.pt": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+              "validation_history.jsonl": "f5a1e2d9a8e4a3d81bfde8272dca193b21a948ad91e331692926703b1232dc09",
+              "validation/evaluation.json": "90dc13e052ea6474982b9553dc904980d19652c5ad346b7abb1d21c95c90ade0",
+              "validation/predictions.csv": "9d99ba40ed03d8000d0e128b413400949443fc58d60d189ec602366429d8b9f8",
+              "summary.json": "1f81533b55154d96dfa49e068e7cbbb80caff61bff9bbb805d63d58107988a85"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 21,
+              "sha256": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+              "serialized_size_bytes": 24679064,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 36,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 357,
+              "checkpoint_processed_observations": 11298,
+              "optimizer_updates": 612,
+              "processed_observations": 19368,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          },
+          {
+            "seed": 61,
+            "attempt": 1,
+            "run_dir": "seed-0061/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/a-l0/seed-0061/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "d509990267835f238fd0fa7ef4e818d8d3ff03fa8eea78f9f32b998c75e3b6fc",
+              "environment.json": "1fb8835069cb681ad3712437a9f5038c8255dea888add960ec681d35edd2d35d",
+              "resolved_loss.json": "609b0967726102371a8489f2dfb6b752a24e316033f78f88c0e03613ba642dd3",
+              "history.csv": "dfd0477bfd2894dfd82ba005917a768f5acb147a6b2c583eb1561e549d00966f",
+              "best_model.pt": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+              "validation_history.jsonl": "302cad5414458db22aba0cfc14efa23a5a27612ebe67c59f01e17a9b7d942ea6",
+              "validation/evaluation.json": "aa9a77d98190ac8501ddd282eea2227297ec00ca24d9857e4d350b83da14d4af",
+              "validation/predictions.csv": "f5b51375886a1f3155ad1f5878f0d0247a40c90df5baea71de345441108780af",
+              "summary.json": "06852f7d4b15d8fe7f9e133e4e409c5b4f102e4c24e6d72bdbc8d076462f904b"
+            },
+            "checkpoint": {
+              "role": "validation_selected_best",
+              "filename": "best_model.pt",
+              "epoch": 26,
+              "sha256": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+              "serialized_size_bytes": 24679064,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 41,
+            "completion_reason": "early_stopping",
+            "optimization": {
+              "checkpoint_optimizer_updates": 442,
+              "checkpoint_processed_observations": 13988,
+              "optimizer_updates": 697,
+              "processed_observations": 22058,
+              "accounting": "derived_from_validated_epoch_coverage_and_batch_size"
+            }
+          }
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "C2",
+        "name": "b-c2",
+        "original_directory": "/output/opensarship-final-fitting/b-c2",
+        "specification_sha256": "01f61574b80993f56f044a2b658463cf36af393721408934c098345b9eab0a9c",
+        "status_sha256": "f0918afaa3c4b90eee6156de05145acad61734e9c24e8cc3c9ad0749dcb85ef4",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_final_fitting_b_c2_campaign.json",
+            "git_blob_sha256": "cfbfe17d3ded6280a1c9bb14b5997e8cdb060b95047ff46f1eaecb76168f160b",
+            "recorded_sha256": "cfbfe17d3ded6280a1c9bb14b5997e8cdb060b95047ff46f1eaecb76168f160b",
+            "verified_byte_representation": "raw_git_blob",
+            "canonical_sha256": "820e3fb507e766349f1a4d8f9671f5506d0c0ffc99cb5627a74ed0e619fcee5a"
+          },
+          "single_run": {
+            "path": "configs/opensarship_final_fitting_b_c2.json",
+            "git_blob_sha256": "8c185bfbd2682f5cf4f671297dd167dcdca1b269a52cdf5b320bf9e14228ba10",
+            "recorded_sha256": "8c185bfbd2682f5cf4f671297dd167dcdca1b269a52cdf5b320bf9e14228ba10",
+            "verified_byte_representation": "raw_git_blob",
+            "canonical_sha256": "057853c2991c5bc67f2e3d870266f7ed01a5497e7605fa092957ffc12587ef77"
+          }
+        },
+        "effective_single_run": {
+          "model": {
+            "architecture": "TraditionalCNN",
+            "in_channels": 1,
+            "conv_channels": [
+              64,
+              128,
+              128
+            ],
+            "kernel_sizes": [
+              12,
+              12,
+              12
+            ],
+            "hidden_dims": [
+              256,
+              128
+            ],
+            "num_classes": 3
+          },
+          "protocol": {
+            "partition": "entire_train",
+            "validation_partition": null,
+            "fitting_samples": 673,
+            "complete_epochs": 14,
+            "batch_size": 32,
+            "batches_per_epoch": 22,
+            "optimizer_updates": 308,
+            "processed_observations": 9422,
+            "shuffle": false,
+            "optimizer": "Adam",
+            "learning_rate": 0.0001,
+            "betas": [
+              0.9,
+              0.999
+            ],
+            "epsilon": 1e-08,
+            "weight_decay": 0,
+            "amsgrad": false,
+            "checkpoint_role": "terminal",
+            "foreach": false,
+            "fused": false
+          },
+          "execution": {
+            "device": "cuda:0",
+            "workers": 0,
+            "deterministic": true,
+            "cache_samples": true,
+            "dtype": "float32"
+          },
+          "policy": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "loss": {
+            "name": "cross_entropy",
+            "weighting": "none",
+            "exponent": null,
+            "normalization": null
+          },
+          "schema_version": 1,
+          "fitting_mode": "fixed_budget"
+        },
+        "input_files_sha256": "d354d430d590d0ec544b8931e82cc334f4a29fa621672fa836cab811d4ae5199",
+        "runs": [
+          {
+            "seed": 57,
+            "attempt": 1,
+            "run_dir": "seed-0057/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0057/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "61c614fb57d0733601c5f660ceaece4f3847dc317fc2761aa349f2d3f4602a91",
+              "environment.json": "665713546e9a4a0bfe962815adfa7fe7d7b4165639f0da0fd1baea0c50cacda3",
+              "resolved_loss.json": "85fd615b787acc0223af990a5dc25c7b507af716439a51de179654d695ec8251",
+              "history.csv": "a415f33fe1294bc5abf93ff7c1d798cb8cc37a9dd896423cf6a068f9490ed1e7",
+              "terminal_model.pt": "8b909ded23f3a31c6155e91f8a77d572a60a90c74526959d1a517df0ae992c8e",
+              "summary.json": "4ed5773a854a405abbd26d89e32e20687acac363e7fa0326f76787e7aea6c168"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "8b909ded23f3a31c6155e91f8a77d572a60a90c74526959d1a517df0ae992c8e",
+              "serialized_size_bytes": 14856594,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 58,
+            "attempt": 1,
+            "run_dir": "seed-0058/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0058/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "b1dd7418074672b8c6c87b8f712d6bdbc4d15c9288bc5580ea5d1eddf973e93d",
+              "environment.json": "2d415111b1dfaba56f4152c2f426fbfb611e6d6224c6957919823d74e044166b",
+              "resolved_loss.json": "0cf62c8481b7bb6f3a7f9f1b3d8859ef1e1d7e194f22386c96b11f095b875afe",
+              "history.csv": "72c143c373d2c24e3e3e9f7099c7de3fb52fada4890ae0678411a2e539343e11",
+              "terminal_model.pt": "2c64cf6bb711abb681f46834781e679b733a954cf4e1c5ecae642dfcf24889f5",
+              "summary.json": "07e943caf3851020c44702404b9a85fc9c08fa8fd1168395be17fde9b54cb644"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "2c64cf6bb711abb681f46834781e679b733a954cf4e1c5ecae642dfcf24889f5",
+              "serialized_size_bytes": 14856594,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 59,
+            "attempt": 1,
+            "run_dir": "seed-0059/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0059/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "4ec79968071f3303f423e8e5426429651c6a89b701bd9549e9a7c30895eb210e",
+              "environment.json": "fa2630aef755bf2cf8aa0a4e340d58a3c2c15fa86c05867cc91ed0d2cd052b93",
+              "resolved_loss.json": "d405d9b1799bca785ce94a498dcf2feb6dd1d74c6e7646727cbda5b779839b1a",
+              "history.csv": "a11297a544c52df4356bf7dc43fe22006f6dffab256c52e50eb77bd319352af5",
+              "terminal_model.pt": "68be45ed10534e98da307a21d037a18d737c7b9c2b4979811994fe6e1b107757",
+              "summary.json": "7a0cdcbc5f0355bd5b2b5fd0dac275c0f75f8c146d8687340d327d42e76c8c7f"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "68be45ed10534e98da307a21d037a18d737c7b9c2b4979811994fe6e1b107757",
+              "serialized_size_bytes": 14856594,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 60,
+            "attempt": 1,
+            "run_dir": "seed-0060/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0060/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "5ae275f5bbfa4722d3647e6481b89ca4d6f1276ceeaec23df6ae2a860128ea92",
+              "environment.json": "dee092ae5edd06749c20335fb424a0b900868519a9e8eb0bff229bf7a8af5329",
+              "resolved_loss.json": "9ceb6fc8d2ad9fc14b45cd50723f306b70c23ce60a1ce09f075aa1d414a1d0be",
+              "history.csv": "038361011c1825d8a9b58922a12a28d14258ea679c68613d8eda50728ad0980a",
+              "terminal_model.pt": "8273ce631fba001e41d477cd46791b4b71690374830e0229e626aa617d997ee6",
+              "summary.json": "0b5eea28da2d09805a472ed14e7be11611bdbaf0e81015a001800a9a8b10aed3"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "8273ce631fba001e41d477cd46791b4b71690374830e0229e626aa617d997ee6",
+              "serialized_size_bytes": 14856594,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 61,
+            "attempt": 1,
+            "run_dir": "seed-0061/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-c2/seed-0061/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "a31cc2c367a320e0074179977a53d6d7dac4ee7a3074ce1c92a71abb5f4d8d8d",
+              "environment.json": "3ef95826cc330013aa73769a45c974c7e10e6159b664d263363602c5f2362772",
+              "resolved_loss.json": "9b037e22ddfbc6293c2438cb685e6aee31c237309fa884982c8728d353cc5517",
+              "history.csv": "bd54b77c50165687a52d10ed2d634ca47325c04663429eccefac5c957855eeed",
+              "terminal_model.pt": "c6bd7cf5695d3c790b5e14d59557c45cd56e585fb3dd3681828fb846cfbb6272",
+              "summary.json": "d4cc8648bde9116f3a497f909b701e6b0550ee41409aaa8563683dc724abc589"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "c6bd7cf5695d3c790b5e14d59557c45cd56e585fb3dd3681828fb846cfbb6272",
+              "serialized_size_bytes": 14856594,
+              "dtype": "float32",
+              "trainable_parameters": 3713091
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          }
+        ]
+      },
+      {
+        "strategy": "B",
+        "candidate_id": "L0",
+        "name": "b-l0",
+        "original_directory": "/output/opensarship-final-fitting/b-l0",
+        "specification_sha256": "ad782726c62ecdade080e34b0b51284f1d62ac4c51b7917c8d78001a9ba834df",
+        "status_sha256": "36d4bb50d230cf8d5c665669c2476f0e12e3cd1c1c3f25ea46784bc4c2c92e6d",
+        "configuration_blobs": {
+          "campaign": {
+            "path": "configs/opensarship_final_fitting_b_l0_campaign.json",
+            "git_blob_sha256": "88cd225344f85de612e6ba9285757053b7cf7fc58ba64dd99c64ea5653e69b67",
+            "recorded_sha256": "88cd225344f85de612e6ba9285757053b7cf7fc58ba64dd99c64ea5653e69b67",
+            "verified_byte_representation": "raw_git_blob",
+            "canonical_sha256": "12ba60bb15fe95224e2a5e2b94f93b396771d17a61a9be3ac432802d5e91d448"
+          },
+          "single_run": {
+            "path": "configs/opensarship_final_fitting_b_l0.json",
+            "git_blob_sha256": "bfcc82cd37fe3f0de866dfcb2c4ac9f730dc5f8ff4281fa2627e9453e71d6aee",
+            "recorded_sha256": "bfcc82cd37fe3f0de866dfcb2c4ac9f730dc5f8ff4281fa2627e9453e71d6aee",
+            "verified_byte_representation": "raw_git_blob",
+            "canonical_sha256": "ee09d6c7d01f8288dbe1cb7655ca9e91c09062455b21fdf5c36723248a01762d"
+          }
+        },
+        "effective_single_run": {
+          "model": {
+            "architecture": "HybridCNNLSTM",
+            "in_channels": 1,
+            "conv_channels": [
+              64,
+              64,
+              128
+            ],
+            "kernel_sizes": [
+              18,
+              18,
+              18
+            ],
+            "lstm_hidden_size": 128,
+            "dense_hidden_size": 128,
+            "num_classes": 3,
+            "dropout": 0.5
+          },
+          "protocol": {
+            "partition": "entire_train",
+            "validation_partition": null,
+            "fitting_samples": 673,
+            "complete_epochs": 14,
+            "batch_size": 32,
+            "batches_per_epoch": 22,
+            "optimizer_updates": 308,
+            "processed_observations": 9422,
+            "shuffle": false,
+            "optimizer": "Adam",
+            "learning_rate": 0.0001,
+            "betas": [
+              0.9,
+              0.999
+            ],
+            "epsilon": 1e-08,
+            "weight_decay": 0,
+            "amsgrad": false,
+            "checkpoint_role": "terminal",
+            "foreach": false,
+            "fused": false
+          },
+          "execution": {
+            "device": "cuda:0",
+            "workers": 0,
+            "deterministic": true,
+            "cache_samples": true,
+            "dtype": "float32"
+          },
+          "policy": {
+            "recurrent_state": "independent_image",
+            "batch_tail": "process",
+            "loss_denominator": "processed_samples",
+            "accuracy_arithmetic": "integer_counts"
+          },
+          "loss": {
+            "name": "cross_entropy",
+            "weighting": "none",
+            "exponent": null,
+            "normalization": null
+          },
+          "schema_version": 1,
+          "fitting_mode": "fixed_budget"
+        },
+        "input_files_sha256": "d354d430d590d0ec544b8931e82cc334f4a29fa621672fa836cab811d4ae5199",
+        "runs": [
+          {
+            "seed": 57,
+            "attempt": 1,
+            "run_dir": "seed-0057/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0057/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "828122e04924c6b2c3c2c3edbc53fd9cfce2c2ecdfbd992f241ed9c7f8c66ad8",
+              "environment.json": "665713546e9a4a0bfe962815adfa7fe7d7b4165639f0da0fd1baea0c50cacda3",
+              "resolved_loss.json": "85fd615b787acc0223af990a5dc25c7b507af716439a51de179654d695ec8251",
+              "history.csv": "771186afb701a4440cc27774365c27e2b10fe1b9da2c4982135d9f6593763bd5",
+              "terminal_model.pt": "8295e7b7211d730b7a855d4465206f8d11243dbcd3b5244786864a5e5d82c79d",
+              "summary.json": "321c67bbb872a687ec7a0c88d0cccb586dd125d6207f8e39ea715654bc70f5f1"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "8295e7b7211d730b7a855d4465206f8d11243dbcd3b5244786864a5e5d82c79d",
+              "serialized_size_bytes": 24679136,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 58,
+            "attempt": 1,
+            "run_dir": "seed-0058/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0058/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "e9df56642e9063bea7bf3c52c6a4a46e7bcfe5a89fa689f31f0a22c6fd0c62d6",
+              "environment.json": "2d415111b1dfaba56f4152c2f426fbfb611e6d6224c6957919823d74e044166b",
+              "resolved_loss.json": "0cf62c8481b7bb6f3a7f9f1b3d8859ef1e1d7e194f22386c96b11f095b875afe",
+              "history.csv": "e1047eb85c2f02fd3cbdfc76d9f8aa30262ec776836544de3cb9589d884b9c43",
+              "terminal_model.pt": "9acd86038d5f4a1d29d25ba58a49802b2b0be33b56290d18baea3a685005279e",
+              "summary.json": "f8799bec49b88bbc2ae485f47bec693a57617d7d06e4d7d071e6525fdd6b1549"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "9acd86038d5f4a1d29d25ba58a49802b2b0be33b56290d18baea3a685005279e",
+              "serialized_size_bytes": 24679136,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 59,
+            "attempt": 1,
+            "run_dir": "seed-0059/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0059/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "46356fad6b99035066ca87ad03bf4a193c2cb505f4e595581ed2b5d9ca71b2af",
+              "environment.json": "fa2630aef755bf2cf8aa0a4e340d58a3c2c15fa86c05867cc91ed0d2cd052b93",
+              "resolved_loss.json": "d405d9b1799bca785ce94a498dcf2feb6dd1d74c6e7646727cbda5b779839b1a",
+              "history.csv": "199ce74bf2ef4b77321a018ee5ecb79166004d9a86e16e38ac06217c4102f277",
+              "terminal_model.pt": "5939ec11a4d4987ae3d91135ddd2f52010472b4d52851142655ba0e12667c3c1",
+              "summary.json": "b7d7fef4759e0f4ee79619f5823932e0a7890d5064089d9bfe6604f92b59bc0c"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "5939ec11a4d4987ae3d91135ddd2f52010472b4d52851142655ba0e12667c3c1",
+              "serialized_size_bytes": 24679136,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 60,
+            "attempt": 1,
+            "run_dir": "seed-0060/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0060/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "465508a7df7862f88f1a820d5a15b402f3f79a5262396862bf7f65cd8ef629c3",
+              "environment.json": "dee092ae5edd06749c20335fb424a0b900868519a9e8eb0bff229bf7a8af5329",
+              "resolved_loss.json": "9ceb6fc8d2ad9fc14b45cd50723f306b70c23ce60a1ce09f075aa1d414a1d0be",
+              "history.csv": "9b7757400e6060a698500347a5417e8d8bb0c06fd84dbae73e940e2d252683f0",
+              "terminal_model.pt": "6b4dc84423151ea016ebfe242b473e92638c7debf7952a2e229914f25fbe591d",
+              "summary.json": "aa8010ba0e10912cf0b7f966a1f79e9190c3059f260cee47f07132996d31e100"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "6b4dc84423151ea016ebfe242b473e92638c7debf7952a2e229914f25fbe591d",
+              "serialized_size_bytes": 24679136,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          },
+          {
+            "seed": 61,
+            "attempt": 1,
+            "run_dir": "seed-0061/attempt-001",
+            "original_output_dir": "/output/opensarship-final-fitting/b-l0/seed-0061/attempt-001",
+            "attempt_history": [
+              {
+                "attempt": 1,
+                "status": "completed",
+                "returncode": 0
+              }
+            ],
+            "artifact_sha256": {
+              "config.json": "d464453716cf49f782880eebbe5826bff4891d80a8edce027d72cae357285f40",
+              "environment.json": "3ef95826cc330013aa73769a45c974c7e10e6159b664d263363602c5f2362772",
+              "resolved_loss.json": "9b037e22ddfbc6293c2438cb685e6aee31c237309fa884982c8728d353cc5517",
+              "history.csv": "0861c2c0f5f5e204013c8a58e152beb9a92828558e10711db6e835007b2484ab",
+              "terminal_model.pt": "9d8c01bad18b027cbf3d05c716c2802b9cbf01d31af22dd09f8ad761cbd8bdff",
+              "summary.json": "083bc96ef0f642870b96b46282f8367eb66766b257ff56d38b80b53bb1e8a8d0"
+            },
+            "checkpoint": {
+              "role": "terminal",
+              "filename": "terminal_model.pt",
+              "epoch": 14,
+              "sha256": "9d8c01bad18b027cbf3d05c716c2802b9cbf01d31af22dd09f8ad761cbd8bdff",
+              "serialized_size_bytes": 24679136,
+              "dtype": "float32",
+              "trainable_parameters": 6168579
+            },
+            "completed_epochs": 14,
+            "completion_reason": "fixed_budget_satisfied",
+            "optimization": {
+              "checkpoint_optimizer_updates": 308,
+              "checkpoint_processed_observations": 9422,
+              "optimizer_updates": 308,
+              "processed_observations": 9422,
+              "accounting": "recorded_successful_adam_updates_and_observations"
+            }
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "campaigns": 4,
+      "runs": 20,
+      "artifacts": 150
+    }
+  },
+  "validator": {
+    "git": {
+      "commit": "544a350f12dfd4fcf37cbc52ee0f7f02b4c462b6",
+      "dirty": false
+    },
+    "sha256": {
+      "_campaign_artifacts.py": "f6eee5c2d03616d31e62f7f7173cc6e03f33cfd6def849f79bf6a9bc4227c1f8",
+      "_final_fitting_completion_schema.py": "11d95c839fa71a900c420f015c11a038545346978113cd9e5eee00e49367792c",
+      "analysis/_portable_campaign.py": "9534a575a102e1ef07f5cac806773ac6b722803cb3325022f33200bc5c9ae9e8",
+      "analysis/ablation_provenance.py": "319cf7f938ad1229a34da9529809ea6819f882be587abb59e0829958eef964cc",
+      "analysis/corrected_campaign.py": "e88daef856e4cc0df777e7ae4694842f31885ff47da691f338f00381d32b0af6",
+      "analysis/final_fitting_spec.py": "c6106f3a59e8ff01b2c0d7d01defdc64685f45d84dab75db24ebc8b541c9e5f3",
+      "analysis/final_fitting_validation.py": "b603469ffeb64883bb5a102939842ee58d22bf8ed2770a44f96f9a622414ce32",
+      "analysis/fixed_budget_campaign.py": "c43059fdb02b2f9b36fc100c0c6c2aa96c618f35c09ec62564d324637694fdf6",
+      "analysis/model_selection.py": "f64b2985720cb8302bdb5a74b4bec035562b14d8b4b6767297901394f625bb34",
+      "analysis/model_selection_artifacts.py": "2731c1837d367c57a8cb82a054b3b8a20307d7e6f3bd663bf7a0b8701b2b634c",
+      "campaign.py": "cb5fc23e9d5e5f843277e3090fa56dbabf7568f6d5b738ad15dde6f33b38c3d1",
+      "campaign_corrected.py": "764ab673c24d24556db3cd08844f6fac6f7b791dee3e6a3d3843569e9abeb96e",
+      "campaign_fixed_budget.py": "ea58c1db395b1c74836a1fd51d0d207f16a4f60ce18d0d868aabdca2ea4013cc",
+      "final_fitting_completion.py": "1ace9e1472b06318685b4afb147372a1f917e36822169d2989d089a7d62f2934",
+      "models/cnn.py": "9bf92578e610d1660c66c687f7f25fd26595e5aaff4e1dc76e2c67dd70a531c6",
+      "models/cnn_lstm.py": "87039597e11fb4241f25f4ea1589f7d9f359e218bcd786322debb9e1aed7d478",
+      "training/checkpoint.py": "9663ceb8673d59a3618c39b2a5891121ff30b39cf146c45a43c30486319f120c",
+      "training/checkpoint_resolution.py": "dd642b59eabe84628175506c56add87b699399e70d2387d9e049f30711f1cad5",
+      "training/config.py": "2bb41e20c42d8a0b8144343e936143a72db35f58f22f6e7167baff7cec703855",
+      "training/corrected_artifacts.py": "2a244e049e3d37d38ec6be37788efacd69f6a51aa22ae46cf57c748dc67a5416",
+      "training/corrected_history.py": "81f1eba6f73eb03de6d46fbae4f18decacfecaa85370b70832963e2d28bffa12",
+      "training/corrected_validation.py": "041d1c6981e34dc84cea82ac798fe39a02d1c6ab55a08390180d0c94f8416bc6",
+      "training/fixed_budget_artifacts.py": "51ea93fb3f465f53ea21e496834051e0f94d96592b479c772230845ca549bb8a",
+      "training/fixed_budget_config.py": "b115913e327d09f0ec4d8e8e04b5b51c652d68b5c6421beadf4c07ecf6e24395",
+      "training/fixed_budget_history.py": "e60e20c331598147a9af90924f8c44cb0113ebcb16dcd7f5631e9e55d790347e",
+      "training/precision.py": "b646e96cbfd1d7e009eef226f52177face6b77782203e05fbb3ef3b34c580dc0",
+      "training/runtime_records.py": "93eb8c683266f6c37819ee3a7b3af5f9256adb0954bf8208210e72fed446aec9"
+    }
+  },
+  "tensor_validation": {
+    "status": "passed",
+    "device": "cpu",
+    "weights_only": true,
+    "state_dict": "exact_keys_shapes_and_dtypes_with_finite_tensors"
+  },
+  "published_at": "2026-12-02T20:43:57.257891+00:00",
+  "manifest_sha256": "b8a652f50ae399fccac91c8e0837def4c36009f770c88ca61a87a7f45dc7d58b"
+}
