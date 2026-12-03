@@ -84,12 +84,15 @@ jobs:
           print(f"HIP build version: {torch.version.hip}")
           print(f"CUDA available: {torch.cuda.is_available()}")
           print(f"PyTorch CPU threads: {torch.get_num_threads()}")
+          engines = torch.backends.quantized.supported_engines
+          print(f"Quantization engines: {engines}")
           assert torch.__version__.endswith("+cpu"), torch.__version__
           assert torchvision.__version__.endswith("+cpu"), torchvision.__version__
           assert torch.version.cuda is None and torch.version.hip is None
           assert not torch.backends.cuda.is_built()
           assert not torch.cuda.is_available()
           assert torch.ones(2, device="cpu").sum().item() == 2
+          assert "onednn" in engines, "The required oneDNN quantization backend is missing"
           PY
       - name: Smoke-test CLI help
         run: |
@@ -97,5 +100,32 @@ jobs:
           python -m sar_classification.train_corrected --help
           python -m sar_classification.final_fitting_evaluation run --help
           python -m sar_classification.analysis.compare --help
+      - name: Run mandatory oneDNN dynamic INT8 smoke tests
+        run: |
+          python - <<'PY'
+          import pytest
+
+          class RejectSkippedTests:
+              skipped = False
+
+              def pytest_runtest_logreport(self, report):
+                  if report.skipped:
+                      self.skipped = True
+
+              pytest_collectreport = pytest_runtest_logreport
+
+          check = RejectSkippedTests()
+          status = pytest.main(
+              [
+                  "-p", "no:cacheprovider",
+                  "tests/test_quantize_dynamic.py::test_frozen_candidate_conversion_and_exact_restricted_reload",
+                  "tests/test_quantize_dynamic.py::test_l0_passes_fresh_zero_states_and_remains_batch_slot_independent",
+              ],
+              plugins=[check],
+          )
+          if check.skipped:
+              raise SystemExit("A mandatory oneDNN dynamic INT8 smoke test was skipped")
+          raise SystemExit(status)
+          PY
       - name: Run the full regression suite
         run: python -m pytest -p no:cacheprovider --durations=10
