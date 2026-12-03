@@ -546,7 +546,11 @@ def test_synthetic_hybrid_campaign_uses_fresh_training_subprocesses(
         lambda cfg, provenance: probe(cfg, {**provenance, "git": _git_info()}),
     )
     monkeypatch.setenv("PYTHONPATH", str(CONFIG.parents[1] / "src"), prepend=os.pathsep)
-    monkeypatch.setenv("OMP_NUM_THREADS", "2")
+    # Initialize the real probe and trainers before PyTorch starts parallel work.
+    (tmp_path / "sitecustomize.py").write_text(
+        "import torch\ntorch.set_num_threads(2)\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path), prepend=os.pathsep)
     image_id = f"sha256:{'b' * 64}"
     monkeypatch.setenv("SAR_DGX_IMAGE_ID", image_id)
     start_trainer = campaign.start_trainer
@@ -578,6 +582,7 @@ def test_synthetic_hybrid_campaign_uses_fresh_training_subprocesses(
     assert spec["effective_single_run"]["model"] == single["model"]
     provenance = spec["provenance"]
     assert provenance["docker_image_id"] == image_id
+    assert provenance["environment"]["cpu_threads"] == 2
     assert provenance["input"]["samples"] == 673
     assert (
         provenance["input"]["ordered_identifiers_sha256"]
@@ -595,6 +600,7 @@ def test_synthetic_hybrid_campaign_uses_fresh_training_subprocesses(
         assert config.model.architecture == "HybridCNNLSTM"
         assert config.execution.seed == seed
         assert attempt["environment"] == json_file(run / "environment.json")
+        assert attempt["environment"]["cpu_threads"] == 2
         assert len(attempt["artifact_sha256"]) == 5
         assert json_file(root / attempt["stdout"]) == json_file(run / "summary.json")
         assert (root / attempt["stderr"]).is_file()

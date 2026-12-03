@@ -377,7 +377,13 @@ def matrix(tmp_path_factory):
         mp.setattr(campaign, "_probe_runtime", probe)
         mp.delenv("SAR_DGX_IMAGE_ID", raising=False)
         mp.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-        torch.set_num_threads(2)
+        mp.setenv("OMP_NUM_THREADS", "2")
+        # Match the runtime observed by fresh evaluator processes.
+        evaluator = evaluation_evidence._probe_runtime(
+            evaluation_evidence.evaluator_settings(study, study.seeds[0]),
+            evaluation_evidence._PROBE,
+        )
+        torch.set_num_threads(evaluator["cpu_threads"])
         try:
             for arm, candidate in ARMS:
                 module = campaign_corrected if arm == "A" else campaign_fixed_budget
@@ -1623,6 +1629,21 @@ def evaluation_spec(matrix, completed_manifest, tmp_path, monkeypatch):
     )
 
 
+def probe_with_mismatched_cpu_threads(monkeypatch, expected_threads):
+    probe = evaluation_evidence._probe_runtime
+    requested_threads = 2 if expected_threads == 1 else 1
+
+    def different_threads(execution, source):
+        record = probe(
+            execution,
+            f"import torch\ntorch.set_num_threads({requested_threads})\n{source}",
+        )
+        assert record["cpu_threads"] == requested_threads
+        return record
+
+    monkeypatch.setattr(evaluation_evidence, "_probe_runtime", different_threads)
+
+
 @pytest.mark.parametrize(
     "fault",
     [
@@ -1669,11 +1690,9 @@ def test_authorization_closes_before_test_access(
         else:
             (root / "status.json").unlink()
     elif fault == "runtime":
-        probe = evaluation_evidence._probe_runtime
-        monkeypatch.setattr(
-            evaluation_evidence,
-            "_probe_runtime",
-            lambda *args: probe(*args) | {"cpu_threads": 99},
+        fitting = read_json(spec.manifest_path)["fitting_identity"]
+        probe_with_mismatched_cpu_threads(
+            monkeypatch, fitting["runtime"]["cpu_threads"]
         )
     elif fault == "revision":
         monkeypatch.setattr(
@@ -1798,14 +1817,13 @@ def test_authorization_fingerprints_and_mutations(
     with pytest.raises(ValueError, match="original bundle"):
         context.verify_inputs(alternate)
 
-    runtime_probe = evaluation_evidence._probe_runtime
     with monkeypatch.context() as mp:
-        mp.setattr(
-            evaluation_evidence,
-            "_probe_runtime",
-            lambda *args: runtime_probe(*args) | {"cpu_threads": 4},
+        probe_with_mismatched_cpu_threads(
+            mp, record["evaluator"]["runtime"]["cpu_threads"]
         )
-        with pytest.raises(ValueError, match="runtime"):
+        with pytest.raises(
+            ValueError, match="Inconsistent authorized evaluation runtime"
+        ):
             authorized.run(
                 evaluation_spec,
                 matrix.bundle,
