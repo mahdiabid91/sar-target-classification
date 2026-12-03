@@ -5,3 +5,7 @@ docs/results/opensarship_model_selection/** -text
 
 # Preserve exact bytes of verified final-fitting evidence
 docs/results/opensarship_final_fitting/** -text
+
+# Preserve exact bytes of fingerprinted scientific-synthesis outputs
+docs/results/opensarship_scientific_synthesis/** -text
+docs/results/opensarship_scientific_synthesis/figures/*.svg whitespace=cr-at-eol,-blank-at-eol

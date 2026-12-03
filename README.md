@@ -146,6 +146,23 @@ study, 6,497 of the 9,047 total optimizer updates produced the scored
 checkpoints. The rest were Strategy A updates after checkpoint selection.
 [Frozen protocol](docs/opensarship_final_fitting_protocol.md) · [Detailed results](docs/opensarship_final_fitting_results.md) · [Reproducibility instructions](docs/opensarship_final_fitting_results.md#reproducibility) · [Machine-readable results](docs/results/opensarship_final_fitting/)
 
+## OpenSARShip scientific synthesis
+
+The reproduction matched all eight recovered preprocessing tensors exactly
+and produced similar test accuracy distributions for both architectures.
+The corrected procedure introduced independent recurrent states and
+complete batches. Validation-controlled fitting substantially reduced
+fitting effort, and the selected C2 CNN used **62.95% fewer trainable
+parameters** and **64.00% fewer analytical MACs** than the historical CNN.
+[Reproduction](docs/opensarship_reproduction_results.md) · [Ablation](docs/opensarship_ablation_results.md) · [Model selection](docs/opensarship_model_selection_results.md)
+
+Fixed-budget refitting shortened total fitting time for both selected
+architectures and lowered mean macro-F1 and balanced accuracy. Overall
+accuracy rose for L0 while its Cargo recall fell. The studies reuse the
+historical test partition, share acquisition scenes across partitions and
+use few seeds. Vessel-level leakage and image duplication remain
+unresolved. [Final fitting](docs/opensarship_final_fitting_results.md) · [Scientific synthesis and comparison tables](docs/opensarship_scientific_synthesis.md)
+
 ## Reproducibility
 
 - The modular PyTorch models and configuration-driven CLIs preserve the

@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "baseline_git_revision": "dd2ed614bf0710eaa08caeac8104e810f9d57c0e",
+  "scope": "Offline synthesis of tracked publication evidence. Public paper Table 11 and 14 checked. Dataset, historical archive, experiment backups, model fitting and inference were outside this analysis.",
+  "paper": {
+    "doi": "10.3390/s24247954",
+    "tables": [
+      11,
+      14
+    ]
+  },
+  "source_sha256": {
+    "README.md": {
+      "baseline_git_blob_bytes_sha256": "7d998b7650ef488563cdaae87edb0e4e3dc5e6425c330153212b5fcfa6eba853",
+      "role": "context before the new synthesis section"
+    },
+    "configs/opensarship_cnn_ablation_h.json": {
+      "sha256": "25aa90e4e096da3527ebd73a32e83ea4160f92988e310d0fa9d256fcfbde7a64"
+    },
+    "configs/opensarship_cnn_ablation_h_campaign.json": {
+      "sha256": "1b07e44d52ce8376d1af25026e362e84d768239b076d1d28a1780e363bf59e52"
+    },
+    "configs/opensarship_cnn_ablation_s.json": {
+      "sha256": "ece1078d8ad5d326c990a5b6c1c7b44c56464739f29acc00c8445f1e771ac40f"
+    },
+    "configs/opensarship_cnn_ablation_s_campaign.json": {
+      "sha256": "ad96272cf42c4956e549675b96a43a3ac97e07c83fe695c7b753012fccb0cf73"
+    },
+    "configs/opensarship_cnn_ablation_v.json": {
+      "sha256": "66470cd7134bf492cab51f0f56cedddf15668a7ada6a025c21425731ab5b4bd3"
+    },
+    "configs/opensarship_cnn_ablation_v_campaign.json": {
+      "sha256": "4ce65738c1c2beffb352922dd846ff66e834a1f4451c5a42c6c7a7a9ca730bb1"
+    },
+    "configs/opensarship_cnn_ablation_w.json": {
+      "sha256": "48f44e9fc3969fc9ceece49dd20a08107bc5db4a626cb4cfd1f8a972b098133a"
+    },
+    "configs/opensarship_cnn_ablation_w_campaign.json": {
+      "sha256": "2242d51477bc7d64c5d52cfe40c7afa719a8d388ae3f28132206325ab3870d74"
+    },
+    "configs/opensarship_cnn_lstm_ablation_b.json": {
+      "sha256": "765d187e3d978b805812009d4317bc00b4a23944e90d6df781c2ddafcd9eb328"
+    },
+    "configs/opensarship_cnn_lstm_ablation_b_campaign.json": {
+      "sha256": "b428272d7a5bb18513a10a8cbce47e484e79d38089082deca152faf3188ce291"
+    },
+    "configs/opensarship_cnn_lstm_ablation_h.json": {
+      "sha256": "5b3aa41092eb2e05c4bb2ffa196af17f0ff7fc3dec4e481a132a06bb3e88a186"
+    },
+    "configs/opensarship_cnn_lstm_ablation_h_campaign.json": {
+      "sha256": "62e0dad465ac65a2c7dcbd5d290236a436c04c27402fad0f14687cdd6417c324"
+    },
+    "configs/opensarship_cnn_lstm_ablation_i.json": {
+      "sha256": "44bd77cc25e327e0f6b2c07a8b5c40f68465fcdddda41443615016a67ee3dfb9"
+    },
+    "configs/opensarship_cnn_lstm_ablation_i_campaign.json": {
+      "sha256": "d85c879104c77689b239c4e67ca8eb45d100875967801451579973f6a4e0ca67"
+    },
+    "configs/opensarship_cnn_lstm_ablation_s.json": {
+      "sha256": "3fc8e90ee9890a121c1958b8bf00eae7e8e2ede973b542ee763b8cbbb55f8115"
+    },
+    "configs/opensarship_cnn_lstm_ablation_s_campaign.json": {
+      "sha256": "3b4cf04ba350367997576f7c394af17d0038321ab4e43aca15ef75d0cc875a79"
+    },
+    "configs/opensarship_cnn_lstm_ablation_v.json": {
+      "sha256": "0afecabe1e1503abf66934cf3275004865737238db594402251da23cb36fc1e0"
+    },
+    "configs/opensarship_cnn_lstm_ablation_v_campaign.json": {
+      "sha256": "e428feaeecb976a57f6005ec1ed96b751d54c0114ccd564ee5ba645150434edd"
+    },
+    "configs/opensarship_cnn_lstm_ablation_w.json": {
+      "sha256": "88883d09279eb99753544acd99d928f3a13c7431f2f9d87d7f9469b786b3862f"
+    },
+    "configs/opensarship_cnn_lstm_ablation_w_campaign.json": {
+      "sha256": "81287b8fbf6a67f2dd6c5accbda14d08513134ea10f9b68897b2fb8f31750202"
+    },
+    "configs/opensarship_final_fitting_study.json": {
+      "sha256": "44e5b1ca9dfc47af2639c693525798b16d0d03cd22489573adb93a86041ee228"
+    },
+    "configs/opensarship_model_selection_study.json": {
+      "sha256": "e8e2f9ec1cf76c46bae045f66da38124b9a04b0a915e647cbd8d9a8610e86bb1"
+    },
+    "docs/cnn_architecture.md": {
+      "sha256": "3ceadb5e7ff4d192ac255a06cba41fd10236dbf249fc053a33441c51313c6fec",
+      "baseline_git_blob_bytes_sha256": "e5ccbc57857cf6dbd1833b2b388de18cd6d757b0d5d07d6497005742cc841abe",
+      "working_copy_crlf_lines": 124
+    },
+    "docs/cnn_lstm_architecture.md": {
+      "sha256": "0f1eb591d558746740b15acfab620dc16740fd1aa5e9edae3f642f21fcb4e9e7",
+      "baseline_git_blob_bytes_sha256": "ded220a24b206f337a1247ba4b22bee29cc594d64a5fbcfb590f05486fff5474",
+      "working_copy_crlf_lines": 224
+    },
+    "docs/cnn_lstm_dgx_validation.md": {
+      "sha256": "594a49ab2ebfc779cdd159949d43bd92f755e2900d55536e483733f195dbffb7"
+    },
+    "docs/cnn_lstm_evaluation_protocol.md": {
+      "sha256": "6399c2e45b5039d4711db9e55b034349cb8d7246c35bf0cf68c3901922b936fd",
+      "baseline_git_blob_bytes_sha256": "d44e37f12e1fd4f6dcbfd85908333c7e9238fb7ac9a81b9a10453e3b4216f798",
+      "working_copy_crlf_lines": 159
+    },
+    "docs/cnn_lstm_historical_reference.md": {
+      "sha256": "fd4808cca51994289bfbf8e76fc0876e2dc5fbb18bc839b9c562abf7008dfd9e",
+      "baseline_git_blob_bytes_sha256": "f7a0b7c5a647338c75aed155897ce1011ee0898a84f6532a09a567940127f872",
+      "working_copy_crlf_lines": 117
+    },
+    "docs/cnn_lstm_training_protocol.md": {
+      "sha256": "de45d2c51ebb2aa1187a3482470c8b2d02bb480d22b8b06936c8567652380247",
+      "baseline_git_blob_bytes_sha256": "eb57bacc899149f1d58e1fc38abad169606169ced3a01647fc60b3595c570bad",
+      "working_copy_crlf_lines": 190
+    },
+    "docs/corrected_ablation_protocol.md": {
+      "sha256": "81ab22466bd1f349aeb39b4cb068d11ac80885a67fb0829d1965f7a7a076cb1c"
+    },
+    "docs/corrected_protocol.md": {
+      "sha256": "4d932fb6fc51349b85f3a783fcec9a42d8dfab2c3c52fd12e3998fba1493e676",
+      "baseline_git_blob_bytes_sha256": "9714a03e298e5158ba1f4dffe12274e951f7e09c5fd9864f534ff9c93d7fb456",
+      "working_copy_crlf_lines": 390
+    },
+    "docs/historical_manifest_inventory.json": {
+      "sha256": "979a84125dbdaa948597c6f3d79713ec4f1d9316eb9069f6ef5dce677399f398",
+      "baseline_git_blob_bytes_sha256": "3896be6d6f795d1482955b7ada6562d97fbbdc7308b9fe077d37511d57da040f",
+      "working_copy_crlf_lines": 142
+    },
+    "docs/opensarship_ablation_results.md": {
+      "sha256": "90989a02933f56a902a79f119f57f4e72aa7a741805d58786233caeae41582c5"
+    },
+    "docs/opensarship_final_evaluation.md": {
+      "sha256": "9c850fbad0b1c1f3782994827f26d268ddeaa5eafb61770809d9f401d34b49a1"
+    },
+    "docs/opensarship_final_fitting_protocol.md": {
+      "sha256": "0fb4b5575120d63163fab7de3158d65793365d068d21fa38037c42a7b40c5599"
+    },
+    "docs/opensarship_final_fitting_results.md": {
+      "sha256": "dbe89fc5fb1b6e669696e7b4c57d5f10559f75e9cd356466dde86aef618424bd"
+    },
+    "docs/opensarship_labels.md": {
+      "sha256": "5f74ca99a84e9985a0fec2457e152f98eeff80261400d3c9223ce67e78baf767"
+    },
+    "docs/opensarship_model_selection_protocol.md": {
+      "sha256": "086720173cd53232678f158669b39c935d4eb4334ab637b1991d6d978a29196b"
+    },
+    "docs/opensarship_model_selection_results.md": {
+      "sha256": "32c61508ff12ec23be13d28419db1d14f62bb0929707021d75bdb6e3a9649854"
+    },
+    "docs/opensarship_offline_analysis.md": {
+      "sha256": "41adb1140dc9572f8019b46308f6c57285c0c0cdfe15540df495a04540a72eeb",
+      "baseline_git_blob_bytes_sha256": "5775ba7b61de624d340c2e83284a86742561bb38cfe8036a18e262c821cc3980",
+      "working_copy_crlf_lines": 231
+    },
+    "docs/opensarship_reproduction_results.md": {
+      "sha256": "6cd3f1db264496046d83fc57b916f434c1a1265151811d4ade7d9227d87ddc4f"
+    },
+    "docs/opensarship_verification.json": {
+      "sha256": "17ad42fc140b5d46f4dfc05f5d78a9e420a6bdab9f957576b363ec572502e738",
+      "baseline_git_blob_bytes_sha256": "5760e0d351f5070369605cf4f12200dd35cad93e69bca437fadc990ac7ddc5ed",
+      "working_copy_crlf_lines": 135
+    },
+    "docs/preprocessing.md": {
+      "sha256": "1c3667f6d1b029bc2300966024a992464cb56d68560fe69d822c311c55f4f0bf",
+      "baseline_git_blob_bytes_sha256": "9347bb267d09cfa62739cd0fa16b911af854aaff8ecd397a506be1d9d960ee0b",
+      "working_copy_crlf_lines": 184
+    },
+    "docs/preprocessing_verification.json": {
+      "sha256": "9de5f7d1ed9082b7f2b57fbff5f32216f41043da1133f3df5bf520a3c7fd0b0e",
+      "baseline_git_blob_bytes_sha256": "c37ac9f07dc11833e8112865196ddf706132f0e3ee9c6592c040e168dbed5004",
+      "working_copy_crlf_lines": 313
+    },
+    "docs/reference/opensarship_cnn.json": {
+      "sha256": "81e31e22959a1f3cf3f80e1129671daa24ce36ba8f92f7191f60f3ae22dae2a5",
+      "baseline_git_blob_bytes_sha256": "e2ddfd284931f0a0c215c1c63bf869854ca8417aa3852b6657bda1956356c988",
+      "working_copy_crlf_lines": 267
+    },
+    "docs/reference/opensarship_cnn_lstm.json": {
+      "sha256": "954b3620e59851f3d24c23f9cfdf3e50693d94e8c22baca6fe155ed29bf6a92d",
+      "baseline_git_blob_bytes_sha256": "dd1cd5fc9eef597eb5da28eac8adf149d988821c2f61e17544269a539f44d6b8",
+      "working_copy_crlf_lines": 262
+    },
+    "docs/reference/opensarship_model_selection_complexity.json": {
+      "sha256": "f926dfa0ffc3806d0322739e512267cb8298ae9cab2b6a7532544dc72aa0a6ff"
+    },
+    "docs/reproduction_protocol.md": {
+      "sha256": "db0daad7181042fc48ce845d23a59ae25dc8781ced271ceaa584c5f31f3c848f",
+      "baseline_git_blob_bytes_sha256": "d8647c3bc7208f1bb7537f66a204e5fa4fecf1b79b5f9b485903c774d65497b2",
+      "working_copy_crlf_lines": 212
+    },
+    "docs/results/opensarship_ablation/ablation_per_run.csv": {
+      "sha256": "7bed180c9bb0adea0932ae22002ceac8195ea81ecc22b1dbae3a42476586d0e1"
+    },
+    "docs/results/opensarship_ablation/ablation_statistics.json": {
+      "sha256": "1f87b80c95639a02f46abb9bccd7364daf6d48f14228145f4cc0923657e7c815",
+      "baseline_git_blob_bytes_sha256": "af9c8c2feb09bc5638f361dc3a54136b7c9f15fdae1f4e5dbf62cda6defe7a9d",
+      "working_copy_crlf_lines": 13672
+    },
+    "docs/results/opensarship_ablation/paired_contrasts.json": {
+      "sha256": "7d7e6804ffe812329f7f3a557564fc6cfbea4b45522650d4b83da8acd5ce1045",
+      "baseline_git_blob_bytes_sha256": "410058313fe68987a7be55ede7997f57be96bfef0342023711d29927572fd9ef",
+      "working_copy_crlf_lines": 15122
+    },
+    "docs/results/opensarship_ablation/provenance.json": {
+      "sha256": "54cdd66304d0e947442e7500dc945948f76c866265b25085c5c619dacabc3f1c",
+      "baseline_git_blob_bytes_sha256": "b19c98ef9d15f20dd801e9126abc5f506935147cd6678dd94094a94f1973b6c4",
+      "working_copy_crlf_lines": 4897
+    },
+    "docs/results/opensarship_ablation/training_artifact_sha256.csv": {
+      "sha256": "6cd94baed2ef380e68d00d9df7a813e5f6e8d6079d54eeb487d7cb84dd6fedf7"
+    },
+    "docs/results/opensarship_ablation/training_dynamics.json": {
+      "sha256": "264ade6f19f41c0036f13b7249e7e1cf7363a536a1395885dbfe0e519c9d4f1f",
+      "baseline_git_blob_bytes_sha256": "ec47a2ee9ce4fb1edf2456551e81abb619e80741390210d0f9ce08f943a02f67",
+      "working_copy_crlf_lines": 8701
+    },
+    "docs/results/opensarship_ablation/trajectory_comparisons.json": {
+      "sha256": "b944847e0c55597a10ebaeaacc73dc04e9ae578b470a2a3028dd819a9dcf6845",
+      "baseline_git_blob_bytes_sha256": "d191d6b7fa98e80107947295169b4e28834be11a9ae31d57abd9987c6151e46b",
+      "working_copy_crlf_lines": 1855
+    },
+    "docs/results/opensarship_comparison/comparative_per_run.csv": {
+      "sha256": "8b99d48273b49764ef6f358832fe5262806f2c7a68051d9ef921e720b722e76c",
+      "baseline_git_blob_bytes_sha256": "0cdfa3c3aff62279e01b6f50713c794068378bd78e061572cd61b9125fd3f32e",
+      "working_copy_crlf_lines": 61
+    },
+    "docs/results/opensarship_comparison/comparative_statistics.json": {
+      "sha256": "cc0c3d7f205f8d284e0a5f913a9f915d814a223ef749dbcc09489cfc8a5d29d9",
+      "baseline_git_blob_bytes_sha256": "4843aff2b952ac281c5b83b5167bd9d3eb29502db641196e7ca593dccb08cdd1",
+      "working_copy_crlf_lines": 1381
+    },
+    "docs/results/opensarship_comparison/provenance.json": {
+      "sha256": "cff0ebd784ee6037d3ddd4c645f95121a96c8cc2d2c7098f7a87f1dad99d0b69",
+      "baseline_git_blob_bytes_sha256": "21eda0d4506be3f5b15f1fb495de9e7bcc83f9d6c252c623c385d4e3b69ebee7",
+      "working_copy_crlf_lines": 453
+    },
+    "docs/results/opensarship_comparison/representative_comparison.json": {
+      "sha256": "017d9cc786a89a8ef0ad30b96ab213a3114e83dd54660159ed805babc2d536a7",
+      "baseline_git_blob_bytes_sha256": "b4ad951161e4478ae75908f27881561841a11781550b7989abd588ba56e14cfb",
+      "working_copy_crlf_lines": 374
+    },
+    "docs/results/opensarship_comparison/training_artifact_sha256.csv": {
+      "sha256": "38b52b6d91498001faa635af8044db51b8e71e943d7ea5c1189555aa5754fbbf"
+    },
+    "docs/results/opensarship_comparison/training_dynamics.json": {
+      "sha256": "fb9f0c541d1f1a6e411df6ff2b5466d9142a17269ac78329a201033ae3c517d6",
+      "baseline_git_blob_bytes_sha256": "54264fd8b295d1d2fb36b102bf332561450ccd84ffe532b9117307534cff3a44",
+      "working_copy_crlf_lines": 1583
+    },
+    "docs/results/opensarship_final_fitting/artifact_sha256.csv": {
+      "sha256": "8d656212856fe7c61ab83cdf6e971ad92e0431eef73b98f84865f13cd95977f1"
+    },
+    "docs/results/opensarship_final_fitting/figures/fitting_durations.png": {
+      "sha256": "ce966661d35df598d20f9f080b8038a6ab2275a4ed42bf2d7b5b87325a46738d"
+    },
+    "docs/results/opensarship_final_fitting/figures/fitting_durations.svg": {
+      "sha256": "56c8275569aa70921dc2b60bca29516663b1d73a3b785acd5a832077d26756ea"
+    },
+    "docs/results/opensarship_final_fitting/figures/fitting_effort.png": {
+      "sha256": "92fa465e33d0663a68847a64998c40a603eb881a0d5639ffc9bac2525758e35d"
+    },
+    "docs/results/opensarship_final_fitting/figures/fitting_effort.svg": {
+      "sha256": "2785354431caa2dcb4bc4d40eff78af16929410a1834754117ed83f05fca8417"
+    },
+    "docs/results/opensarship_final_fitting/figures/matched_test_differences.png": {
+      "sha256": "cad258d7988540a82b4105f6f0b4c43b1a263f4fea10abe48baa7ab03528909d"
+    },
+    "docs/results/opensarship_final_fitting/figures/matched_test_differences.svg": {
+      "sha256": "f0bf86ad5ee7c1c24ab549b6b27acafba968c78e086b8f5924748d5771e0e18b"
+    },
+    "docs/results/opensarship_final_fitting/figures/per_class_performance.png": {
+      "sha256": "639f0251ba5bf1b3da90c23df018aedae24abbe64884c8ceb2802fc68f21edd0"
+    },
+    "docs/results/opensarship_final_fitting/figures/per_class_performance.svg": {
+      "sha256": "0201fe96d82a0e0616e921b9d9ce13eb0ebbf2b787f9d6a103a59256388b105f"
+    },
+    "docs/results/opensarship_final_fitting/figures/test_performance.png": {
+      "sha256": "e674b6d2b1fd896369e4dcee7fc848c88c7fb99885684a07cacb45e6badcffab"
+    },
+    "docs/results/opensarship_final_fitting/figures/test_performance.svg": {
+      "sha256": "4c84e0b241807803a371cbe6f123e2890698bd82d33661e7d9a1478f725018ef"
+    },
+    "docs/results/opensarship_final_fitting/final_fitting_report.md": {
+      "sha256": "15d9a3741f26ff23d056f491e83aa353b56cf762b5c91b11c1e6eac72c8c0513"
+    },
+    "docs/results/opensarship_final_fitting/group_statistics.json": {
+      "sha256": "27ff6ed5e3bb50361e4f3d3b6168fa85c11a42fa64d73ab9ec8875718edb77a5"
+    },
+    "docs/results/opensarship_final_fitting/paired_differences.csv": {
+      "sha256": "931f355dd87f98e15974389795fbc20a0dcac752985c560fc1a58907785e3a16"
+    },
+    "docs/results/opensarship_final_fitting/paired_statistics.json": {
+      "sha256": "54ba9ae1590de40cddb55ac04a5557850c99814a5035e60acfff0f9e75f36edb"
+    },
+    "docs/results/opensarship_final_fitting/per_run.csv": {
+      "sha256": "e76325e200a9864a3a04c610510b7388fac90bf66328cb129d7ef8465ac1a0db"
+    },
+    "docs/results/opensarship_final_fitting/per_run.json": {
+      "sha256": "ef03c19db358cf2e8443486c6120157f2be071cfe68e2f6f13a930862ce39b4b"
+    },
+    "docs/results/opensarship_final_fitting/provenance.json": {
+      "sha256": "67a2143947b5fb7221ebc070a183f331c7ba2cef516994fab4fa1dd0b26e269c"
+    },
+    "docs/results/opensarship_final_fitting/publication_provenance.json": {
+      "sha256": "c032b8fff3cb4b388856e794ca98720e8f9569ef129cbaebbf1411ed2426bf73"
+    },
+    "docs/results/opensarship_final_fitting/records/evaluation_authorization.json": {
+      "sha256": "56d65d492bc1a4e11b50023c2e46de3ee47f357d4880d4e7e3897e4ee6d1fcd6"
+    },
+    "docs/results/opensarship_final_fitting/records/evaluation_status.json": {
+      "sha256": "046b32cdf6d1ef127f89722b10f76051e72603e9adb25cf272fc4744900353be"
+    },
+    "docs/results/opensarship_final_fitting/records/fitting_completion_manifest.json": {
+      "sha256": "226928802ae1690c141d74175955d9ac6e28a397ff92a40c952ccdea48579ccc"
+    },
+    "docs/results/opensarship_final_fitting/records/fitting_preflight.json": {
+      "sha256": "02f892b99a13e7139cb441600326dedd86fed3812751ec9cd016e9319ff0eda3"
+    },
+    "docs/results/opensarship_final_fitting/records/runtime_preflight.json": {
+      "sha256": "f95bf5ae7687041c2817b1610c2b8eefffd67648ffc3868912c94abbee90cb7c"
+    },
+    "docs/results/opensarship_model_selection/computational_budgets.json": {
+      "sha256": "a8e93879d429f6786bac7f32dfae34560eef11d1449c53472908641838e671a2"
+    },
+    "docs/results/opensarship_model_selection/confirmation/candidate_complexity.json": {
+      "sha256": "4c09798070f9d09193f0cc1205242cce9d62db24071da218fc84708f087deff8"
+    },
+    "docs/results/opensarship_model_selection/confirmation/candidate_statistics.json": {
+      "sha256": "73ad2df5ddc540e2c6767c1d98ffacb5efa06603392f30c723c8fd24ea6da958"
+    },
+    "docs/results/opensarship_model_selection/confirmation/final_selection.json": {
+      "sha256": "b0a1d5fe52987d1ad128c27858d58ee01811ce81da115e7b6da0da774e880c0a"
+    },
+    "docs/results/opensarship_model_selection/confirmation/paired_objective_contrasts.json": {
+      "sha256": "9fc109d65ed706bd793df16846e19d7021dd60fae3798e98fdc18c4992720754"
+    },
+    "docs/results/opensarship_model_selection/confirmation/pareto_frontier.json": {
+      "sha256": "6988de1799ed8bba4d677d729bf469f97219380f81817ffd6c675f403eedede6"
+    },
+    "docs/results/opensarship_model_selection/confirmation/per_run.csv": {
+      "sha256": "288d3956aaaa1e190d55e35ae4e54cac90f04d5369031dcffe2fa110b0d5a069"
+    },
+    "docs/results/opensarship_model_selection/confirmation/provenance.json": {
+      "sha256": "208786c8cfbeed159a11feefb77a33a6e63e13eee1047f2f9f65fa866085802b"
+    },
+    "docs/results/opensarship_model_selection/confirmation/selection_decisions.json": {
+      "sha256": "1de54a8d5aa456cd388f49726faf2541d701a2e8a650224c8e92e84b819b66f1"
+    },
+    "docs/results/opensarship_model_selection/confirmation/sensitivity_analysis.json": {
+      "sha256": "116e61ec31076a031841dfd00ae74d3f40a9a45ebe600b04eccc12d58a92478e"
+    },
+    "docs/results/opensarship_model_selection/confirmation/training_artifact_sha256.csv": {
+      "sha256": "a73393512cfbc83585b331b76c18c5d33054d8ecb1e4a0e86a5c7fd0b1a86c86"
+    },
+    "docs/results/opensarship_model_selection/publication_provenance.json": {
+      "sha256": "8d48860dd1372d6c6a2dfc62880dd9c42ebb0d7081e691e286537d4f6f184044"
+    },
+    "docs/results/opensarship_model_selection/screening/candidate_complexity.json": {
+      "sha256": "831ba5f3d6fa2f2aaf4b4d78bb83ae1db7b68721a3da5751fb4dbb12b0c1e9e6"
+    },
+    "docs/results/opensarship_model_selection/screening/candidate_statistics.json": {
+      "sha256": "4fc1601f19c539d0bca96905a1aefa1e8b9d1eda79d14a6dbca4b6422e8d8e9e"
+    },
+    "docs/results/opensarship_model_selection/screening/pareto_frontier.json": {
+      "sha256": "f36e01012c3f1745e08b1ab818110746b915a71d4dffe16a7364beb7ef1732d3"
+    },
+    "docs/results/opensarship_model_selection/screening/per_run.csv": {
+      "sha256": "24e1a0baf58b4bee2f7b497daa4adb8b1c456f48f2336f3c1ac963fa36681a7f"
+    },
+    "docs/results/opensarship_model_selection/screening/promotion_manifest.json": {
+      "sha256": "08afd100eae9ec2bcfcbcc55b3e27fa00b95b13ae000d54f2b3e4e7fef42e364"
+    },
+    "docs/results/opensarship_model_selection/screening/provenance.json": {
+      "sha256": "5ebf6834d9954fb03902b2603c18483e3f9a3166457ea8a4dd505d9c54e8aab9"
+    },
+    "docs/results/opensarship_model_selection/screening/selection_decisions.json": {
+      "sha256": "279adb99d61eb1b30f54d11883680e9ae8bb350a415696f4a11afe241d3debc9"
+    },
+    "docs/results/opensarship_model_selection/screening/sensitivity_analysis.json": {
+      "sha256": "4769c674421cd8104f6474b8fdd20f0afc8892a616b6caaedc71af1b613025aa"
+    },
+    "docs/results/opensarship_model_selection/screening/training_artifact_sha256.csv": {
+      "sha256": "b99feb235363c69303fb494fb8312c1bde4a9a8d79ff17b42051ef46f902b263"
+    },
+    "docs/results/opensarship_model_selection/verified_findings.json": {
+      "sha256": "d4601cc8ef86bab8480b0ec9ffbbce55dfbca1cc9916e239287aabf6815a2fb1"
+    },
+    "docs/training_protocol.md": {
+      "sha256": "c08182be6ec9978cc834e3d597dcaf495cd31b676c0389aa4a3ceb6f71031ec2",
+      "baseline_git_blob_bytes_sha256": "9a88ca2aeec22e46c3c9bbda0442f3998bd994e10283b38cf810273d564b79b1",
+      "working_copy_crlf_lines": 197
+    },
+    "src/sar_classification/analysis/figures.py": {
+      "sha256": "23409f7f404293b7d739724b10edf494ae1490eb73b61284fe388e92598da953"
+    },
+    "src/sar_classification/analysis/model_complexity.py": {
+      "sha256": "a4ed08673b6bbde04ca471017f5949987a4e6ca982e8225108899559f1bdd1ac"
+    },
+    "src/sar_classification/training/engine.py": {
+      "sha256": "abc996167c019861304994a869736e4c3f42f73ca466304523de8663d20aa5a4"
+    }
+  },
+  "fingerprint_verification": {
+    "historical_reference_checks": "2 Windows CRLF reference digests and 30 historical row matches",
+    "final_fitting_fingerprints": "23 raw publication digests, raw and canonical study config digests, two record seals and the shared ordered test-identifier digest",
+    "ablation_config_fingerprints": "20 frozen Git configuration blobs",
+    "model_selection_fingerprints": "19 raw stage artifact digests and the canonical frozen study digest"
+  },
+  "definitions": {
+    "group_statistics": "Arithmetic mean, sample SD (n - 1), and median over full run coverage. Classification means and medians are percentages, SDs and paired classification differences are percentage points.",
+    "accuracy": "100 times integer correct divided by 169 real labels. Historical and reproduced accuracy comes from recorded counts; corrected accuracy comes from confusion diagonals.",
+    "macro_f1_and_balanced_accuracy": "Mean class F1 and mean class recall in Cargo, Bulk Carrier, Container Ship order. Reproduced metrics aggregate the published per-class records. Corrected metrics derive independently from the confusion matrices.",
+    "test_ce": "Unweighted CE in loss units. Reproduced values are recorded per-run test results. Corrected values divide the recorded numerator by the real-sample denominator. Logits are necessary for independent loss recomputation.",
+    "effort": "Distinct processed samples exclude the skipped hybrid fitting singleton. Counts through the checkpoint include its epoch. Historical and reproduced totals multiply completed or best epochs by observations and updates per epoch. Corrected A uses validated epoch coverage and corrected B uses recorded successful updates.",
+    "architecture_complexity": {
+      "excluded": [
+        "bias additions",
+        "activations",
+        "pooling",
+        "dropout",
+        "LSTM elementwise state updates",
+        "data movement"
+      ],
+      "images": 1,
+      "included": [
+        "convolution kernels",
+        "linear weights",
+        "LSTM input and recurrent gate matrices"
+      ],
+      "input_shape": [
+        1,
+        128,
+        128
+      ],
+      "method": "One MAC per weight multiply-accumulate at each output position or step"
+    },
+    "timing": "Historical and reproduced training timers differ from corrected training-batch and total-fitting timers. Total fitting at the corrected timing boundary and common-boundary checkpoint-producing time are unavailable for the older groups. Test scoring and corrected campaign-attempt clocks are excluded from fitting durations.",
+    "comparability": "Historical-to-reproduced-to-corrected comparisons are unpaired and descriptive. A/B differences are paired by architecture and seed only within the corrected final study. Validation-only studies contribute no test metrics.",
+    "missing_values": "CSV empty means unavailable, including original group class metrics and test CE, and total fitting on older timing boundaries. Figure annotations explicitly mark unavailable scores. Zero is observed zero. Historical representative metrics do not fill group fields."
+  },
+  "rendering": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "matplotlib": "3.11.2",
+    "freetype": "2.14.3",
+    "pillow": "13.0.0",
+    "font": "DejaVu Sans",
+    "png_dpi": 180,
+    "svg_metadata": "Suppress Date metadata and use the repository SVG hash salt.",
+    "byte_policy": "Published checks hash raw bytes. The two historical reference fingerprints match verbatim Windows CRLF checkouts and differ from LF Git blob bytes. Fingerprinted final and model-selection publication sources are checked as stored. SVG CRLF and renderer trailing whitespace are retained. The scoped Git attributes preserve bytes and exclude that generated whitespace from the SVG diff check."
+  },
+  "output_sha256": {
+    "computational_comparison.csv": {
+      "sha256": "7482e9a687e0ebcc8ebf9f7132660da102d5ceb390ecc9338f98963a58d8f873",
+      "bytes": 3340,
+      "git_object_id": "00ecbe2829c3f09f5b2ebd5dd0cc7e18591f7c54",
+      "crlf_lines": 0,
+      "lf_only_lines": 9,
+      "lines_with_renderer_trailing_whitespace": 0
+    },
+    "figures/architecture_complexity.png": {
+      "sha256": "7ee3c793d58969cc5065524c58f4d7822dc48dd7a471135bcabf229adab94c03",
+      "bytes": 62144,
+      "git_object_id": "9482cfb29c8fb04fb34a89ceed6055dec7a3c39e",
+      "size_px": [
+        1800,
+        558
+      ]
+    },
+    "figures/architecture_complexity.svg": {
+      "sha256": "fe2b4b78b693ba5666f530edf3c38010a3655a841f15bc94b0979ae7c89580da",
+      "bytes": 16654,
+      "git_object_id": "5b77060024569144772dc0797e234ff0f094bcf5",
+      "crlf_lines": 412,
+      "lf_only_lines": 0,
+      "lines_with_renderer_trailing_whitespace": 72
+    },
+    "figures/fitting_effort.png": {
+      "sha256": "0f64fdff717a8cc43b54a1e738079428a0b0b078da66c62cfb526b5443299784",
+      "bytes": 127397,
+      "git_object_id": "8d32628b8b7c8558411af702bfaad9401da0a01c",
+      "size_px": [
+        1980,
+        846
+      ]
+    },
+    "figures/fitting_effort.svg": {
+      "sha256": "85c09c89642882a6369695bb539ac5e0d0abb63eb31b178099e9748bd25bf71d",
+      "bytes": 56373,
+      "git_object_id": "15236acb1b656f95f80f865a4b62e927bcc5fd92",
+      "crlf_lines": 1505,
+      "lf_only_lines": 0,
+      "lines_with_renderer_trailing_whitespace": 168
+    },
+    "figures/test_performance.png": {
+      "sha256": "0d9162713850809af0530259212b10bcba336b3f0a2d4137239c71d9572286eb",
+      "bytes": 210510,
+      "git_object_id": "dc4519d9f74f050e547a8dcbe61bad654db1e03e",
+      "size_px": [
+        1980,
+        1170
+      ]
+    },
+    "figures/test_performance.svg": {
+      "sha256": "347c9e1bb26b6e87e2358d268f5f7b4f7d972162bce8c55861ea023edb598225",
+      "bytes": 57698,
+      "git_object_id": "d32556d5d67782ed6e80ba09c930a4d736bc2897",
+      "crlf_lines": 1414,
+      "lf_only_lines": 0,
+      "lines_with_renderer_trailing_whitespace": 162
+    },
+    "unified_comparison.csv": {
+      "sha256": "d0e6b14b3f0219b316071b38fce2103fd364554a5ab2a9e516056b07f35a31a6",
+      "bytes": 2317,
+      "git_object_id": "457d7e5e53e920c0db468832c2bb86f8429255c1",
+      "crlf_lines": 0,
+      "lf_only_lines": 9,
+      "lines_with_renderer_trailing_whitespace": 0
+    }
+  }
+}
