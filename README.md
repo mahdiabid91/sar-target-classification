@@ -1,5 +1,7 @@
 # OpenSARShip ship classification in SAR imagery
 
+[![CPU continuous integration](https://github.com/mahdiabid91/sar-target-classification/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mahdiabid91/sar-target-classification/actions/workflows/ci.yml)
+
 This repository reproduces the OpenSARShip experiments for the traditional
 convolutional network (`TraditionalCNN`) and the hybrid CNN–LSTM
 (`HybridCNNLSTM`) from Toumi et al. The comparison covers 15 historical
@@ -179,22 +181,38 @@ unresolved. [Final fitting](docs/opensarship_final_fitting_results.md) · [Scien
 ## Install and check the project on CPU
 
 From the repository root, use Python 3.10 or newer. This PowerShell setup
-installs the project and its test, Ruff and plotting extras. For POSIX
-shells, use `python3 -m venv .venv` and `.venv/bin/python` for subsequent
-commands.
+uses the CI CPU wheels and installs the project with its test, Ruff and
+plotting extras on Windows x64. On Linux x64, use `python3 -m venv .venv` and
+`.venv/bin/python` for subsequent commands. Use a full Git checkout so the
+provenance tests can read frozen configuration blobs.
 
 ```powershell
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -e ".[dev,test,analysis]"
+.venv/Scripts/python.exe -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu -r .github/ci-cpu-constraints.txt
+.venv/Scripts/python.exe -m pip install -c .github/ci-cpu-constraints.txt -e ".[dev,test,analysis]"
 .venv/Scripts/python.exe -m pip check
+.venv/Scripts/python.exe -m sar_classification.train --help
+.venv/Scripts/python.exe -m sar_classification.train_corrected --help
+.venv/Scripts/python.exe -m sar_classification.final_fitting_evaluation run --help
 .venv/Scripts/python.exe -m sar_classification.analysis.compare --help
-.venv/Scripts/python.exe -m pytest -p no:cacheprovider
 .venv/Scripts/python.exe -m ruff check .
 .venv/Scripts/python.exe -m ruff format --check .
+.venv/Scripts/python.exe -m pytest -p no:cacheprovider --durations=10
 ```
 
-These checks use synthetic fixtures and require no OpenSARShip files,
-historical checkpoints or GPU.
+### Continuous integration
+
+GitHub Actions runs Ruff lint and formatting checks on Ubuntu 24.04 with
+Python 3.13. On the same runner image, the Python 3.10 and 3.13 regression jobs
+check dependencies, verify the CPU backend, exercise the CLI help commands and
+run the full pytest suite. Use the commands above with either Python version for
+local checks. For the version diagnostics and backend assertions, see the
+[workflow](.github/workflows/ci.yml).
+
+The regression suite verifies software behavior with synthetic fixtures and CPU
+wheels. It runs without a GPU, real SAR images or historical checkpoints.
+Scientific experiment reproduction uses the data, configurations and runbooks
+described below.
 
 ## Reproduce or analyze the campaigns
 

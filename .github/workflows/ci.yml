@@ -1,0 +1,101 @@
+name: CPU continuous integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install Ruff
+        run: python -m pip install ruff
+      - name: Lint
+        run: python -m ruff check .
+      - name: Check formatting
+        run: python -m ruff format --check .
+
+  regression:
+    name: CPU regression (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.13']
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Provenance tests read frozen configuration blobs by commit ID.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            .github/ci-cpu-constraints.txt
+      - name: Install the CPU wheels and test dependencies
+        run: |
+          python -m pip install --only-binary=:all: --no-deps \
+            --index-url https://download.pytorch.org/whl/cpu \
+            -r .github/ci-cpu-constraints.txt
+          python -m pip install -c .github/ci-cpu-constraints.txt -e '.[test,analysis]'
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Report versions and verify the CPU backend
+        run: |
+          python - <<'PY'
+          import platform
+          from importlib.metadata import version
+
+          import torch
+          import torchvision
+
+          print(f"Python {platform.python_version()} on {platform.platform()}")
+          for name in ("torch", "torchvision", "numpy", "imageio", "tifffile",
+                       "Pillow", "matplotlib", "pytest"):
+              print(f"{name} {version(name)}")
+          print(f"CUDA build version: {torch.version.cuda}")
+          print(f"HIP build version: {torch.version.hip}")
+          print(f"CUDA available: {torch.cuda.is_available()}")
+          print(f"PyTorch CPU threads: {torch.get_num_threads()}")
+          assert torch.__version__.endswith("+cpu"), torch.__version__
+          assert torchvision.__version__.endswith("+cpu"), torchvision.__version__
+          assert torch.version.cuda is None and torch.version.hip is None
+          assert not torch.backends.cuda.is_built()
+          assert not torch.cuda.is_available()
+          assert torch.ones(2, device="cpu").sum().item() == 2
+          PY
+      - name: Smoke-test CLI help
+        run: |
+          python -m sar_classification.train --help
+          python -m sar_classification.train_corrected --help
+          python -m sar_classification.final_fitting_evaluation run --help
+          python -m sar_classification.analysis.compare --help
+      - name: Run the full regression suite
+        run: python -m pytest -p no:cacheprovider --durations=10
