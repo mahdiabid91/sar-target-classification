@@ -20,6 +20,9 @@ _WARMUP = 20
 _TIMED = 100
 _SCHEMA_VERSION = 2
 _THREAD_ENVIRONMENT = ("OMP_NUM_THREADS", "MKL_NUM_THREADS")
+_LINUX_POWER_SUPPLY = Path("/sys/class/power_supply")
+_LINUX_CPUFREQ = Path("/sys/devices/system/cpu/cpufreq")
+_EMPTY_POWER_SUPPLY = "empty_linux_power_supply_directory"
 _PLAN = "benchmark-plan.json"
 _PROGRESS = "completed-groups.json"
 _REPO = Path(__file__).resolve().parents[3]
@@ -156,22 +159,46 @@ def _power():
             ["powercfg", "/getactivescheme"], text=True
         ).strip()
         return {"ac_online": status[0] == 1, "power_policy": plan}
-    supply = Path("/sys/class/power_supply")
-    mains = sorted(
-        source / "online" for source in supply.glob("*") if (source / "online").exists()
-    )
+    # Explicit enumeration distinguishes an empty directory from an unavailable one.
+    supplies = sorted(_LINUX_POWER_SUPPLY.iterdir())
+    online = []
+    for source in supplies:
+        if (source / "type").read_text(encoding="ascii").strip() == "Battery":
+            continue
+        try:
+            online.append((source / "online").read_text(encoding="ascii").strip())
+        except FileNotFoundError:
+            # Some devices do not expose an online attribute.
+            continue
     governors = {
-        str(path): path.read_text().strip()
+        str(path): path.read_text(encoding="ascii").strip()
         for path in sorted(
-            Path("/sys/devices/system/cpu").glob("cpufreq/policy*/scaling_governor")
+            policy / "scaling_governor"
+            for policy in _LINUX_CPUFREQ.iterdir()
+            if policy.name.startswith("policy")
         )
     }
-    return {
-        "ac_online": any(path.read_text().strip() == "1" for path in mains)
-        if mains
-        else None,
-        "power_policy": governors or None,
+    power = {
+        "ac_online": "1" in online if online else None,
+        "power_policy": governors if governors and all(governors.values()) else None,
     }
+    if not supplies:
+        power["ac_unavailable_reason"] = _EMPTY_POWER_SUPPLY
+    return power
+
+
+def _power_for_plan(observed, confirm_mains_powered):
+    if observed["power_policy"]:
+        if observed["ac_online"] is True:
+            return observed
+        if (
+            sys.platform == "linux"
+            and confirm_mains_powered
+            and observed["ac_online"] is None
+            and observed.get("ac_unavailable_reason") == _EMPTY_POWER_SUPPLY
+        ):
+            return {**observed, "operator_confirmed_mains_powered": True}
+    raise RuntimeError(f"Cannot verify AC power and a fixed power plan: {observed}")
 
 
 def _cpu_times():
@@ -680,9 +707,8 @@ def benchmark_summary(records, baseline):
 
 def _orchestrate(args):
     pilot = _read(args.pilot)
-    power = _power()
-    if not power["ac_online"] or not power["power_policy"]:
-        raise RuntimeError(f"Cannot verify AC power and a fixed power plan: {power}")
+    observed_power = _power()
+    power = _power_for_plan(observed_power, args.confirm_mains_powered)
     groups = list(_paired_groups(pilot))
     plan = _measurement_plan(args, pilot, power)
     plan_digest = _record_digest(plan)
@@ -703,15 +729,15 @@ def _orchestrate(args):
     for group in groups[len(completed) :]:
         entries = []
         for identity in group:
-            if _power() != power:
+            if _power() != observed_power:
                 raise RuntimeError("Host power settings changed during benchmarking")
             entries.append(_run_one(args, output, *identity))
-        if _power() != power:
+        if _power() != observed_power:
             raise RuntimeError("Host power settings changed during benchmarking")
         records.extend(_validate_group(output, group, entries, plan, plan_digest, seen))
         completed.append(entries)
         _write(output / _PROGRESS, {"groups": completed})
-    if _power() != power:
+    if _power() != observed_power:
         raise RuntimeError("Host power settings changed during benchmarking")
     summary = {}
     for group in pilot["groups"].values():
@@ -762,6 +788,11 @@ def main(argv=None):
         parser.add_argument(f"--{option}", type=Path, required=True)
     parser.add_argument("--cores", type=int, nargs=4)
     parser.add_argument("--resume-from", type=Path)
+    parser.add_argument(
+        "--confirm-mains-powered",
+        action="store_true",
+        help="Attest to mains power on Linux when /sys/class/power_supply is empty",
+    )
     parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     args.bundle = args.bundle.resolve()

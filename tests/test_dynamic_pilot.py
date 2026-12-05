@@ -104,6 +104,156 @@ def test_benchmark_schedule_and_latency_accounting():
     }
 
 
+@pytest.fixture
+def linux_power_paths(tmp_path, monkeypatch):
+    supply = tmp_path / "power_supply"
+    supply.mkdir()
+    governor = tmp_path / "cpufreq/policy0/scaling_governor"
+    governor.parent.mkdir(parents=True)
+    governor.write_text("performance\n", encoding="ascii")
+    monkeypatch.setattr(dynamic_benchmark, "sys", SimpleNamespace(platform="linux"))
+    monkeypatch.setattr(dynamic_benchmark, "_LINUX_POWER_SUPPLY", supply)
+    monkeypatch.setattr(dynamic_benchmark, "_LINUX_CPUFREQ", governor.parent.parent)
+    return supply, governor
+
+
+def _linux_supply(directory, source_type, online=None):
+    directory.mkdir()
+    (directory / "type").write_text(source_type, encoding="ascii")
+    if online is not None:
+        (directory / "online").write_text(online, encoding="ascii")
+
+
+@pytest.mark.parametrize("online", ["1", "0"])
+def test_linux_benchmark_power_uses_observed_ac(linux_power_paths, online):
+    supply, governor = linux_power_paths
+    _linux_supply(supply / "AC", "Mains", online)
+    _linux_supply(supply / "BAT0", "Battery", "1")
+    power = dynamic_benchmark._power()
+    assert power == {
+        "ac_online": online == "1",
+        "power_policy": {str(governor): "performance"},
+    }
+    for confirm in (False, True):
+        if online == "1":
+            assert dynamic_benchmark._power_for_plan(power, confirm) == power
+        else:
+            with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+                dynamic_benchmark._power_for_plan(power, confirm)
+
+
+def test_linux_benchmark_requires_explicit_confirmation(linux_power_paths):
+    _, governor = linux_power_paths
+    power = dynamic_benchmark._power()
+    assert power == {
+        "ac_online": None,
+        "ac_unavailable_reason": "empty_linux_power_supply_directory",
+        "power_policy": {str(governor): "performance"},
+    }
+    with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+        dynamic_benchmark._power_for_plan(power, False)
+
+
+@pytest.mark.parametrize(("name", "kind"), [("BAT0", "Battery"), ("AC", "Mains")])
+def test_linux_benchmark_rejects_unknown_ac_with_devices(linux_power_paths, name, kind):
+    supply, _ = linux_power_paths
+    _linux_supply(supply / name, kind, "1" if kind == "Battery" else None)
+    power = dynamic_benchmark._power()
+    assert power["ac_online"] is None
+    assert "ac_unavailable_reason" not in power
+    with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+        dynamic_benchmark._power_for_plan(power, True)
+
+
+@pytest.mark.parametrize("problem", ["missing", "unreadable", "not_directory"])
+def test_linux_benchmark_rejects_unavailable_power_supply_directory(
+    linux_power_paths, monkeypatch, problem
+):
+    supply, _ = linux_power_paths
+    if problem == "unreadable":
+        iterdir = Path.iterdir
+
+        def guarded_iterdir(path):
+            if path == supply:
+                raise PermissionError(path)
+            return iterdir(path)
+
+        monkeypatch.setattr(Path, "iterdir", guarded_iterdir)
+    else:
+        supply.rmdir()
+        if problem == "not_directory":
+            supply.touch()
+    with pytest.raises(OSError):
+        dynamic_benchmark._power_for_plan(dynamic_benchmark._power(), True)
+
+
+@pytest.mark.parametrize("field", ["online", "scaling_governor"])
+def test_linux_benchmark_rejects_unreadable_telemetry(
+    linux_power_paths, monkeypatch, field
+):
+    supply, governor = linux_power_paths
+    unreadable = governor
+    if field == "online":
+        _linux_supply(supply / "AC", "Mains", "1")
+        unreadable = supply / "AC/online"
+    read_text = Path.read_text
+
+    def guarded_read(path, *args, **kwargs):
+        if path == unreadable:
+            raise PermissionError(path)
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", guarded_read)
+    with pytest.raises(PermissionError):
+        dynamic_benchmark._power_for_plan(dynamic_benchmark._power(), True)
+
+
+@pytest.mark.parametrize("problem", ["missing_file", "no_policies", "blank_governor"])
+def test_linux_benchmark_requires_verifiable_power_policy(linux_power_paths, problem):
+    _, governor = linux_power_paths
+    if problem == "blank_governor":
+        governor.write_text("\n", encoding="ascii")
+    else:
+        governor.unlink()
+        if problem == "no_policies":
+            governor.parent.rmdir()
+    if problem == "missing_file":
+        with pytest.raises(FileNotFoundError):
+            dynamic_benchmark._power_for_plan(dynamic_benchmark._power(), True)
+    else:
+        with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+            dynamic_benchmark._power_for_plan(dynamic_benchmark._power(), True)
+
+
+@pytest.mark.parametrize("ac_status", [0, 1, 255])
+def test_windows_benchmark_power_keeps_existing_behavior(monkeypatch, ac_status):
+    def get_system_power_status(pointer):
+        pointer._obj[0] = ac_status
+        return 1
+
+    def powercfg(command, *, text):
+        assert command == ["powercfg", "/getactivescheme"] and text
+        return "Balanced\n"
+
+    monkeypatch.setattr(dynamic_benchmark, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(dynamic_benchmark.subprocess, "check_output", powercfg)
+    kernel32 = SimpleNamespace(GetSystemPowerStatus=get_system_power_status)
+    monkeypatch.setattr(
+        dynamic_benchmark.ctypes,
+        "windll",
+        SimpleNamespace(kernel32=kernel32),
+        raising=False,
+    )
+    power = dynamic_benchmark._power()
+    assert power == {"ac_online": ac_status == 1, "power_policy": "Balanced"}
+    for confirm in (False, True):
+        if ac_status == 1:
+            assert dynamic_benchmark._power_for_plan(power, confirm) == power
+        else:
+            with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+                dynamic_benchmark._power_for_plan(power, confirm)
+
+
 def _write_record(path, data):
     path.write_text(json.dumps(data), encoding="utf-8")
 
@@ -200,7 +350,11 @@ def benchmark_attempt(tmp_path, monkeypatch):
     pilot_path = tmp_path / "pilot.json"
     _write_record(pilot_path, pilot)
     args = SimpleNamespace(
-        pilot=pilot_path, bundle=bundle, snapshot=snapshot, cores=[0, 2, 4, 6]
+        pilot=pilot_path,
+        bundle=bundle,
+        snapshot=snapshot,
+        cores=[0, 2, 4, 6],
+        confirm_mains_powered=False,
     )
     power = {"ac_online": True, "power_policy": "Balanced"}
     plan = _measurement_plan(args, pilot, power)
@@ -253,6 +407,120 @@ def _process_data(attempt, identity, raw):
             for size, digest in plan["schedule_sha256"].items()
         },
     }
+
+
+def test_benchmark_cli_records_linux_attestation_and_can_resume(
+    benchmark_attempt, linux_power_paths, monkeypatch
+):
+    attempt = benchmark_attempt
+    _, governor = linux_power_paths
+    output = attempt.previous.with_name("interrupted")
+    resumed = attempt.previous.with_name("resumed")
+    ran = []
+
+    def fake_worker(args, directory, *identity):
+        if directory == output and len(ran) == len(attempt.group):
+            raise RuntimeError("synthetic interruption")
+        ran.append(identity)
+        attempt.plan = json.loads((directory / _PLAN).read_text(encoding="utf-8"))
+        attempt.plan_digest = _record_digest(attempt.plan)
+        path = _process_record(directory, *identity)
+        _write_record(path, _process_data(attempt, identity, [1_000_000] * 100))
+        return {"record": path.name, "aggregate_idle_fraction_before_process": 0.95}
+
+    monkeypatch.setattr(dynamic_benchmark, "affinity", lambda: attempt.args.cores)
+    monkeypatch.setattr(dynamic_benchmark, "_run_one", fake_worker)
+    argv = [
+        "--snapshot",
+        str(attempt.args.snapshot),
+        "--bundle",
+        str(attempt.args.bundle),
+        "--pilot",
+        str(attempt.args.pilot),
+    ]
+    with pytest.raises(RuntimeError, match="synthetic interruption"):
+        dynamic_benchmark.main(
+            [*argv, "--output", str(output), "--confirm-mains-powered"]
+        )
+
+    power = {
+        "ac_online": None,
+        "ac_unavailable_reason": "empty_linux_power_supply_directory",
+        "operator_confirmed_mains_powered": True,
+        "power_policy": {str(governor): "performance"},
+    }
+    assert attempt.plan["power"] == power
+    assert attempt.plan["schema_version"] == 2
+    plan_digest = attempt.plan_digest
+    resume = [*argv, "--output", str(resumed), "--resume-from", str(output)]
+    with pytest.raises(RuntimeError, match="Cannot verify AC power"):
+        dynamic_benchmark.main(resume)
+    assert not resumed.exists()
+
+    ran.clear()
+    dynamic_benchmark.main([*resume, "--confirm-mains-powered"])
+    summary = json.loads((resumed / "benchmark.json").read_text(encoding="utf-8"))
+    assert summary["power"] == power
+    assert summary["measurement_sha256"] == plan_digest
+    assert ran == [identity for group in attempt.groups[1:] for identity in group]
+    assert all(
+        entry["reused"] for entry in summary["execution_order"][: len(attempt.group)]
+    )
+
+
+@pytest.mark.parametrize("change", ["governor", "new_supply"])
+def test_benchmark_rejects_power_changes_before_confirming_a_group(
+    benchmark_attempt, linux_power_paths, monkeypatch, change
+):
+    attempt = benchmark_attempt
+    supply, governor = linux_power_paths
+    args = attempt.args
+    args.confirm_mains_powered = True
+    args.resume_from = None
+    args.output = attempt.previous.with_name("changed")
+    ran = []
+
+    def fake_worker(args, directory, *identity):
+        ran.append(identity)
+        if identity == attempt.group[-1]:
+            if change == "governor":
+                governor.write_text("powersave\n", encoding="ascii")
+            else:
+                _linux_supply(supply / "BAT0", "Battery")
+
+    monkeypatch.setattr(dynamic_benchmark, "_run_one", fake_worker)
+    with pytest.raises(RuntimeError, match="Host power settings changed"):
+        dynamic_benchmark._orchestrate(args)
+    assert ran == attempt.group
+    assert json.loads((args.output / _PROGRESS).read_text(encoding="utf-8")) == {
+        "groups": []
+    }
+    assert not (args.output / "benchmark.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("operator_confirmed_mains_powered", False),
+        ("ac_unavailable_reason", "unreadable_directory"),
+        ("ac_online", True),
+        ("power_policy", {"other governor": "performance"}),
+    ],
+)
+def test_benchmark_resume_requires_matching_attestation_metadata(
+    benchmark_attempt, linux_power_paths, field, value
+):
+    attempt = benchmark_attempt
+    power = dynamic_benchmark._power_for_plan(dynamic_benchmark._power(), True)
+    plan = _measurement_plan(attempt.args, attempt.pilot, power)
+    prior = {**plan, "power": {**power, field: value}}
+    _write_record(attempt.previous / _PLAN, prior)
+    with pytest.raises(
+        ValueError, match="Incompatible benchmark measurement configuration"
+    ):
+        _reusable_groups(
+            attempt.previous, plan, attempt.groups, _record_digest(plan), set()
+        )
 
 
 @pytest.fixture
