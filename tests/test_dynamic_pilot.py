@@ -7,6 +7,7 @@ import pytest
 
 from sar_classification.compression import (
     dynamic_benchmark,
+    dynamic_numerics,
     dynamic_pilot,
     quantize_dynamic,
 )
@@ -293,10 +294,55 @@ def test_measurement_source_digest_ignores_generated_files(tmp_path):
     assert _measurement_source_digest(repo) == expected
 
 
+def test_benchmark_preflight_failure_stops_before_inputs_or_output(
+    tmp_path, monkeypatch
+):
+    cores = [0, 2, 4, 6]
+    probed = []
+
+    def probe(command, *, env, check, capture_output, text):
+        threads = int(command[-5])
+        assert command[1] == "-c"
+        assert "_probe_worker()" in command[2]
+        assert command[-4:] == list(map(str, cores))
+        assert env["OMP_NUM_THREADS"] == env["MKL_NUM_THREADS"] == str(threads)
+        assert capture_output and text and not check
+        probed.append(threads)
+        return SimpleNamespace(
+            returncode=int(threads == 4),
+            stderr="Dynamic INT8 numerical compatibility preflight failed for oneDNN",
+        )
+
+    def unexpected(*args):
+        pytest.fail("The failed preflight advanced the benchmark")
+
+    monkeypatch.setattr(dynamic_benchmark, "affinity", lambda: cores)
+    monkeypatch.setattr(dynamic_benchmark.subprocess, "run", probe)
+    for step in ("_read", "_power", "_run_one", "_write"):
+        monkeypatch.setattr(dynamic_benchmark, step, unexpected)
+    output = tmp_path / "experiment" / "benchmark"
+    with pytest.raises(RuntimeError, match="preflight failed for oneDNN"):
+        dynamic_benchmark.main(
+            [
+                "--snapshot",
+                str(tmp_path / "snapshot"),
+                "--bundle",
+                str(tmp_path / "bundle"),
+                "--pilot",
+                str(tmp_path / "pilot.json"),
+                "--output",
+                str(output),
+            ]
+        )
+    assert probed == [1, 4]
+    assert not output.parent.exists()
+
+
 @pytest.fixture
 def benchmark_attempt(tmp_path, monkeypatch):
     repo = _source_tree(tmp_path / "repo")
     monkeypatch.setattr(dynamic_benchmark, "_REPO", repo)
+    monkeypatch.setattr(dynamic_benchmark, "_run_preflight", lambda cores: None)
     bundle, snapshot, previous = (tmp_path / name for name in ("b", "s", "p"))
     for path in (bundle, snapshot, previous):
         path.mkdir()
@@ -335,7 +381,7 @@ def benchmark_attempt(tmp_path, monkeypatch):
             module.__name__.rsplit(".", 1)[-1] + ".py": dynamic_pilot._lf_sha256(
                 Path(module.__file__)
             )
-            for module in (dynamic_pilot, quantize_dynamic)
+            for module in (dynamic_pilot, quantize_dynamic, dynamic_numerics)
         },
         "fitting_completion_manifest_sha256": "fitting seal",
         "input": {

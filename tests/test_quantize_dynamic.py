@@ -12,6 +12,7 @@ from torch.ao.nn.quantized.dynamic import LSTM as DynamicLSTM
 from torch.ao.nn.quantized.dynamic import Linear as DynamicLinear
 from torch.ao.quantization import default_dynamic_qconfig
 
+from sar_classification.compression import dynamic_numerics, dynamic_pilot
 from sar_classification.compression.quantize_dynamic import (
     load_dynamic_artifact,
     quantize_dynamic_model,
@@ -51,6 +52,62 @@ def onednn():
     finally:
         torch.set_num_threads(previous_threads)
         backend.engine = previous_engine
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        dynamic_numerics._check_linear_lattice,
+        dynamic_numerics._check_linear_asymmetric,
+        dynamic_numerics._check_lstm,
+    ],
+    ids=["linear-integer-lattice", "linear-asymmetric-and-bias", "lstm-recurrence"],
+)
+def test_dynamic_int8_numerical_fidelity(onednn, check):
+    with torch.random.fork_rng(devices=[]), torch.inference_mode():
+        check()
+
+
+def test_numerical_preflight_preserves_rng_and_runtime(onednn):
+    rng = torch.random.get_rng_state()
+    threads = (torch.get_num_threads(), torch.get_num_interop_threads())
+    deterministic = torch.are_deterministic_algorithms_enabled()
+    dtype = torch.get_default_dtype()
+    torch.set_default_dtype(torch.float64)
+    try:
+        dynamic_numerics.require_dynamic_numerics()
+        assert torch.get_default_dtype() == torch.float64
+    finally:
+        torch.set_default_dtype(dtype)
+    assert torch.equal(torch.random.get_rng_state(), rng)
+    assert (torch.get_num_threads(), torch.get_num_interop_threads()) == threads
+    assert torch.are_deterministic_algorithms_enabled() == deterministic
+    assert torch.backends.quantized.engine == "onednn"
+
+
+def test_pilot_rejects_repeatable_wrong_arithmetic_before_accessing_inputs(
+    onednn, tmp_path, monkeypatch
+):
+    # Reproduce the observed finite DGX result on every invocation.
+    def broken_forward(self, inputs):
+        return inputs.new_tensor(
+            [[-9, 118, -1, 0, 0, -1, -2, -32, -64, -9, 118, -1, 0, 0, -1, -2, -31.625]]
+        )
+
+    def unexpected(*args):
+        pytest.fail("The failed preflight advanced the pilot")
+
+    monkeypatch.setattr(DynamicLinear, "forward", broken_forward)
+    monkeypatch.setattr(dynamic_pilot, "registered_inputs", unexpected)
+    monkeypatch.setattr(dynamic_pilot, "new_directory", unexpected)
+    output = tmp_path / "experiment" / "pilot"
+    rng = torch.random.get_rng_state()
+    with pytest.raises(
+        RuntimeError, match=r"preflight failed for oneDNN .*integer lattice"
+    ):
+        dynamic_pilot.run_pilot(tmp_path / "snapshot", tmp_path / "bundle", output)
+    assert not output.parent.exists()
+    assert torch.equal(torch.random.get_rng_state(), rng)
 
 
 def read_archive(path):

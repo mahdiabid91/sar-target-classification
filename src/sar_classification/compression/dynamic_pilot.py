@@ -31,6 +31,7 @@ from ..training.runtime import (
     make_dataset,
     materialize,
 )
+from .dynamic_numerics import require_dynamic_numerics
 from .quantize_dynamic import (
     load_dynamic_artifact,
     quantize_dynamic_model,
@@ -419,6 +420,7 @@ def _run_group(out, names, source, provenance, labels, inputs, rows):
 
 
 def run_pilot(snapshot, bundle, output):
+    require_dynamic_numerics()
     seal, fitting, study_inputs = registered_inputs()
     sources = {
         architecture: resolve_source(snapshot, fitting, architecture)
@@ -454,7 +456,11 @@ def run_pilot(snapshot, bundle, output):
         "protocol_sha256_lf": _lf_sha256(_PROTOCOL),
         "source_sha256_lf": {
             name: _lf_sha256(Path(__file__).with_name(name))
-            for name in ("dynamic_pilot.py", "quantize_dynamic.py")
+            for name in (
+                "dynamic_pilot.py",
+                "quantize_dynamic.py",
+                "dynamic_numerics.py",
+            )
         },
         "input": inputs,
         "environment": cpu_record(),

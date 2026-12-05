@@ -307,10 +307,9 @@ def _runtime_identity(environment):
 
 
 def _verify_pilot_sources(pilot):
-    for name in ("dynamic_pilot.py", "quantize_dynamic.py"):
-        if (
-            _lf_digest(Path(__file__).with_name(name))
-            != pilot["source_sha256_lf"][name]
+    for name in ("dynamic_pilot.py", "quantize_dynamic.py", "dynamic_numerics.py"):
+        if _lf_digest(Path(__file__).with_name(name)) != pilot["source_sha256_lf"].get(
+            name
         ):
             raise ValueError(f"Source differs from the validation pilot: {name}")
 
@@ -509,6 +508,51 @@ def _process_record(out, candidate, threads, repetition):
     return out / f"{candidate}-threads-{threads}-rep-{repetition}.json"
 
 
+def _worker_environment(threads):
+    return dict(os.environ, **dict.fromkeys(_THREAD_ENVIRONMENT, str(threads)))
+
+
+def _probe_worker():
+    threads, *cores = map(int, sys.argv[1:])
+    _pin(cores)
+    from .dynamic_numerics import require_dynamic_numerics
+    from .dynamic_pilot import configure_cpu
+
+    configure_cpu(threads)
+    try:
+        require_dynamic_numerics()
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from None
+
+
+def _run_preflight(cores):
+    # Keep oneDNN initialization and probe memory outside the measurement workers.
+    for threads in _INTRA_OP:
+        command = [
+            sys.executable,
+            "-c",
+            (
+                "from sar_classification.compression.dynamic_benchmark import _probe_worker\n"
+                "_probe_worker()"
+            ),
+            str(threads),
+            *map(str, cores),
+        ]
+        result = subprocess.run(
+            command,
+            env=_worker_environment(threads),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode:
+            raise RuntimeError(
+                f"Benchmark dynamic INT8 preflight rejected the {threads} intra-op "
+                f"thread configuration (exit {result.returncode}).\n"
+                f"{result.stderr.strip()}"
+            )
+
+
 def _run_one(args, out, candidate, threads, repetition):
     path = _process_record(out, candidate, threads, repetition)
     idle = _require_idle()
@@ -534,8 +578,7 @@ def _run_one(args, out, candidate, threads, repetition):
         str(threads),
         str(repetition),
     ]
-    env = dict(os.environ, **dict.fromkeys(_THREAD_ENVIRONMENT, str(threads)))
-    subprocess.run(command, env=env, check=True)
+    subprocess.run(command, env=_worker_environment(threads), check=True)
     return {"record": path.name, "aggregate_idle_fraction_before_process": idle}
 
 
@@ -706,6 +749,7 @@ def benchmark_summary(records, baseline):
 
 
 def _orchestrate(args):
+    _run_preflight(args.cores)
     pilot = _read(args.pilot)
     observed_power = _power()
     power = _power_for_plan(observed_power, args.confirm_mains_powered)
