@@ -28,6 +28,7 @@ CANDIDATES = {
     "L0-DYN-LSTM": {"lstm": DynamicLSTM},
     "L0-DYN-BOTH": {"lstm": DynamicLSTM, "fc1": DynamicLinear, "fc2": DynamicLinear},
 }
+FP32_PERMUTATION_TOLERANCE = {"atol": 1e-6, "rtol": 1e-5}
 
 
 def build_model(family):
@@ -264,30 +265,95 @@ def test_l0_passes_fresh_zero_states_and_remains_batch_slot_independent(
     onednn, candidate
 ):
     model = quantize_dynamic_model(build_model("L0"), candidate)
-    states = []
+    lstm, fc1, fc2 = model.model.lstm, model.model.fc1, model.model.fc2
+    calls = {layer: [] for layer in (lstm, fc1, fc2)}
 
-    def capture_state(_layer, args):
-        states.append(args[1])
+    def capture(layer, args, output):
+        calls[layer].append((args, output))
 
     images = torch.randn(3, 1, 128, 128, generator=torch.Generator().manual_seed(491))
-    order = [2, 0, 1]
-    with (
-        model.model.lstm.register_forward_pre_hook(capture_state),
-        torch.inference_mode(),
-    ):
-        logits = model(images)
-        model(images[:1])
-        assert torch.equal(model(images), logits)
-        torch.testing.assert_close(
-            model(images[order]), logits[order], atol=1e-6, rtol=1e-5
-        )
+    # A cycle and a swap expose fixed slot reorderings that commute with either alone.
+    orders = ([2, 0, 1], [1, 0, 2])
+    with torch.inference_mode():
+        with (
+            lstm.register_forward_hook(capture),
+            fc1.register_forward_hook(capture),
+            fc2.register_forward_hook(capture),
+        ):
+            logits = model(images)
+            singleton_logits = model(images[:1])
+            repeated_logits = model(images)
+            assert torch.equal(repeated_logits, logits)
+            permuted_logits = [model(images[order]) for order in orders]
 
-    for (hidden, cell), size in zip(states, (3, 1, 3, 3), strict=True):
-        for tensor in (hidden, cell):
-            assert tensor.shape == (1, size, 128)
-            assert tensor.dtype == torch.float32 and tensor.device.type == "cpu"
-            assert torch.count_nonzero(tensor) == 0
-    assert len({tensor.data_ptr() for pair in states for tensor in pair}) == 8
+        states = [state for (_, state), _ in calls[lstm]]
+        sizes = (3, 1, 3, 3, 3)
+        for state, size in zip(states, sizes, strict=True):
+            for tensor in state:
+                assert tensor.shape == (1, size, 128)
+                assert tensor.dtype == torch.float32 and tensor.device.type == "cpu"
+                assert torch.count_nonzero(tensor) == 0
+        assert len(
+            {tensor.data_ptr() for pair in states for tensor in pair}
+        ) == 2 * len(sizes)
+
+        (features, state), (sequence, (hidden, cell)) = calls[lstm][0]
+        for order, ((permuted_features, _), _) in zip(
+            orders, calls[lstm][3:], strict=True
+        ):
+            torch.testing.assert_close(
+                permuted_features,
+                features[order],
+                **FP32_PERMUTATION_TOLERANCE,
+                msg=lambda msg: f"FP32 CNN features after batch permutation: {msg}",
+            )
+
+            # Replay the same values and state in new slots. Both LSTMs compute
+            # floating-point gate and state updates.
+            permuted_state = tuple(tensor[:, order] for tensor in state)
+            torch.testing.assert_close(
+                lstm(features[order], permuted_state),
+                (sequence[order], (hidden[:, order], cell[:, order])),
+                **FP32_PERMUTATION_TOLERANCE,
+                msg=lambda msg: f"LSTM replay with identical input rows: {msg}",
+            )
+
+        # Replay each Linear's own captured input. Identical values preserve the
+        # batch-wide activation qparams and the integer dot products.
+        for name, layer in (("fc1", fc1), ("fc2", fc2)):
+            (inputs,), outputs = calls[layer][0]
+            tolerance = (
+                {"atol": 0, "rtol": 0}
+                if isinstance(layer, DynamicLinear)
+                else FP32_PERMUTATION_TOLERANCE
+            )
+            for order in orders:
+                torch.testing.assert_close(
+                    layer(inputs[order]),
+                    outputs[order],
+                    **tolerance,
+                    msg=lambda msg, name=name: (
+                        f"{name} replay with fixed inputs: {msg}"
+                    ),
+                )
+
+        # Verify the live path also preserves slot alignment between layers.
+        # Dropout is an identity in evaluation mode.
+        live_logits = (logits, singleton_logits, repeated_logits, *permuted_logits)
+        for lstm_call, fc1_call, fc2_call, output in zip(
+            calls[lstm], calls[fc1], calls[fc2], live_logits, strict=True
+        ):
+            _, (sequence, _) = lstm_call
+            (fc1_input,), fc1_output = fc1_call
+            (fc2_input,), fc2_output = fc2_call
+            torch.testing.assert_close(
+                (fc1_input, fc2_input, output),
+                (sequence.flatten(1), fc1_output.relu(), fc2_output),
+                atol=0,
+                rtol=0,
+                msg=lambda msg: f"L0 forward layer connections: {msg}",
+            )
+            assert torch.isfinite(output).all()
 
 
 def test_existing_fp32_checkpoint_cannot_be_overwritten(onednn, tmp_path):

@@ -69,7 +69,9 @@ jobs:
         run: python -m pip check
       - name: Report versions and verify the CPU backend
         run: |
+          LC_ALL=C lscpu | awk -F: '$1 == "Architecture" || $1 == "Model name"'
           python - <<'PY'
+          import os
           import platform
           from importlib.metadata import version
 
@@ -84,8 +86,14 @@ jobs:
           print(f"HIP build version: {torch.version.hip}")
           print(f"CUDA available: {torch.cuda.is_available()}")
           print(f"PyTorch CPU threads: {torch.get_num_threads()}")
+          print(f"PyTorch CPU capability: {torch.backends.cpu.get_cpu_capability()}")
+          print(torch.__config__.show())
+          print(f"oneDNN available: {torch.backends.mkldnn.is_available()}")
+          print(f"oneDNN enabled: {torch.backends.mkldnn.enabled}")
+          for name in ("ONEDNN_MAX_CPU_ISA", "DNNL_MAX_CPU_ISA"):
+              print(f"{name}: {os.environ.get(name, '<unset>')}")
           engines = torch.backends.quantized.supported_engines
-          print(f"Quantization engines: {engines}")
+          print(f"Quantization engines: {engines} (default: {torch.backends.quantized.engine})")
           assert torch.__version__.endswith("+cpu"), torch.__version__
           assert torchvision.__version__.endswith("+cpu"), torchvision.__version__
           assert torch.version.cuda is None and torch.version.hip is None
@@ -120,6 +128,7 @@ jobs:
                   "-p", "no:cacheprovider",
                   "tests/test_quantize_dynamic.py::test_frozen_candidate_conversion_and_exact_restricted_reload",
                   "tests/test_quantize_dynamic.py::test_l0_passes_fresh_zero_states_and_remains_batch_slot_independent",
+                  "tests/test_quantize_dynamic.py::test_dynamic_int8_numerical_fidelity",
               ],
               plugins=[check],
           )
