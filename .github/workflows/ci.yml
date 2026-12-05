@@ -108,7 +108,7 @@ jobs:
           python -m sar_classification.train_corrected --help
           python -m sar_classification.final_fitting_evaluation run --help
           python -m sar_classification.analysis.compare --help
-      - name: Run mandatory oneDNN dynamic INT8 smoke tests
+      - name: Run mandatory oneDNN INT8 smoke tests
         run: |
           python - <<'PY'
           import pytest
@@ -129,11 +129,12 @@ jobs:
                   "tests/test_quantize_dynamic.py::test_frozen_candidate_conversion_and_exact_restricted_reload",
                   "tests/test_quantize_dynamic.py::test_l0_passes_fresh_zero_states_and_remains_batch_slot_independent",
                   "tests/test_quantize_dynamic.py::test_dynamic_int8_numerical_fidelity",
+                  "tests/test_quantize_static.py::test_static_int8_numerical_smoke",
               ],
               plugins=[check],
           )
           if check.skipped:
-              raise SystemExit("A mandatory oneDNN dynamic INT8 smoke test was skipped")
+              raise SystemExit("A mandatory oneDNN INT8 smoke test was skipped")
           raise SystemExit(status)
           PY
       - name: Run the full regression suite
