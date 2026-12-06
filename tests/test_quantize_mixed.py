@@ -4,6 +4,7 @@ from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -21,6 +22,7 @@ from sar_classification.compression import (
     quantize_static,
     static_numerics,
 )
+from sar_classification.compression.mixed_admission_smoke import smoke
 from sar_classification.compression.mixed_artifact import (
     load_mixed_artifact,
     save_mixed_artifact,
@@ -350,15 +352,20 @@ def test_mixed_int8_smoke(onednn, tmp_path, monkeypatch):
     )
 
     _assert_operator_execution(converted, images)
-    with torch.inference_mode():
-        # Compare identical batches. Dynamic activation ranges can depend on peer images.
-        for batch in (images[-1:], images[-7:], images[:8], images[-26:], images):
-            actual = converted(batch)
-            assert actual.shape == (len(batch), 3) and actual.dtype == torch.float32
-            assert torch.isfinite(actual).all()
-            assert torch.equal(
-                actual.view(torch.int32), restored(batch).view(torch.int32)
-            )
+    fitting = SimpleNamespace(
+        images=images.repeat(17, 1, 1, 1)[:538],
+        record={"rows": [{"identifier": str(index)} for index in range(538)]},
+    )
+    evidence = smoke(MIXED_CANDIDATE, restored, fitting, converted=converted)
+    assert evidence["converted_vs_reloaded_bit_exact"]
+    assert evidence["int8_weight_elements"] == 6_167_168
+    assert [(row["start_index"], row["batch_size"]) for row in evidence["checks"]] == [
+        (0, 1),
+        (0, 7),
+        (0, 8),
+        (512, 26),
+        (0, 32),
+    ]
 
     converted.model.conv1.scale *= 2
     with pytest.raises(ValueError, match="Model activation qparams changed for conv1"):

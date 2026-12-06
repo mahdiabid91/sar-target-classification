@@ -73,7 +73,7 @@ def registered_inputs():
     return completion["manifest_sha256"], fitting, read_record(_STUDY)["inputs"]
 
 
-def resolve_source(snapshot, fitting, architecture):
+def resolve_source(snapshot, fitting, architecture, *, verify_predictions=True):
     campaign = next(
         row
         for row in fitting["campaigns"]
@@ -93,6 +93,7 @@ def resolve_source(snapshot, fitting, architecture):
         expected_mode="corrected",
         tensors=True,
         recorded_hashes=run["artifact_sha256"],
+        verify_predictions=verify_predictions,
     )
     checkpoint = run["checkpoint"]
     require(
@@ -260,20 +261,7 @@ def weight_coverage(source, model, forward, batch):
         operator_counts[type(layer).__name__]["quantized"] += int(converted)
         eligible += weights
         quantized += weights * converted
-    with (
-        torch.inference_mode(),
-        torch.profiler.profile(
-            activities=[torch.profiler.ProfilerActivity.CPU]
-        ) as profile,
-    ):
-        forward(batch)
-    operators = {
-        event.key: event.count
-        for event in profile.key_averages()
-        if any(
-            term in event.key for term in ("conv", "linear", "lstm", "cast", "quantiz")
-        )
-    }
+    _, operators = trace_operators(forward, batch)
     total = sum(p.numel() for p in source.parameters())
     return {
         "parameters": total,
@@ -288,6 +276,25 @@ def weight_coverage(source, model, forward, batch):
         "traced_operators": operators,
         "boundary_dtype": "FP32 input/output and recurrent state; INT8 within dynamic operators",
     }
+
+
+def trace_operators(forward, batch, *, include_pool=False):
+    terms = ("conv", "linear", "lstm", "cast", "quantiz")
+    if include_pool:
+        terms += ("pool",)
+    with (
+        torch.inference_mode(),
+        torch.profiler.profile(
+            activities=[torch.profiler.ProfilerActivity.CPU]
+        ) as profile,
+    ):
+        logits = forward(batch)
+    operators = {
+        event.key: event.count
+        for event in profile.key_averages()
+        if any(term in event.key for term in terms)
+    }
+    return logits, operators
 
 
 def _difference(value, baseline, scale=1):

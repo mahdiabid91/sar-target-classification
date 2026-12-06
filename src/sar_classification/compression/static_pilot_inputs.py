@@ -1,4 +1,4 @@
-"""Verify and bind the two registered development partitions to their pixels."""
+"""Verify and bind registered development partitions to their pixels."""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -99,8 +99,7 @@ class MaterializedPartition:
             yield self.images[batch], identifiers[batch]
 
 
-def resolve_development(bundle, fitting, study):
-    """Read only the registered fitting and validation files, with no image decode."""
+def _resolve_partitions(bundle, fitting, study, names):
     registered = fitting["bundle"]
     require(
         study["dataset_inventory_sha256"] == registered["inventory_sha256"]
@@ -114,7 +113,8 @@ def resolve_development(bundle, fitting, study):
     )
     phases = study["phases"]
     manifests = {}
-    for phase, (partition, count) in _PARTITIONS.items():
+    for phase in names:
+        partition, count = _PARTITIONS[phase]
         expected = phases[phase]
         require(
             expected["partition"] == partition
@@ -125,12 +125,13 @@ def resolve_development(bundle, fitting, study):
         manifests[phase] = _read_partition(
             phase, expected, study["manifests"], files, verify
         )
-    require(
-        not find_partition_overlaps(
-            {phase: ids for phase, (_, ids) in manifests.items()}
-        ),
-        "Fitting and validation identifiers overlap",
-    )
+    if len(manifests) > 1:
+        require(
+            not find_partition_overlaps(
+                {phase: ids for phase, (_, ids) in manifests.items()}
+            ),
+            "Fitting and validation identifiers overlap",
+        )
 
     partitions, scenes = {}, {}
     for phase, (manifest, identifiers) in manifests.items():
@@ -166,6 +167,22 @@ def resolve_development(bundle, fitting, study):
             },
         )
 
+    return partitions, inventory, files, verify
+
+
+def resolve_fitting(bundle, fitting, study):
+    """Verify only fitting inputs against the sealed bundle and frozen study."""
+    partitions, inventory, _, verify = _resolve_partitions(
+        bundle, fitting, study, ("fitting",)
+    )
+    return partitions["fitting"], inventory, verify
+
+
+def resolve_development(bundle, fitting, study):
+    """Read only the registered fitting and validation files, with no image decode."""
+    partitions, inventory, files, verify = _resolve_partitions(
+        bundle, fitting, study, _PARTITIONS
+    )
     expected = study["input_file_fingerprints"]
     counts = Counter(entry["kind"] for entry in files.values())
     mapping_sha256 = record_sha256(files)

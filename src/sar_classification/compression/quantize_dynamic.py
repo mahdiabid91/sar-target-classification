@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from pickle import UnpicklingError
 from tempfile import TemporaryDirectory
+from typing import BinaryIO
 
 import torch
 from torch import nn
@@ -273,7 +274,9 @@ def _set_dynamic_weight_bias(layer, state):
         layer.set_weight_bias(state["weight"], state["bias"])
 
 
-def load_dynamic_artifact(path: Path | str, *, candidate: str) -> DynamicInt8Model:
+def load_dynamic_artifact(
+    path: Path | str | BinaryIO, *, candidate: str
+) -> DynamicInt8Model:
     """Validate the archive and repack its weights into a fresh CPU model."""
     config, targets = _candidate_spec(candidate)
     _require_backend()

@@ -15,6 +15,7 @@ from .checkpoint import restore_checkpoint
 from .corrected_artifacts import (
     ARTIFACT_SCHEMA_VERSION,
     CHECKPOINT_NAME,
+    VALIDATION_PREDICTIONS,
     finite_number,
     load_completed_run,
     read_record,
@@ -173,7 +174,9 @@ def _check_checkpoint(run, config, summary, *, tensors):
     )
 
 
-def _check_selected_validation(run, config, summary, phase, inputs, selected_epoch):
+def _check_selected_validation(
+    run, config, summary, phase, inputs, selected_epoch, *, verify_predictions
+):
     report = read_record(run / "validation" / "evaluation.json")
     expected = {
         "artifact_schema_version": ARTIFACT_SCHEMA_VERSION,
@@ -183,7 +186,7 @@ def _check_selected_validation(run, config, summary, phase, inputs, selected_epo
         "policy": asdict(config.execution_policy("validation")),
         "input": inputs,
         "scoring_seconds": summary["selected_validation_seconds"],
-        "predictions_sha256": summary["artifact_sha256"]["validation/predictions.csv"],
+        "predictions_sha256": summary["artifact_sha256"][VALIDATION_PREDICTIONS],
     }
     require(
         report.keys() == _SCORE_FIELDS
@@ -193,10 +196,30 @@ def _check_selected_validation(run, config, summary, phase, inputs, selected_epo
     )
     validate_scoring(report, phase)
 
+    if verify_predictions:
+        _check_validation_predictions(run, phase, report["confusion_matrix"])
+    require(
+        report["confusion_matrix"] == selected_epoch["confusion_matrix"],
+        "Selected-checkpoint validation differs from its epoch confusion matrix",
+    )
+    tolerance = 1e-6 if config.execution.dtype == "float32" else 1e-12
+    require(
+        math.isclose(
+            report["unweighted_cross_entropy"],
+            selected_epoch["unweighted_cross_entropy"],
+            rel_tol=tolerance,
+            abs_tol=tolerance,
+        ),
+        "Selected-checkpoint validation CE differs from its epoch",
+    )
+    return report
+
+
+def _check_validation_predictions(run, phase, confusion_matrix):
     rows = []
     pairs = Counter()
     classes = len(OPENSARSHIP_CLASSES)
-    path = run / "validation" / "predictions.csv"
+    path = run / VALIDATION_PREDICTIONS
     for identifier, target, prediction in csv_rows(
         path, ("identifier", "target", "prediction")
     ):
@@ -222,24 +245,9 @@ def _check_selected_validation(run, config, summary, phase, inputs, selected_epo
     )
     matrix = [[pairs[i, j] for j in range(classes)] for i in range(classes)]
     require(
-        matrix == report["confusion_matrix"],
+        matrix == confusion_matrix,
         "Validation predictions disagree with reported confusion matrix",
     )
-    require(
-        matrix == selected_epoch["confusion_matrix"],
-        "Selected-checkpoint validation differs from its epoch confusion matrix",
-    )
-    tolerance = 1e-6 if config.execution.dtype == "float32" else 1e-12
-    require(
-        math.isclose(
-            report["unweighted_cross_entropy"],
-            selected_epoch["unweighted_cross_entropy"],
-            rel_tol=tolerance,
-            abs_tol=tolerance,
-        ),
-        "Selected-checkpoint validation CE differs from its epoch",
-    )
-    return report
 
 
 def validate_corrected_run(
@@ -298,9 +306,9 @@ def _recorded_phase(inputs, partition, seed, counts, roots):
     }
 
 
-def validate_corrected_checkpoint_run(run):
+def validate_corrected_checkpoint_run(run, *, verify_predictions=True):
     """Validate a standalone corrected fitting result from its on-disk records."""
-    saved, selected = load_completed_run(run)
+    saved, selected = load_completed_run(run, verify_predictions=verify_predictions)
     environment = read_record(run / "environment.json")
     inputs = environment.pop("inputs", None)
     validate_runtime(environment, saved.execution)
@@ -348,11 +356,20 @@ def validate_corrected_checkpoint_run(run):
         },
         None,
         tensors=False,
+        verify_predictions=verify_predictions,
     )
 
 
 def _validate_corrected_records(
-    run, saved, selected, expected, provenance, recorded_hashes, *, tensors
+    run,
+    saved,
+    selected,
+    expected,
+    provenance,
+    recorded_hashes,
+    *,
+    tensors,
+    verify_predictions=True,
 ):
     seed = expected.execution.seed
     summary_path = run / "summary.json"
@@ -414,7 +431,13 @@ def _validate_corrected_records(
     validation_report = None
     if validation is not None:
         validation_report = _check_selected_validation(
-            run, saved, summary, validation, validation_input, selected_epoch
+            run,
+            saved,
+            summary,
+            validation,
+            validation_input,
+            selected_epoch,
+            verify_predictions=verify_predictions,
         )
     else:
         for name in ("validation_history.jsonl", "validation"):

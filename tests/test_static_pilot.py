@@ -27,7 +27,10 @@ from sar_classification.compression.quantize_static import (
     StaticCalibration,
     ordered_calibration_sha256,
 )
-from sar_classification.compression.static_pilot_inputs import resolve_development
+from sar_classification.compression.static_pilot_inputs import (
+    resolve_development,
+    resolve_fitting,
+)
 from sar_classification.data.manifests import opensarship_torch_manifest
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES
 from sar_classification.training.config import load_config
@@ -223,6 +226,26 @@ def test_fitting_and_validation_must_be_disjoint(development_bundle, monkeypatch
         resolve_development(*development_bundle)
 
 
+def test_fitting_only_never_opens_validation_bytes(development_bundle, monkeypatch):
+    original = Path.open
+
+    def fitting_only(path, *args, **kwargs):
+        forbidden = path.name == "valid_split.txt" or (
+            path.suffix == ".tif" and int(path.stem.split("_x")[1].split("_")[0]) >= 538
+        )
+        assert not forbidden, f"Opened validation input: {path}"
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as guard:
+        guard.setattr(Path, "open", fitting_only)
+        fitting, inventory, verify = resolve_fitting(*development_bundle)
+        calibration = fitting.materialize(verify)
+    assert inventory == development_bundle[1]["bundle"]["inventory_sha256"]
+    assert len(calibration.images) == 538
+    assert len(calibration.record["input_files"]) == 540
+    assert calibration.samples[-1].identifier.endswith("chip_x537_y1.tif")
+
+
 def test_registered_source_passes_independent_hashes_and_rejects_wrong_checkpoint(
     tmp_path, monkeypatch
 ):
@@ -280,6 +303,7 @@ def test_registered_source_passes_independent_hashes_and_rejects_wrong_checkpoin
             "expected_mode": "corrected",
             "tensors": True,
             "recorded_hashes": hashes,
+            "verify_predictions": True,
         }
         return resolved
 

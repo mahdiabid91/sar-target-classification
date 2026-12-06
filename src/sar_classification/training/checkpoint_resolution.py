@@ -18,6 +18,7 @@ from .corrected_artifacts import (
 )
 from .corrected_artifacts import (
     CHECKPOINT_NAME,
+    VALIDATION_PREDICTIONS,
     read_record,
     require,
     required_file,
@@ -48,9 +49,11 @@ class ResolvedCheckpoint:
     model: torch.nn.Module | None
 
 
-def verify_fitting_identity(run, hashes):
+def verify_fitting_identity(run, hashes, *, verify_predictions=True):
     """Recheck the exact fitting files previously validated for this run."""
     for name, digest in hashes.items():
+        if not verify_predictions and name == VALIDATION_PREDICTIONS:
+            continue
         require(
             fingerprint(required_file(run, name)) == digest,
             f"Fitting artifact changed: {name}",
@@ -78,13 +81,21 @@ def _restore(path, config, dtype, digest, size):
     return model
 
 
-def resolve_checkpoint(run, *, expected_mode=None, tensors=True, recorded_hashes=None):
+def resolve_checkpoint(
+    run,
+    *,
+    expected_mode=None,
+    tensors=True,
+    recorded_hashes=None,
+    verify_predictions=True,
+):
     """Check fitting eligibility and optionally restore an exact, finite CPU state.
 
     With tensors=False only the fitting records, file identities and model metadata
     are checked. Neither mode grants final-study evaluation authorization.
     When supplied, independently registered fitting hashes must match before any
-    deserialization.
+    deserialization. Corrected checkpoint consumers with independent hashes
+    can verify the recorded prediction identity without opening that CSV.
     """
     run = Path(os.path.abspath(run))
     require(
@@ -106,6 +117,10 @@ def resolve_checkpoint(run, *, expected_mode=None, tensors=True, recorded_hashes
         expected_mode is None or expected_mode == mode,
         f"Expected {expected_mode} fitting mode, found {mode}",
     )
+    require(
+        verify_predictions or (mode == "corrected" and recorded_hashes is not None),
+        "Prediction-free resolution requires independent corrected fitting hashes",
+    )
 
     if mode == "corrected":
         terminal = run / TERMINAL_CHECKPOINT_NAME
@@ -113,7 +128,9 @@ def resolve_checkpoint(run, *, expected_mode=None, tensors=True, recorded_hashes
             not (terminal.exists() or terminal.is_symlink()),
             "Conflicting terminal checkpoint in a corrected run",
         )
-        config, checked = validate_corrected_checkpoint_run(run)
+        config, checked = validate_corrected_checkpoint_run(
+            run, verify_predictions=verify_predictions
+        )
         checkpoint = checked["selected_checkpoint"]
         role = (
             "validation_selected_best"

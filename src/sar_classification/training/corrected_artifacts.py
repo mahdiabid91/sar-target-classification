@@ -18,6 +18,7 @@ from .config import (
 
 ARTIFACT_SCHEMA_VERSION = 1
 CHECKPOINT_NAME = "best_model.pt"
+VALIDATION_PREDICTIONS = "validation/predictions.csv"
 MONITOR_SOURCES = {
     "training_loss": "training_mode_pre_update_batches",
     "validation_loss": "epoch_end_validation",
@@ -32,7 +33,7 @@ _FITTING_FILES = (
 _VALIDATION_FILES = (
     "validation_history.jsonl",
     "validation/evaluation.json",
-    "validation/predictions.csv",
+    VALIDATION_PREDICTIONS,
 )
 
 HISTORY_FIELDS = (
@@ -142,7 +143,7 @@ def _last_epoch(path):
     return rows[0] if rows else {}
 
 
-def load_completed_run(run: Path):
+def load_completed_run(run: Path, *, verify_predictions=True):
     """Verify published fitting artifacts before constructing a model or opening test data."""
     run = run.resolve()
     summary = read_record(required_file(run, "summary.json"))
@@ -167,6 +168,8 @@ def load_completed_run(run: Path):
     if not isinstance(hashes, dict) or hashes.keys() != set(_fitting_files(config)):
         raise ValueError("Missing or unexpected fitting artifact fingerprints")
     for name, digest in hashes.items():
+        if not verify_predictions and name == VALIDATION_PREDICTIONS:
+            continue
         if fingerprint(required_file(run, name)) != digest:
             raise ValueError(f"SHA-256 mismatch for fitting artifact: {name}")
 
@@ -202,8 +205,7 @@ def load_completed_run(run: Path):
         validation = read_record(run / "validation/evaluation.json")
         if (
             validation.get("selected_checkpoint") != selected
-            or validation.get("predictions_sha256")
-            != hashes["validation/predictions.csv"]
+            or validation.get("predictions_sha256") != hashes[VALIDATION_PREDICTIONS]
         ):
             raise ValueError(
                 "Validation artifacts disagree with the selected checkpoint"

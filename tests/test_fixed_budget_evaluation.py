@@ -422,6 +422,37 @@ def test_valid_corrected_and_fixed_runs_with_identical_tensors(
     )
     corrected_experiment.train_corrected_experiment(corrected, *roots)
     selected = resolve_checkpoint(corrected_run)
+    prediction_file = corrected_run / "validation/predictions.csv"
+    saved_predictions = prediction_file.read_bytes()
+    prediction_file.unlink()
+    try:
+        with pytest.raises(
+            ValueError, match="requires independent corrected fitting hashes"
+        ):
+            resolve_checkpoint(corrected_run, verify_predictions=False)
+        with pytest.raises(ValueError, match="independent registry"):
+            resolve_checkpoint(
+                corrected_run,
+                recorded_hashes={
+                    **selected.fitting_artifact_sha256,
+                    "validation/predictions.csv": "0" * 64,
+                },
+                verify_predictions=False,
+            )
+        without_predictions = resolve_checkpoint(
+            corrected_run,
+            recorded_hashes=selected.fitting_artifact_sha256,
+            verify_predictions=False,
+        )
+        assert without_predictions.sha256 == selected.sha256
+        assert (
+            without_predictions.fitting_artifact_sha256
+            == selected.fitting_artifact_sha256
+        )
+        for key, tensor in selected.model.state_dict().items():
+            assert torch.equal(tensor, without_predictions.model.state_dict()[key])
+    finally:
+        prediction_file.write_bytes(saved_predictions)
     terminal = resolve_checkpoint(fixed_result.checkpoint_path.parent)
     assert (selected.role, selected.path.name, selected.epoch) == (
         "validation_selected_best",
