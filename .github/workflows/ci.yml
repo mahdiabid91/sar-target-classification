@@ -69,7 +69,7 @@ jobs:
         run: python -m pip check
       - name: Report versions and verify the CPU backend
         run: |
-          LC_ALL=C lscpu | awk -F: '$1 == "Architecture" || $1 == "Model name"'
+          LC_ALL=C lscpu | awk -F: '$1 == "Architecture" || $1 == "Model name" || $1 == "Flags"'
           python - <<'PY'
           import os
           import platform
@@ -108,34 +108,5 @@ jobs:
           python -m sar_classification.train_corrected --help
           python -m sar_classification.final_fitting_evaluation run --help
           python -m sar_classification.analysis.compare --help
-      - name: Run mandatory oneDNN INT8 smoke tests
-        run: |
-          python - <<'PY'
-          import pytest
-
-          class RejectSkippedTests:
-              skipped = False
-
-              def pytest_runtest_logreport(self, report):
-                  if report.skipped:
-                      self.skipped = True
-
-              pytest_collectreport = pytest_runtest_logreport
-
-          check = RejectSkippedTests()
-          status = pytest.main(
-              [
-                  "-p", "no:cacheprovider",
-                  "tests/test_quantize_dynamic.py::test_frozen_candidate_conversion_and_exact_restricted_reload",
-                  "tests/test_quantize_dynamic.py::test_l0_passes_fresh_zero_states_and_remains_batch_slot_independent",
-                  "tests/test_quantize_dynamic.py::test_dynamic_int8_numerical_fidelity",
-                  "tests/test_quantize_static.py::test_static_int8_numerical_smoke",
-              ],
-              plugins=[check],
-          )
-          if check.skipped:
-              raise SystemExit("A mandatory oneDNN INT8 smoke test was skipped")
-          raise SystemExit(status)
-          PY
-      - name: Run the full regression suite
-        run: python -m pytest -p no:cacheprovider --durations=10
+      - name: Qualify oneDNN INT8 and run CPU regression
+        run: python -m scripts.ci_cpu_regression

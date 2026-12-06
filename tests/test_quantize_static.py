@@ -181,11 +181,13 @@ def test_static_preflight_rejects_repeatable_finite_code_fault(
     onednn, monkeypatch, layer_type
 ):
     forward = layer_type.forward
+    injected = []
 
     def wrong(self, images):
         actual = forward(self, images)
         codes = actual.int_repr().contiguous()
         codes.view(-1)[0] ^= 1
+        injected.append(type(self))
         return torch._make_per_tensor_quantized_tensor(
             codes, actual.q_scale(), actual.q_zero_point()
         )
@@ -196,6 +198,7 @@ def test_static_preflight_rejects_repeatable_finite_code_fault(
         RuntimeError, match="Static INT8 numerical compatibility preflight failed"
     ):
         static_numerics.require_static_numerics()
+    assert injected == [layer_type]
     assert torch.equal(torch.random.get_rng_state(), rng)
 
 

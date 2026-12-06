@@ -205,9 +205,14 @@ python -m venv .venv
 GitHub Actions runs Ruff lint and formatting checks on Ubuntu 24.04 with
 Python 3.13. On the same runner image, the Python 3.10 and 3.13 regression jobs
 check dependencies, verify the CPU backend, exercise the CLI help commands and
-run the full pytest suite. Use the commands above with either Python version for
-local checks. For the version diagnostics and backend assertions, see the
-[workflow](.github/workflows/ci.yml).
+run the full pytest suite on numerically compatible hosts. When the static
+oracle reproduces the documented Linear saturation signature, CI requires
+the production pilot to reject the backend and reports the exact static
+tests omitted from regression. Full positive static regression on a qualified
+host remains required before accepting static changes or releasing compression
+results. The local pytest commands above run the complete suite.
+[Workflow](.github/workflows/ci.yml) ·
+[Qualification and seed-57 results](docs/opensarship_static_int8_pilot_results.md)
 
 The regression suite verifies software behavior with synthetic fixtures and CPU
 wheels. It runs without a GPU, real SAR images or historical checkpoints.

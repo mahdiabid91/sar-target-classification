@@ -131,12 +131,12 @@ taskset -c 5,6,7,8 "$python_cpu" -m sar_classification.compression.static_pilot 
 
 ## Scope of the evidence
 
-The implementation was verified using synthetic inputs and fixtures. The
-Windows registered snapshot and bundle identities were checked without decoding
-the development TIFFs. The predictive runs remain pending. Strategy A used
-these validation rows to select the FP32 checkpoints. A run's archived qparams,
-ordered input hashes, logits and runtime identify an independently calibrated
+Synthetic fixtures verified the implementation before the Windows and DGX
+development runs. Strategy A used these validation rows to select the FP32
+checkpoints. A run's archived qparams, ordered input hashes, logits and
+runtime identify an independently calibrated
 model on one host. Future replay can use the exact archive SHA-256
 to identify a frozen artifact. Same-host reload parity establishes preservation
 through local serialization. Cross-host replay, latency, five-seed qualification
 and held-out evaluation remain separate experiments.
+[Completed seed-57 predictive results](opensarship_static_int8_pilot_results.md)
