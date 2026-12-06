@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 from pickle import UnpicklingError
 from tempfile import TemporaryDirectory
+from typing import BinaryIO
 
 import torch
 from torch import nn
@@ -256,7 +257,9 @@ def _cpu_storage(storage, location):
     return storage
 
 
-def load_static_artifact(path: Path | str, *, candidate: str) -> StaticInt8Model:
+def load_static_artifact(
+    path: Path | str | BinaryIO, *, candidate: str
+) -> StaticInt8Model:
     """Validate a restricted archive and repack locally with its frozen qparams."""
     config, adapter_type, targets, _, activation_names = _candidate_spec(candidate)
     require_static_numerics()

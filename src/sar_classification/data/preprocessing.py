@@ -1,6 +1,9 @@
 """Historical OpenSARShip transforms, without XML or dataset iteration."""
 
+from contextlib import nullcontext
+from os import PathLike
 from pathlib import Path
+from typing import BinaryIO
 
 import imageio.v2 as imageio
 import numpy as np
@@ -30,12 +33,16 @@ def validate_decoded_image(image: np.ndarray) -> None:
         raise PreprocessingError("Nonfinite decoded pixels")
 
 
-def decode_calibrated_tiff(path: str | Path) -> np.ndarray:
+def decode_calibrated_tiff(path: str | Path | BinaryIO) -> np.ndarray:
     """Use the historical imageio v2 API and verify its actual decoded output."""
     try:
         # Explicit TIFF selection avoids unrelated plugin probing for malformed
         # input. Own the stream so a decoder failure cannot leave the file open.
-        with Path(path).open("rb") as stream:
+        with (
+            Path(path).open("rb")
+            if isinstance(path, (str, PathLike))
+            else nullcontext(path)
+        ) as stream:
             image = imageio.imread(stream, format="TIFF")
     except Exception as error:
         raise PreprocessingError(
