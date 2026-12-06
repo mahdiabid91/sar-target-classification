@@ -53,11 +53,14 @@ def test_classification_requires_the_exact_static_signature(
 def test_collection_deselects_exact_ids_only_and_keeps_mandatory_tests(compatible):
     policy = _CI.Regression(compatible)
     dynamic = [f"{node}[a]" for node in _CI._DYNAMIC_SMOKE]
+    rejection = list(_CI._MIXED_REJECTION)
     keep = (
         "tests/test_quantize_static.py::test_convolution_registered_geometries[probe]"
     )
-    similar = _CI._STATIC_SMOKE + "_different_test"
-    nodes = {*dynamic, *_CI._INCOMPATIBLE_ONLY_OMISSIONS, keep, similar}
+    similar = {
+        test + "_different_test" for test in (_CI._STATIC_SMOKE, _CI._MIXED_SMOKE)
+    }
+    nodes = {*dynamic, *rejection, *_CI._INCOMPATIBLE_ONLY_OMISSIONS, keep, *similar}
     items = [SimpleNamespace(nodeid=node) for node in nodes]
     deselected = []
 
@@ -73,8 +76,8 @@ def test_collection_deselects_exact_ids_only_and_keeps_mandatory_tests(compatibl
     omissions = set() if compatible else set(_CI._INCOMPATIBLE_ONLY_OMISSIONS)
     assert {item.nodeid for item in deselected} == omissions
     assert {item.nodeid for item in items} == nodes - omissions
-    assert policy.mandatory == set(dynamic) | (
-        {_CI._STATIC_SMOKE} if compatible else set()
+    assert policy.mandatory == set(dynamic + rejection) | (
+        {_CI._STATIC_SMOKE, _CI._MIXED_SMOKE} if compatible else set()
     )
     if not compatible:
         with pytest.raises(pytest.UsageError, match="Stale static CI omissions"):
@@ -83,19 +86,23 @@ def test_collection_deselects_exact_ids_only_and_keeps_mandatory_tests(compatibl
 
 def test_missing_or_skipped_mandatory_smoke_fails():
     policy = _CI.Regression(compatible=True)
-    items = [SimpleNamespace(nodeid=node) for node in _CI._DYNAMIC_SMOKE]
+    items = [
+        SimpleNamespace(nodeid=node)
+        for node in policy.smoke
+        if node != _CI._MIXED_SMOKE
+    ]
     with pytest.raises(
         pytest.UsageError, match="Mandatory INT8 smoke test not collected"
     ):
         policy.pytest_collection_modifyitems(None, items)
 
-    items.append(SimpleNamespace(nodeid=_CI._STATIC_SMOKE))
+    items.append(SimpleNamespace(nodeid=_CI._MIXED_SMOKE))
     policy.pytest_collection_modifyitems(None, items)
     policy.passed.update(policy.mandatory)
     assert not policy.report([])
     policy.pytest_runtest_logreport(
         SimpleNamespace(
-            nodeid=_CI._STATIC_SMOKE, skipped=True, failed=False, when="setup"
+            nodeid=_CI._MIXED_SMOKE, skipped=True, failed=False, when="setup"
         )
     )
     assert policy.report([])

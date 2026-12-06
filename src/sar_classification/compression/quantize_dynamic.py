@@ -166,15 +166,19 @@ def _validate_tensors(tensors, reference, targets):
                 f"Incompatible tensor {name}: expected CPU {dtype} {tuple(ref.shape)}"
             )
         if quantized:
-            if tensor.qscheme() != torch.per_tensor_affine:
-                raise ValueError(f"Invalid quantization scheme for {name}")
-            if (
-                not _MIN_WEIGHT_SCALE <= tensor.q_scale() <= _MAX_WEIGHT_SCALE
-                or tensor.q_zero_point() != 0
-            ):
-                raise ValueError(f"Invalid quantization scale or zero point for {name}")
+            _validate_weight_qparams(tensor, name)
         elif not torch.isfinite(tensor).all().item():
             raise ValueError(f"Nonfinite tensor {name}")
+
+
+def _validate_weight_qparams(tensor, name):
+    if tensor.qscheme() != torch.per_tensor_affine:
+        raise ValueError(f"Invalid quantization scheme for {name}")
+    if (
+        not _MIN_WEIGHT_SCALE <= tensor.q_scale() <= _MAX_WEIGHT_SCALE
+        or tensor.q_zero_point() != 0
+    ):
+        raise ValueError(f"Invalid quantization scale or zero point for {name}")
 
 
 def _convert(model, targets):
@@ -211,20 +215,22 @@ def _metadata(candidate, config):
     }
 
 
+def _dynamic_layer_tensors(layer, name):
+    if layer.version != layer._version:
+        raise ValueError(f"Incompatible dynamic quantized module version for {name}")
+    if isinstance(layer, DynamicLSTM):
+        return {**layer.get_weight(), **layer.get_bias()}
+    return {"weight": layer.weight(), "bias": layer.bias()}
+
+
 def _export_tensors(model, targets):
     tensors = {}
     for name, layer in model.named_children():
-        if name in targets:
-            if layer.version != layer._version:
-                raise ValueError(
-                    f"Incompatible dynamic quantized module version for {name}"
-                )
-            if isinstance(layer, DynamicLSTM):
-                state = {**layer.get_weight(), **layer.get_bias()}
-            else:
-                state = {"weight": layer.weight(), "bias": layer.bias()}
-        else:
-            state = layer.state_dict()
+        state = (
+            _dynamic_layer_tensors(layer, name)
+            if name in targets
+            else layer.state_dict()
+        )
         for key, tensor in state.items():
             tensors[f"{name}.{key}"] = tensor.detach() if tensor is not None else None
     return tensors
@@ -256,10 +262,15 @@ def _restore_tensors(model, tensors, targets):
         }
         if name not in targets:
             layer.load_state_dict(state, strict=True)
-        elif isinstance(layer, DynamicLSTM):
-            layer.set_weight_bias(state)
         else:
-            layer.set_weight_bias(state["weight"], state["bias"])
+            _set_dynamic_weight_bias(layer, state)
+
+
+def _set_dynamic_weight_bias(layer, state):
+    if isinstance(layer, DynamicLSTM):
+        layer.set_weight_bias(state)
+    else:
+        layer.set_weight_bias(state["weight"], state["bias"])
 
 
 def load_dynamic_artifact(path: Path | str, *, candidate: str) -> DynamicInt8Model:

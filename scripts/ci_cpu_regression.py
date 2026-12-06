@@ -11,7 +11,12 @@ from unittest.mock import patch
 import pytest
 import torch
 
-from sar_classification.compression import static_numerics, static_pilot
+from sar_classification.compression import (
+    mixed_artifact,
+    quantize_mixed,
+    static_numerics,
+    static_pilot,
+)
 
 _DYNAMIC_SMOKE = (
     "tests/test_quantize_dynamic.py::test_frozen_candidate_conversion_and_exact_restricted_reload",
@@ -21,6 +26,12 @@ _DYNAMIC_SMOKE = (
 _STATIC_SMOKE = "tests/test_quantize_static.py::test_static_int8_numerical_smoke"
 _STATIC_MODULE = "tests/test_quantize_static.py"
 _PILOT_MODULE = "tests/test_static_pilot.py"
+_MIXED_MODULE = "tests/test_quantize_mixed.py"
+_MIXED_SMOKE = f"{_MIXED_MODULE}::test_mixed_int8_smoke"
+_MIXED_REJECTION = (
+    f"{_MIXED_MODULE}::test_mixed_numerical_failure_precedes_inputs_and_repacking[static]",
+    f"{_MIXED_MODULE}::test_mixed_numerical_failure_precedes_inputs_and_repacking[dynamic]",
+)
 # Exact node IDs only. A missing ID is a policy error, so test changes require review.
 _INCOMPATIBLE_ONLY_OMISSIONS = (
     _STATIC_SMOKE,
@@ -45,6 +56,8 @@ _INCOMPATIBLE_ONLY_OMISSIONS = (
     f"{_PILOT_MODULE}::test_fresh_cli_configures_cpu_and_runs_only_static_preflight",
     f"{_PILOT_MODULE}::test_quantized_group_reloads_and_scores_without_dynamic_operators[C2-3712384]",
     f"{_PILOT_MODULE}::test_quantized_group_reloads_and_scores_without_dynamic_operators[L0-4002048]",
+    _MIXED_SMOKE,
+    f"{_MIXED_MODULE}::test_calibrates_only_the_trunk_and_preserves_source",
 )
 
 
@@ -98,19 +111,21 @@ def probe_static(record):
 
 
 def verify_pilot_rejection():
-    """Use the production pilot's real runtime and guard in a fresh process."""
+    """Verify the production static pilot and mixed guards in a fresh process."""
     static_pilot._configure_cpu()
     if probe_static(print):
         raise RuntimeError("The documented mismatch is absent at pilot thread settings")
 
     class UntouchedInput:
         def __fspath__(self):
-            raise AssertionError("The pilot accessed an experiment path")
+            raise AssertionError("Production code accessed an experiment path")
 
-    with TemporaryDirectory() as directory:
-        output = Path(directory) / "output"
+        def __iter__(self):
+            raise AssertionError("Production code accessed calibration batches")
+
+    def expect_rejection(operation, *args, **kwargs):
         try:
-            static_pilot.run_pilot(UntouchedInput(), UntouchedInput(), output)
+            operation(*args, **kwargs)
         except RuntimeError as error:
             if (
                 "Static INT8 numerical compatibility preflight failed for oneDNN "
@@ -120,16 +135,34 @@ def verify_pilot_rejection():
             ):
                 raise
         else:
-            raise RuntimeError("The production static pilot accepted the backend")
+            raise RuntimeError(f"{operation.__name__} accepted the rejected backend")
+
+    with TemporaryDirectory() as directory:
+        output = Path(directory) / "output"
+        expect_rejection(
+            static_pilot.run_pilot, UntouchedInput(), UntouchedInput(), output
+        )
         if list(Path(directory).iterdir()):
             raise RuntimeError("The rejected pilot created output")
     print("Production pilot rejected static arithmetic before input access or output.")
+    expect_rejection(
+        quantize_mixed.quantize_mixed_model,
+        None,
+        UntouchedInput(),
+        calibration=quantize_mixed.StaticCalibration("ci-synthetic", 1, 1),
+    )
+    expect_rejection(mixed_artifact.load_mixed_artifact, UntouchedInput())
+    print(
+        "Production mixed conversion and reload rejected static arithmetic before input access."
+    )
 
 
 class Regression:
     def __init__(self, compatible):
         self.omit = () if compatible else _INCOMPATIBLE_ONLY_OMISSIONS
-        self.smoke = (*_DYNAMIC_SMOKE, _STATIC_SMOKE) if compatible else _DYNAMIC_SMOKE
+        self.smoke = (*_DYNAMIC_SMOKE, *_MIXED_REJECTION)
+        if compatible:
+            self.smoke += (_STATIC_SMOKE, _MIXED_SMOKE)
         self.selected = set()
         self.mandatory = set()
         self.passed = set()
@@ -181,11 +214,12 @@ class Regression:
         for label, nodes in (
             ("Mandatory smoke tests executed", self.mandatory & self.started),
             (
-                "Static regression tests started",
+                "Static and mixed regression tests started",
                 {
                     node
                     for node in self.started
-                    if node.partition("::")[0] in (_STATIC_MODULE, _PILOT_MODULE)
+                    if node.partition("::")[0]
+                    in (_STATIC_MODULE, _PILOT_MODULE, _MIXED_MODULE)
                 },
             ),
             ("Policy omissions from ordinary regression", self.omit),
@@ -217,7 +251,7 @@ def run(*, basetemp=None, quiet=False):
                 (
                     (
                         "**Documented hardware rejection detected.** "
-                        "Positive static backend qualification was NOT established."
+                        "Positive static and mixed backend qualification was NOT established."
                     ),
                     "",
                     (
@@ -239,7 +273,10 @@ def run(*, basetemp=None, quiet=False):
             )
             lines.extend(
                 (
-                    "The production pilot rejected execution before input access or output.",
+                    (
+                        "The production static pilot rejected execution before input access or output. "
+                        "Production mixed conversion and reload rejected execution before input access."
+                    ),
                     "",
                 )
             )

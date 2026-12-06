@@ -13,6 +13,7 @@ from torch import nn
 from torch.ao.nn import quantized as nnq
 from torch.ao.quantization import DeQuantStub, QuantStub
 
+from .quantize_dynamic import _dynamic_layer_tensors, _validate_weight_qparams
 from .quantize_static import (
     _OBSERVER_CONFIG,
     _STRATEGY_A,
@@ -20,6 +21,7 @@ from .quantize_static import (
     StaticInt8Model,
     _calibration_record,
     _candidate_spec,
+    _check_activation_qparams,
     _fp32_payload_sha256,
     _is_sha256,
     _layer_qparams,
@@ -114,7 +116,9 @@ def _validate_tensor(tensor, name, shape, dtype):
         )
 
 
-def _validate_tensors(tensors, reference, targets, activation_names):
+def _validate_tensors(
+    tensors, reference, targets, activation_names, *, dynamic_targets=()
+):
     state = reference.state_dict()
     if type(tensors) is not dict or tensors.keys() != state.keys() | {
         f"{name}.{suffix}"
@@ -128,6 +132,14 @@ def _validate_tensors(tensors, reference, targets, activation_names):
         if layer in targets and parameter == "weight":
             _validate_tensor(tensor, name, ref.shape, torch.qint8)
             _validate_weight(tensor, ref.shape, name)
+        elif layer in dynamic_targets and parameter.startswith("weight"):
+            _validate_tensor(tensor, name, ref.shape, torch.qint8)
+            _validate_weight_qparams(tensor, name)
+            if (
+                torch.tensor(tensor.q_scale(), dtype=torch.float32, device="cpu").item()
+                != tensor.q_scale()
+            ):
+                raise ValueError(f"Invalid FP32 dynamic weight scale for {name}")
         else:
             _validate_tensor(tensor, name, ref.shape, torch.float32)
             if not torch.isfinite(tensor).all().item():
@@ -143,12 +155,17 @@ def _validate_tensors(tensors, reference, targets, activation_names):
     return pairs
 
 
-def _export_tensors(model, reference, targets, activation_names):
+def _export_tensors(model, reference, targets, activation_names, *, dynamic_targets=()):
     tensors = {}
     for name, ref in reference.named_children():
         layer = getattr(model.model, name)
         if name in targets:
             state = {"weight": layer.weight().detach(), "bias": layer.bias().detach()}
+        elif name in dynamic_targets:
+            state = {
+                key: tensor.detach()
+                for key, tensor in _dynamic_layer_tensors(layer, name).items()
+            }
         else:
             state = layer.state_dict()
         for key in ref.state_dict():
@@ -188,6 +205,10 @@ def save_static_artifact(path: Path | str, model: StaticInt8Model) -> None:
         "source": source,
         "tensors": tensors,
     }
+    _publish_archive(path, payload)
+
+
+def _publish_archive(path, payload):
     destination = Path(path)
     with TemporaryDirectory(dir=destination.parent) as temporary:
         staged = Path(temporary) / destination.name
@@ -195,8 +216,10 @@ def save_static_artifact(path: Path | str, model: StaticInt8Model) -> None:
         os.link(staged, destination)
 
 
-def _restore_adapter(adapter, tensors, targets, qparams):
+def _restore_adapter(adapter, tensors, targets, qparams, *, skip=()):
     for name, ref in adapter.named_children():
+        if name in skip:
+            continue
         if name in targets:
             layer_type = targets[name]
             if type(ref) is nn.Conv2d:
@@ -292,9 +315,5 @@ def load_static_artifact(
             adapter_type(config.build()), tensors, targets, qparams
         )
         _validate_converted(adapter, adapter_type(reference), targets)
-        for name, pair in qparams.items():
-            if _layer_qparams(getattr(adapter, name)) != pair:
-                raise ValueError(
-                    f"Repacking changed frozen activation qparams for {name}"
-                )
+        _check_activation_qparams(adapter, qparams, "Repacking")
     return StaticInt8Model(adapter, candidate, calibration, source, qparams)

@@ -316,12 +316,13 @@ def _state_sha256(state):
 
 
 def _fp32_payload_sha256(state, targets):
-    weight_keys = {f"{layer}.weight" for layer in targets}
+    weight_prefixes = tuple(f"{layer}.weight" for layer in targets)
     return _state_sha256(
         {
             name: tensor
             for name, tensor in state.items()
-            if name not in weight_keys and not name.endswith((".scale", ".zero_point"))
+            if not name.startswith(weight_prefixes)
+            and not name.endswith((".scale", ".zero_point"))
         }
     )
 
@@ -344,7 +345,17 @@ def _check_finite_activation(_observer, inputs):
         raise ValueError("Nonfinite calibration activation")
 
 
-def _calibrate(adapter, source, batches, recipe, targets, fusions, activation_names):
+def _calibrate(
+    adapter,
+    source,
+    batches,
+    recipe,
+    targets,
+    fusions,
+    activation_names,
+    *,
+    trunk_only=False,
+):
     sample_ids = []
     observers = {}
     for batch_index, batch in enumerate(batches):
@@ -385,8 +396,13 @@ def _calibrate(adapter, source, batches, recipe, targets, fusions, activation_na
                 ),
             )
             observers = _prepare(adapter, targets, fusions, activation_names)
-        if not torch.isfinite(adapter(images)).all().item():
-            raise ValueError("Nonfinite calibration logits")
+        observed = adapter.features(images) if trunk_only else adapter(images)
+        if not torch.isfinite(observed).all().item():
+            raise ValueError(
+                "Nonfinite calibration features"
+                if trunk_only
+                else "Nonfinite calibration logits"
+            )
         sample_ids.extend(ids)
 
     if len(sample_ids) != recipe.sample_count:
@@ -533,7 +549,7 @@ def _validate_converted(adapter, expected, targets):
         ref_type = type(reference)
         layer_type = targets.get(name, ref_type)
         attributes = _MODULE_ATTRIBUTES.get(ref_type, ())
-        if ref_type is nn.LSTM:
+        if layer_type is nn.LSTM:
             attributes += ("proj_size",)
         if ref_type is QuantStub:
             layer_type = nnq.Quantize
@@ -554,6 +570,44 @@ def _validate_converted(adapter, expected, targets):
             )
 
 
+def _validate_calibration_request(calibration, source_checkpoint_sha256):
+    if type(calibration) is not StaticCalibration:
+        raise ValueError("Expected a StaticCalibration recipe")
+    if (
+        source_checkpoint_sha256 is not None or calibration.identity == _STRATEGY_A
+    ) and not _is_sha256(source_checkpoint_sha256):
+        raise ValueError("Expected the source checkpoint SHA-256")
+
+
+def _validated_source_state(model, reference):
+    _validate_architecture(model, reference, ())
+    source_state = dict(model.state_dict())
+    _validate_tensors(source_state, reference, ())
+    if any(hasattr(layer, "qconfig") for layer in model.modules()):
+        raise ValueError("Expected an FP32 model without a preassigned qconfig")
+    return source_state
+
+
+def _check_activation_qparams(adapter, qparams, operation):
+    for name, pair in qparams.items():
+        if _layer_qparams(getattr(adapter, name)) != pair:
+            raise ValueError(
+                f"{operation} changed frozen activation qparams for {name}"
+            )
+
+
+def _convert_static_layers(adapter, qparams):
+    require_static_backend()
+    convert(adapter, inplace=True)
+    # Eager conversion can create modules with the default training flag.
+    adapter.eval()
+    for name in qparams:
+        layer = getattr(adapter, name)
+        if type(layer) is nnq.Quantize:
+            layer.scale = layer.scale.float()
+    _check_activation_qparams(adapter, qparams, "Conversion")
+
+
 def quantize_static_model(
     model: nn.Module,
     candidate: str,
@@ -570,19 +624,10 @@ def quantize_static_model(
     config, adapter_type, targets, fusions, activation_names = _candidate_spec(
         candidate
     )
-    if type(calibration) is not StaticCalibration:
-        raise ValueError("Expected a StaticCalibration recipe")
-    if (
-        source_checkpoint_sha256 is not None or calibration.identity == _STRATEGY_A
-    ) and not _is_sha256(source_checkpoint_sha256):
-        raise ValueError("Expected the source checkpoint SHA-256")
+    _validate_calibration_request(calibration, source_checkpoint_sha256)
     require_static_numerics()
     reference = _reference(config)
-    _validate_architecture(model, reference, ())
-    source_state = dict(model.state_dict())
-    _validate_tensors(source_state, reference, ())
-    if any(hasattr(layer, "qconfig") for layer in model.modules()):
-        raise ValueError("Expected an FP32 model without a preassigned qconfig")
+    source_state = _validated_source_state(model, reference)
 
     with (
         torch.random.fork_rng(devices=[]),
@@ -595,19 +640,8 @@ def quantize_static_model(
         record, qparams = _calibrate(
             adapter, source, batches, calibration, targets, fusions, activation_names
         )
-        require_static_backend()
-        convert(adapter, inplace=True)
-        # Eager conversion can create modules with the default training flag.
-        adapter.eval()
+        _convert_static_layers(adapter, qparams)
         _validate_converted(adapter, adapter_type(reference), targets)
-        for name, pair in qparams.items():
-            layer = getattr(adapter, name)
-            if type(layer) is nnq.Quantize:
-                layer.scale = layer.scale.float()
-            if _layer_qparams(layer) != pair:
-                raise ValueError(
-                    f"Conversion changed frozen activation qparams for {name}"
-                )
         _verify_converted_weights(adapter, source_state, targets)
         float_params = dict(adapter.named_parameters())
         expected_float_names = {
