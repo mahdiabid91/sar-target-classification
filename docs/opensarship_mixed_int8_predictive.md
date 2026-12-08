@@ -2,8 +2,8 @@
 
 Task 9.2.1d.3 scores the admitted Windows L0-MIXED archive and a freshly
 resolved L0-FP32 baseline on the registered Strategy A development
-validation partition. This implementation is ready for independent source
-review. Real-data predictive scores remain pending.
+validation partition. The completed Windows pilot passed six of eight
+preliminary predictive checks. [Seed-57 results](opensarship_mixed_int8_results.md)
 [Frozen compression protocol](opensarship_compression_protocol.md)
 
 ## Reviewed execution
