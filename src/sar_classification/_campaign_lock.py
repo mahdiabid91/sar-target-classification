@@ -47,8 +47,10 @@ def campaign_lock(path):
             yield handle.fileno()
 
 
-def start_trainer(command, stdout, stderr, lock):
+def start_trainer(command, stdout, stderr, lock, *, env=None):
     options = {"stdout": stdout, "stderr": stderr, "stdin": subprocess.DEVNULL}
+    if env is not None:
+        options["env"] = env
     if os.name != "nt":
         return subprocess.Popen(
             command, **options, pass_fds=(lock,), start_new_session=True

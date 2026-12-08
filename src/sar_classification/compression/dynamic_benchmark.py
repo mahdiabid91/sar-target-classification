@@ -222,10 +222,12 @@ def _idle_fraction():
     return (end_idle - idle) / (end_total - total)
 
 
-def _require_idle():
+def _require_idle(observations=None):
     for _ in range(10):
         sample = _idle_fraction()
-        if sample >= 0.90:
+        if observations is not None:
+            observations.append(sample)
+        if 0.90 <= sample <= 1:
             return sample
     raise RuntimeError(
         f"Host did not settle to 90% aggregate idle (last sample {sample:.1%})"
@@ -270,12 +272,14 @@ def _rss_bytes():
     return None
 
 
-def latency_summary(durations_ns, batch_size):
+def latency_summary(durations_ns, batch_size=None, *, processed_images=None):
     elapsed = sum(durations_ns)
+    if processed_images is None:
+        processed_images = len(durations_ns) * batch_size
     return {
         "median_ms": median(durations_ns) / 1e6,
         "p95_ms": sorted(durations_ns)[math.ceil(0.95 * len(durations_ns)) - 1] / 1e6,
-        "images_per_second": len(durations_ns) * batch_size * 1e9 / elapsed,
+        "images_per_second": processed_images * 1e9 / elapsed,
     }
 
 
@@ -379,6 +383,11 @@ def _measure(torch, forward, images, size):
     schedule = batch_schedule(len(images), size)
     cyclic = torch.cat((images, images[: size - 1]))
     workload = [cyclic[indices[0] : indices[0] + size] for indices in schedule]
+    return _measure_batches(torch, forward, workload, [size] * len(workload))
+
+
+def _measure_batches(torch, forward, workload, image_counts, *, record_counts=False):
+    """Run the same timer on prepared tensors or a callable starting from paths."""
     durations = []
     rss_baseline = _rss_bytes()
     rss = [rss_baseline]
@@ -392,8 +401,9 @@ def _measure(torch, forward, images, size):
             forward(batch)
             durations.append(clock() - start)
             rss.append(_rss_bytes())
-    return {
-        **latency_summary(durations, size),
+    processed = sum(image_counts[_WARMUP:])
+    record = {
+        **latency_summary(durations, processed_images=processed),
         "raw_duration_ns": durations,
         "warmup_batches": _WARMUP,
         "timed_batches": _TIMED,
@@ -403,6 +413,20 @@ def _measure(torch, forward, images, size):
         ),
         "rss_sampling_interval": "after each warm-up and timed batch, outside the timer",
     }
+    if record_counts:
+        record.update(
+            timed_batch_image_counts=image_counts[_WARMUP:],
+            processed_images=processed,
+            rss_sampling_method=(
+                "Windows GetProcessMemoryInfo WorkingSetSize; sampled peak"
+            ),
+            rss_status=(
+                "sampled" if all(value is not None for value in rss) else "unavailable"
+            ),
+        )
+        if record["rss_status"] == "unavailable":
+            record.update(rss_baseline_bytes=None, rss_sampled_peak_bytes=None)
+    return record
 
 
 def _run_worker(args):
@@ -661,7 +685,18 @@ def _validate_process(path, identity, plan, plan_digest):
     return row
 
 
-def _validate_group(directory, group, entries, plan, plan_digest, seen):
+def _validate_group(
+    directory,
+    group,
+    entries,
+    plan,
+    plan_digest,
+    seen,
+    *,
+    process_record=_process_record,
+    validate_process=_validate_process,
+    validate_entry=None,
+):
     if not isinstance(entries, list) or len(entries) != len(group):
         raise ValueError(f"Incomplete matched benchmark group in {directory}")
     records = []
@@ -669,7 +704,7 @@ def _validate_group(directory, group, entries, plan, plan_digest, seen):
         if not isinstance(entry, dict) or not isinstance(entry.get("record"), str):
             raise TypeError(f"Malformed benchmark process reference in {directory}")
         reference = Path(entry["record"])
-        expected = _process_record(directory, *identity)
+        expected = process_record(directory, *identity)
         if reference.name != expected.name or (
             not reference.is_absolute() and reference != Path(expected.name)
         ):
@@ -681,11 +716,13 @@ def _validate_group(directory, group, entries, plan, plan_digest, seen):
         idle = entry.get("aggregate_idle_fraction_before_process")
         if type(idle) not in (int, float) or not 0.9 <= idle <= 1:
             raise ValueError(f"Missing or invalid idle check for {path}")
-        records.append(_validate_process(path, identity, plan, plan_digest))
+        if validate_entry is not None:
+            validate_entry(directory, reference, path, entry, plan)
+        records.append(validate_process(path, identity, plan, plan_digest))
     return records
 
 
-def _reusable_groups(previous, plan, groups, plan_digest, seen):
+def _reusable_groups(previous, plan, groups, plan_digest, seen, **validation):
     if not previous.is_dir() or (previous / "benchmark.json").exists():
         raise ValueError(f"Expected an interrupted benchmark directory: {previous}")
     if not (previous / _PLAN).is_file():
@@ -698,13 +735,20 @@ def _reusable_groups(previous, plan, groups, plan_digest, seen):
         raise ValueError(
             f"Incompatible benchmark measurement configuration in {previous}"
         )
-    completed = _read(previous / _PROGRESS).get("groups")
+    progress = previous / _PROGRESS
+    completed = (
+        _read(progress).get("groups")
+        if progress.exists() or plan["schema_version"] == _SCHEMA_VERSION
+        else []
+    )
     if not isinstance(completed, list) or len(completed) > len(groups):
         raise ValueError(f"Malformed matched-group progress in {previous}")
     reused, records = [], []
     for group, entries in zip(groups[: len(completed)], completed, strict=True):
         records.extend(
-            _validate_group(previous, group, entries, plan, plan_digest, seen)
+            _validate_group(
+                previous, group, entries, plan, plan_digest, seen, **validation
+            )
         )
         reused.append(
             [
@@ -719,7 +763,7 @@ def _reusable_groups(previous, plan, groups, plan_digest, seen):
     return reused, records
 
 
-def benchmark_summary(records, baseline):
+def benchmark_summary(records, baseline, *, mode="model_only"):
     summaries = {}
     for threads in _INTRA_OP:
         samples_by_rep = {
@@ -731,10 +775,9 @@ def benchmark_summary(records, baseline):
         repetitions = range(1, _REPETITIONS + 1)
         summaries[str(threads)] = {}
         for size in map(str, _BATCH_SIZES):
-            samples = [samples_by_rep[rep]["model_only"][size] for rep in repetitions]
+            samples = [samples_by_rep[rep][mode][size] for rep in repetitions]
             ratios = [
-                baseline_by_rep[rep]["model_only"][size]["median_ms"]
-                / result["median_ms"]
+                baseline_by_rep[rep][mode][size]["median_ms"] / result["median_ms"]
                 for rep, result in zip(repetitions, samples, strict=True)
             ]
             summaries[str(threads)][size] = {
