@@ -165,6 +165,11 @@ historical test partition, share acquisition scenes across partitions and
 use few seeds. Vessel-level leakage and image duplication remain
 unresolved. [Final fitting](docs/opensarship_final_fitting_results.md) · [Scientific synthesis and comparison tables](docs/opensarship_scientific_synthesis.md)
 
+The completed post-training quantization study selected C2-DYN-LIN and L0-DYN-LIN.
+Their archives were 3.31% and 25.50% smaller than matched FP32, respectively.
+The five-seed benchmark found no substantial CPU inference acceleration.
+[Predictive qualification](docs/opensarship_int8_five_seed_results.md) · [CPU benchmark results](docs/opensarship_int8_benchmark_results.md)
+
 ## Reproducibility
 
 - The modular PyTorch models and configuration-driven CLIs preserve the

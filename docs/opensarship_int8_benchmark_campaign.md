@@ -1,6 +1,8 @@
 # OpenSARShip selected INT8 CPU benchmark campaign
 
-C2-FP32 and C2-DYN-LIN form one pair. L0-FP32 and L0-DYN-LIN form the other. The benchmark uses the registered Strategy A checkpoints and the exact predictively qualified archive bytes at seeds 57–61. The seed-57 timings from the earlier pilot remain historical evidence. All five seeds will be timed afresh on Windows. The protocol selects the passing candidate with the smallest mean serialized footprint and defines no minimum speedup. Report acceleration or slowdown separately and retain both predictively qualified candidates. [Frozen compression protocol](opensarship_compression_protocol.md) · [Five-seed predictive results](opensarship_int8_five_seed_results.md)
+The five-seed Windows campaign completed on December 8, 2026. [Definitive CPU benchmark results](opensarship_int8_benchmark_results.md)
+
+C2-FP32 and C2-DYN-LIN form one pair. L0-FP32 and L0-DYN-LIN form the other. The benchmark uses the registered Strategy A checkpoints and the exact predictively qualified archive bytes at seeds 57–61. The campaign timed all five seeds afresh on Windows. The seed-57 timings from the earlier pilot remain historical evidence. The protocol selects the passing candidate with the smallest mean serialized footprint and defines no minimum speedup. Report acceleration or slowdown separately and retain both predictively qualified candidates. [Frozen compression protocol](opensarship_compression_protocol.md) · [Five-seed predictive results](opensarship_int8_five_seed_results.md)
 
 ## Workloads and measurements
 
