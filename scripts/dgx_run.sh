@@ -44,6 +44,18 @@ for writable in "$repo" "$output" "$container_home" "$container_home/.cache" "$c
     exit 1
   fi
 done
+fitting_mount=()
+if [[ -n ${SAR_DGX_FITTING:-} ]]; then
+  fitting=$(cd -- "$SAR_DGX_FITTING" && pwd -P)
+  for writable in "$repo" "$output" "$container_home" "$container_home/.cache" "$container_home/.cache/ruff"; do
+    target=$(realpath -m -- "$writable")
+    if [[ $fitting == / || $target == "$fitting" || $target == "$fitting/"* || $fitting == "$target/"* ]]; then
+      printf 'Writable mount overlaps fitting snapshot: %s\n' "$target" >&2
+      exit 1
+    fi
+  done
+  fitting_mount=(--mount "type=bind,src=$fitting,dst=/fitting,readonly" --env "SAR_DGX_HOST=$(hostname)")
+fi
 mkdir -p -- "$output" "$container_home/.cache/ruff"
 
 args=(
@@ -56,6 +68,7 @@ args=(
   --mount "type=bind,src=$bundle,dst=/bundle,readonly"
   --mount "type=bind,src=$output,dst=/output"
   --mount "type=bind,src=$container_home,dst=/sar-home"
+  "${fitting_mount[@]}"
 )
 if [[ $mode == gpu ]]; then
   exec docker run "${args[@]}" --gpus all --env CUBLAS_WORKSPACE_CONFIG=:4096:8 \

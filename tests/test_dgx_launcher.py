@@ -119,6 +119,17 @@ def test_launcher_missing_inputs_or_image_create_no_directories(launcher, tmp_pa
     assert not output.exists() and not cache_home.exists()
 
 
+def test_fitting_snapshot_is_read_only_and_separate(launcher, tmp_path):
+    run, output, _ = launcher
+    snapshot = tmp_path / "existing fitting trees"
+    snapshot.mkdir()
+    result = run("gpu", "python", SAR_DGX_FITTING=snapshot.as_posix())
+    assert result.returncode == 19
+    assert "existing fitting trees,dst=/fitting,readonly" in result.stdout
+    result = run("gpu", "python", SAR_DGX_FITTING=output.as_posix())
+    assert result.returncode == 1 and "overlaps fitting" in result.stderr
+
+
 @pytest.mark.parametrize("args", [(), ("gpu",), ("other", "python")])
 def test_launcher_usage_errors(launcher, args):
     run, _, _ = launcher

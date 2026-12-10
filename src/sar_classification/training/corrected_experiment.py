@@ -167,7 +167,16 @@ def _validate_fitting_policies(config):
 
 
 def _train(
-    config, train_loader, score_validation, model, criterion, device, run, summary
+    config,
+    train_loader,
+    score_validation,
+    model,
+    criterion,
+    device,
+    run,
+    summary,
+    *,
+    warm_start=None,
 ):
     protocol = config.protocol
     optimizer = make_optimizer(model, protocol)
@@ -198,7 +207,10 @@ def _train(
                 device,
                 policy=policy,
                 record_unweighted_ce=True,
+                step_optimizer=warm_start.step if warm_start is not None else None,
             )
+            if warm_start is not None:
+                warm_start.finish_epoch(epoch)
             training_end = execution_clock(device)
             training_duration = training_end - training_start
             fitting_seconds += training_duration
@@ -269,7 +281,7 @@ def _train(
     return control, selected_validation
 
 
-def train_corrected_experiment(config, dataset_root, archive_root):
+def train_corrected_experiment(config, dataset_root, archive_root, *, warm_start=None):
     require_corrected_config(config)
     _validate_fitting_policies(config)
     run = new_directory(config.execution.output_dir, dataset_root, archive_root)
@@ -286,6 +298,8 @@ def train_corrected_experiment(config, dataset_root, archive_root):
         write_json(run / "config.json", asdict(config))
         device = configure_execution(config.execution)
         model, dtype = _build_model(config)
+        if warm_start is not None:
+            warm_start.initialize(model, config)
         model.to(device)
         summary["parameter_count"] = sum(
             parameter.numel()
@@ -337,9 +351,9 @@ def train_corrected_experiment(config, dataset_root, archive_root):
             )
             validation_policy = config.execution_policy("validation")
 
-            def score_validation():
+            def score_validation(scored_model=model):
                 return _score(
-                    model, validation_loader, device, validation_policy, labels
+                    scored_model, validation_loader, device, validation_policy, labels
                 )
 
         write_json(
@@ -349,6 +363,16 @@ def train_corrected_experiment(config, dataset_root, archive_root):
                 "inputs": {"fitting": fitting_input, "validation": validation_input},
             },
         )
+        if warm_start is not None:
+            warm_start.before_fit(
+                model,
+                fitting_input,
+                validation_input,
+                validation.identifiers,
+                score_validation,
+                run,
+            )
+            configure_execution(config.execution)
         control, selected_validation = _train(
             config,
             train_loader,
@@ -358,6 +382,7 @@ def train_corrected_experiment(config, dataset_root, archive_root):
             device,
             run,
             summary,
+            warm_start=warm_start,
         )
         selected = {
             "file": CHECKPOINT_NAME,
@@ -369,9 +394,16 @@ def train_corrected_experiment(config, dataset_root, archive_root):
         selected["sha256"] = fingerprint(run / CHECKPOINT_NAME)
         selected_validation_seconds = None
         if score_validation is not None:
-            restore_checkpoint(run / CHECKPOINT_NAME, model)
+            restore_checkpoint(
+                run / CHECKPOINT_NAME, model, finite=warm_start is not None
+            )
             scoring_start = execution_clock(device)
-            result, metrics = score_validation()
+            if warm_start is None:
+                result, metrics = score_validation()
+            else:
+                result, metrics = warm_start.selected(
+                    model, score_validation, selected, run
+                )
             selected_validation_seconds = execution_clock(device) - scoring_start
             tolerance = 1e-6 if dtype == torch.float32 else 1e-12
             if (
