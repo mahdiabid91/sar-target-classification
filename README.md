@@ -170,6 +170,12 @@ Their archives were 3.31% and 25.50% smaller than matched FP32, respectively.
 The five-seed benchmark found no substantial CPU inference acceleration.
 [Predictive qualification](docs/opensarship_int8_five_seed_results.md) · [CPU benchmark results](docs/opensarship_int8_benchmark_results.md)
 
+The five-seed structured pruning campaign completed all 30 DGX Spark runs.
+All four compact candidates passed structural checks and failed predictive
+qualification. The pruning study retained the original Strategy A FP32
+checkpoints for both C2 and L0.
+[Definitive pruning results](docs/opensarship_structured_pruning_results.md) · [Execution and verification](docs/opensarship_pruning_execution.md#completed-dgx-campaign)
+
 ## Reproducibility
 
 - The modular PyTorch models and configuration-driven CLIs preserve the

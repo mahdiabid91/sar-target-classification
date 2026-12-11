@@ -1,6 +1,12 @@
 # OpenSARShip structured pruning execution
 
-Task 9.2.2b implements the [frozen protocol](opensarship_structured_pruning_protocol.md). The Windows checks use synthetic tensors and checkpoint metadata. The first command that reconstructs registered model weights or opens development data is `plan`. Run it on the DGX after independent review.
+Task 9.2.2b implements the [frozen protocol](opensarship_structured_pruning_protocol.md). The Windows preflight uses checkpoint metadata, and the structural checks use synthetic tensors. The first DGX command that reconstructs registered model weights and opens development data is `plan`.
+
+## Completed DGX campaign
+
+The December 10, 2026 campaign ran on clean revision `1163eef10eadf420c5472a42b34083fd2c2660d0`. The DGX GPU structural gate passed, and the six seed-57 pilot runs carried forward into the definitive study. All 30 training runs completed on their first attempt, with 240 epochs, 4,080 optimizer updates, zero failures and zero technical retries.
+
+The Windows pilot backup (`20261210T171109Z`) and definitive backup (`20261210T171811Z`) passed SHA-256 checks for the transferred archive and inventory and for all 96 and 466 extracted evidence files, respectively. Offline verification on Windows against a temporary extraction of the definitive archive verified all 30 runs and matched the original published aggregate. Both backups are stored outside Git. All four candidates failed predictive qualification, so C2 and L0 retained their original Strategy A FP32 checkpoints. [Definitive five-seed results and evidence fingerprints](opensarship_structured_pruning_results.md)
 
 ## Implementation and review
 
@@ -20,7 +26,7 @@ The starting revision was clean at `c7d3985ada6955aea1f0bf282494c1d3d1305b74`. U
 
 Across all four CPU fixtures the largest absolute reference difference was `2.861023e-6`. The largest logit difference was `3.725291e-8`. All checked reload differences were zero. The source metadata preflight matched selected epochs 13, 21, 11, 29 and 23 for C2, and 20, 19, 18, 21 and 26 for L0 in seed order.
 
-The final Windows regression passed 1,555 tests and 84 subtests in 31 min 59 s. One existing file-symlink test skipped because the Windows account lacked symlink privileges. All 14 mandatory compression smoke checks passed with zero policy omissions. Ruff lint and formatting passed, and all 16 historical manifest byte fingerprints matched. The GPU structural gate and real-data study await reviewed execution.
+The implementation's Windows regression passed 1,555 tests and 84 subtests in 31 min 59 s. One existing file-symlink test skipped because the Windows account lacked symlink privileges. All 14 mandatory compression smoke checks passed with zero policy omissions. Ruff lint and formatting passed, and all 16 historical manifest byte fingerprints matched.
 
 Each convolution gathers its retained output and preceding input channels on separate axes. Biases follow the output gather. C2 gathers four consecutive `fc1` columns per retained final channel. L0 gathers 128 columns per retained step, preserves the step order, and copies every parameter of its 4-input, 128-hidden LSTM. Both copy the remaining dense tensors unchanged. Counts come from the existing meta-device forward inspector.
 
@@ -130,14 +136,28 @@ study preflight
 dgx python -m sar_classification.compression.pruning_structure --device cuda:0 --output /output/structure.json
 ```
 
-After independent review, publish the plan once, then run the pilot. Review the six completion records, real batch sizes, finite metrics, replay results and elapsed times before running seeds 58–61. The completed pilots count toward the 30-run study.
+The reviewed campaign published the plan once, ran the pilot, and reviewed the six completion records, real batch sizes, finite metrics, replay results and elapsed times before launching seeds 58–61. The six pilot runs counted toward the definitive study. The commands below record that execution procedure.
 
 ```bash
 study plan
 study pilot
 study status
 study aggregate
-find "$SAR_DGX_OUTPUT/study/runs" -path '*/seed-0057/*/summary.json' -exec python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print(sys.argv[1],s["status"],s.get("total_fitting_seconds"),s.get("selected_checkpoint",{}).get("epoch"))' {} \;
+python3 - "$SAR_DGX_OUTPUT/study/runs" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+runs = Path(sys.argv[1])
+print("arm\tstatus\ttraining_seconds\ttotal_fitting_seconds\tselected_epoch")
+for path in sorted(runs.glob("*/seed-0057/attempt-*/summary.json")):
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    arm = path.parts[-4]
+    epoch = summary.get("selected_checkpoint", {}).get("epoch")
+    values = (arm, summary["status"], summary.get("training_seconds"),
+              summary.get("total_fitting_seconds"), epoch)
+    print(*values, sep="\t")
+PY
 # After the pilot review
 study remaining
 study aggregate
@@ -160,27 +180,56 @@ Offline aggregation publishes content-addressed `aggregates/<digest>/results.jso
 
 ## Verified evidence transfer
 
-Take a snapshot between commands, including after the pilot. The host lock below covers the inventory and archive creation. Each backup uses a fresh directory. On DGX Bash:
+Take a snapshot between commands, including after the pilot. Each backup uses a fresh directory. Run this standalone block in DGX Bash with `SAR_DGX_OUTPUT` set as above. It prints the backup path after the inventory and transfer digests pass verification.
 
 ```bash
-backup="$HOME/sar_experiment_backups/opensarship-pruning"
-mkdir -p "$backup"
-stamp=$(date -u +%Y%m%dT%H%M%SZ)
-dest="$backup/$stamp"
-mkdir "$dest"
 (
+  set -euo pipefail
+  exec 9<>"$SAR_DGX_OUTPUT/study/campaign.lock"
   flock -n 9
+  backup="$HOME/sar_experiment_backups/opensarship-pruning"
+  mkdir -p "$backup"
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  dest="$backup/$stamp"
+  mkdir "$dest"
   cd "$SAR_DGX_OUTPUT"
   find structure.json study -type f ! -name campaign.lock -print0 | sort -z | xargs -0 sha256sum > "$dest/FILES.sha256"
   sha256sum --quiet -c "$dest/FILES.sha256"
   tar --exclude=study/campaign.lock -czf "$dest/evidence.tar.gz" structure.json study
   cd "$dest"
   sha256sum evidence.tar.gz FILES.sha256 > TRANSFER.sha256
-) 9<>"$SAR_DGX_OUTPUT/study/campaign.lock"
-echo "$stamp"
+  sha256sum --quiet -c TRANSFER.sha256
+  printf '%s\n' "$dest"
+)
 ```
 
-On Windows PowerShell, use the timestamp printed above. Validate both transfer digests and every extracted file, then replay on Windows with the reviewed source checkout. The offline commands use only the copied evidence and tracked registry.
+From the reviewed source checkout on Windows, initialize PowerShell at the repository root and define these helpers. Extraction verifies the transfer digests before unpacking and the file inventory after unpacking. The campaign verifier requires the definitive archive with all 30 runs. For a pilot archive, stop after the extraction and file checks.
+
+```powershell
+$py = (Resolve-Path .venv/Scripts/python.exe -ErrorAction Stop).Path
+$module = 'sar_classification.compression.pruning_campaign'
+$env:PYTHONPATH = 'src'
+$env:OMP_NUM_THREADS = '2'
+$env:MKL_NUM_THREADS = '2'
+
+function Confirm-Inventory($list,$root) {
+    $lines = @(Get-Content -LiteralPath $list -ErrorAction Stop)
+    if ($lines.Count -eq 0) { throw "Empty inventory $list" }
+    foreach ($line in $lines) {
+        if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "Invalid digest line $line" }
+        $digest,$name = $Matches[1],$Matches[2]
+        if ((Get-FileHash -LiteralPath (Join-Path $root $name) -ErrorAction Stop).Hash -ne $digest) { throw "Mismatch $name" }
+    }
+}
+function Expand-VerifiedPruningEvidence($backup,$extraction) {
+    Confirm-Inventory "$backup/TRANSFER.sha256" $backup
+    tar -xzf "$backup/evidence.tar.gz" -C $extraction
+    if ($LASTEXITCODE) { throw 'Extraction failed' }
+    Confirm-Inventory "$backup/FILES.sha256" $extraction
+}
+```
+
+For a fresh transfer, use the timestamp at the end of the printed DGX backup path. Extract into the new Windows backup directory. Run the final two lines for the definitive extraction before treating that directory as immutable.
 
 ```powershell
 $DgxSsh = Read-Host 'DGX SSH alias or user@host'
@@ -192,19 +241,17 @@ foreach ($file in 'evidence.tar.gz','FILES.sha256','TRANSFER.sha256') {
     scp "${DgxSsh}:sar_experiment_backups/opensarship-pruning/$stamp/$file" $backup
     if ($LASTEXITCODE) { throw "Transfer failed $file" }
 }
-function Confirm-Inventory($list,$root) {
-    foreach ($line in Get-Content -LiteralPath $list) {
-        if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "Invalid digest line $line" }
-        $digest,$name = $Matches[1],$Matches[2]
-        if ((Get-FileHash -LiteralPath (Join-Path $root $name)).Hash -ne $digest) { throw "Mismatch $name" }
-    }
-}
-Confirm-Inventory "$backup/TRANSFER.sha256" $backup
-tar -xzf "$backup/evidence.tar.gz" -C $backup
-if ($LASTEXITCODE) { throw 'Extraction failed' }
-Confirm-Inventory "$backup/FILES.sha256" $backup
-& $py -m $module aggregate --output "$backup/study"
-# For a complete study, compare against the original published report
+Expand-VerifiedPruningEvidence $backup $backup
 & $py -m $module verify --output "$backup/study"
+if ($LASTEXITCODE) { throw 'Offline campaign verification failed' }
 ```
 
+For an existing immutable definitive backup, enter the path to its Windows backup directory. Verify the archive and unpack it to a fresh temporary directory. The offline verifier uses that extraction so its campaign lock stays outside the backup.
+
+```powershell
+$backup = Read-Host 'Existing definitive Windows backup directory'
+$extraction = (New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) "opensarship-pruning-$([guid]::NewGuid().ToString('N'))") -ErrorAction Stop).FullName
+Expand-VerifiedPruningEvidence $backup $extraction
+& $py -m $module verify --output "$extraction/study"
+if ($LASTEXITCODE) { throw 'Offline campaign verification failed' }
+```
