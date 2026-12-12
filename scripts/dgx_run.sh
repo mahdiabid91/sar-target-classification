@@ -56,6 +56,22 @@ if [[ -n ${SAR_DGX_FITTING:-} ]]; then
   done
   fitting_mount=(--mount "type=bind,src=$fitting,dst=/fitting,readonly" --env "SAR_DGX_HOST=$(hostname)")
 fi
+original_mount=()
+if [[ -n ${SAR_DGX_ORIGINAL_PRUNING:-} ]]; then
+  original=$(cd -- "$SAR_DGX_ORIGINAL_PRUNING" && pwd -P)
+  if [[ ${output##*/} != opensarship-class-aware-pruning ]]; then
+    printf 'Choose the dedicated opensarship-class-aware-pruning output directory.\n' >&2
+    exit 1
+  fi
+  for writable in "$repo" "$output" "$container_home" "$container_home/.cache" "$container_home/.cache/ruff"; do
+    target=$(realpath -m -- "$writable")
+    if [[ $original == / || $target == "$original" || $target == "$original/"* || $original == "$target/"* ]]; then
+      printf 'Writable mount overlaps historical pruning evidence: %s\n' "$target" >&2
+      exit 1
+    fi
+  done
+  original_mount=(--mount "type=bind,src=$original,dst=/original-pruning,readonly")
+fi
 mkdir -p -- "$output" "$container_home/.cache/ruff"
 
 args=(
@@ -69,6 +85,7 @@ args=(
   --mount "type=bind,src=$output,dst=/output"
   --mount "type=bind,src=$container_home,dst=/sar-home"
   "${fitting_mount[@]}"
+  "${original_mount[@]}"
 )
 if [[ $mode == gpu ]]; then
   exec docker run "${args[@]}" --gpus all --env CUBLAS_WORKSPACE_CONFIG=:4096:8 \

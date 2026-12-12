@@ -83,6 +83,36 @@ def exact_rates(obs):
     }
 
 
+def qualification_checks(exact, paired, structural, counts, full):
+    complete = len(exact) == len(SEEDS)
+    checks = {
+        "five_valid_pairs": complete,
+        "strict_reload_and_input_replay": complete,
+        "structural_verification": structural,
+        "fewer_parameters": counts[1] < full[1],
+        "fewer_macs": counts[2] < full[2],
+    }
+    for metric, limit in (
+        ("macro_f1", -1),
+        ("balanced_accuracy", -1),
+        ("Cargo_f1", -2),
+        ("Container Ship_f1", -2),
+    ):
+        checks[f"mean_{metric}"] = (
+            mean(d[metric] for d in exact) * 100 >= limit if complete else None
+        )
+    for name in MINORITY:
+        checks[f"each_seed_{name}_tp"] = (
+            all(
+                row["tuned_minus_original"]["delta"][f"{name}_tp"] >= -1
+                for row in paired.values()
+            )
+            if complete
+            else None
+        )
+    return checks
+
+
 def aggregate(plan, originals, completed, failures, attempts, partial=None):
     candidates, selection = {}, {}
     partial = partial or {}
@@ -159,33 +189,13 @@ def aggregate(plan, originals, completed, failures, attempts, partial=None):
                     )
                     for m in (deltas[0] if deltas else {})
                 }
-            complete = len(exact) == len(SEEDS)
-            checks = {
-                "five_valid_pairs": complete,
-                "strict_reload_and_input_replay": complete,
-                "structural_verification": arm
-                in plan["structural_verification"]["arms"],
-                "fewer_parameters": COUNTS[arm][1] < COUNTS[f"{family}-Control"][1],
-                "fewer_macs": COUNTS[arm][2] < COUNTS[f"{family}-Control"][2],
-            }
-            for metric, limit in (
-                ("macro_f1", -1),
-                ("balanced_accuracy", -1),
-                ("Cargo_f1", -2),
-                ("Container Ship_f1", -2),
-            ):
-                checks[f"mean_{metric}"] = (
-                    mean(d[metric] for d in exact) * 100 >= limit if complete else None
-                )
-            for name in MINORITY:
-                checks[f"each_seed_{name}_tp"] = (
-                    all(
-                        row["tuned_minus_original"]["delta"][f"{name}_tp"] >= -1
-                        for row in paired.values()
-                    )
-                    if complete
-                    else None
-                )
+            checks = qualification_checks(
+                exact,
+                paired,
+                arm in plan["structural_verification"]["arms"],
+                COUNTS[arm],
+                COUNTS[f"{family}-Control"],
+            )
             outcome = (
                 "invalid"
                 if invalid

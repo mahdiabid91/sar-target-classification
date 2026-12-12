@@ -13,7 +13,7 @@ from ..training.fixed_budget_experiment import _require_constant_lr
 from ..training.metrics import classification_metrics
 from ..training.runtime import ordered_identifier_digest
 from .predictive_campaign import _publish
-from .structured_pruning import reconstruct, state_digest
+from .structured_pruning import ARMS, reconstruct, state_digest
 
 TRAIN_BATCHES = [32] * 16 + [26]
 VAL_BATCHES = [32] * 4 + [7]
@@ -108,6 +108,23 @@ def observation_binding(plan_hash, spec, state, epoch):
     }
 
 
+def compare_capture(actual, archived):
+    """Compare two independently replayed captures, allowing FP32 CE roundoff."""
+    for field in ("identifiers", "targets", "batch_sizes", "predictions"):
+        require(actual[field] == archived[field], f"Replay differs: {field}")
+    a, b = actual["metrics"], archived["metrics"]
+    require(a["confusion_matrix"] == b["confusion_matrix"], "Replay confusion differs")
+    require(
+        math.isclose(
+            a["unweighted_cross_entropy"],
+            b["unweighted_cross_entropy"],
+            rel_tol=1e-6,
+            abs_tol=1e-6,
+        ),
+        "Replay CE differs",
+    )
+
+
 class PruningWarmStart:
     def __init__(self, source, spec, control, phases, plan_hash, original):
         self.source = source
@@ -129,7 +146,7 @@ class PruningWarmStart:
         )
         state = (
             self.source.model.state_dict()
-            if spec["arm"].endswith("-Control")
+            if ARMS[spec["arm"]].level == "Control"
             else reconstruct(self.source.model, spec["arm"], spec["retained"])
         )
         model.load_state_dict(state, strict=True)
@@ -138,7 +155,7 @@ class PruningWarmStart:
             "Initial state differs from plan",
         )
 
-    def before_fit(self, model, fitting, validation, identifiers, score, run):
+    def check_inputs(self, fitting, validation):
         for name, actual in (("fitting", fitting), ("validation", validation)):
             for field in (
                 "partition",
@@ -150,6 +167,9 @@ class PruningWarmStart:
                     actual[field] == self.phases[name][field],
                     f"{name} input differs: {field}",
                 )
+
+    def before_fit(self, model, fitting, validation, identifiers, score, run):
+        self.check_inputs(fitting, validation)
         self.run = run
         self.identifiers = identifiers
         control = self.control
@@ -221,3 +241,33 @@ class PruningWarmStart:
         replay(record, self.phases["validation"], binding)
         _publish(run / "selected.json", record)
         return result, record["metrics"]
+
+
+class SharedWarmStart(PruningWarmStart):
+    """Use a verified canonical initialization observation from the pre-fitting gate."""
+
+    def step(self, optimizer, batch_size):
+        super().step(optimizer, batch_size)
+        write_json(self.run / "progress.json", {"successful_updates": len(self.steps)})
+
+    def selected(self, model, score, selected, run):
+        result = super().selected(model, score, selected, run)
+        device = next(model.parameters()).device
+        if device.type == "cuda":
+            _publish(
+                run / "resources.json",
+                {"peak_reserved_gpu_bytes": torch.cuda.max_memory_reserved(device)},
+            )
+        return result
+
+    def before_fit(self, model, fitting, validation, identifiers, score, run):
+        self.check_inputs(fitting, validation)
+        self.run, self.identifiers = run, identifiers
+        canonical = self.original
+        binding = observation_binding(
+            self.plan_hash, self.spec, self.spec["initial_state_sha256"], 0
+        )
+        _, fresh = capture(model, score, identifiers, binding)
+        replay(fresh, self.phases["validation"], binding)
+        compare_capture(fresh, canonical)
+        _publish(run / "epoch_zero.json", fresh)

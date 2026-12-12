@@ -130,6 +130,24 @@ def test_fitting_snapshot_is_read_only_and_separate(launcher, tmp_path):
     assert result.returncode == 1 and "overlaps fitting" in result.stderr
 
 
+def test_class_aware_historical_mount_and_output(launcher, tmp_path):
+    run, _, _ = launcher
+    backups = tmp_path / "archives"
+    backups.mkdir()
+    options = {"SAR_DGX_ORIGINAL_PRUNING": backups.name}
+    assert "dedicated" in run("gpu", "python", **options).stderr
+    writable = tmp_path / "opensarship-class-aware-pruning"
+    result = run("gpu", "python", SAR_DGX_OUTPUT=writable.name, **options)
+    assert (
+        result.returncode == 19
+        and "archives,dst=/original-pruning,readonly" in result.stdout
+    )
+    result = run(
+        "gpu", "python", SAR_DGX_OUTPUT=f"{backups.name}/{writable.name}", **options
+    )
+    assert result.returncode == 1 and "overlaps historical pruning" in result.stderr
+
+
 @pytest.mark.parametrize("args", [(), ("gpu",), ("other", "python")])
 def test_launcher_usage_errors(launcher, args):
     run, _, _ = launcher

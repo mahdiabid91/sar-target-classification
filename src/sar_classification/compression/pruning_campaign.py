@@ -25,7 +25,13 @@ from ..training.corrected_artifacts import (
 )
 from ..training.corrected_experiment import train_corrected_experiment
 from .predictive_campaign import _publish, _restore, _same_or_publish
-from .pruning_fit import TRAIN_BATCHES, PruningWarmStart, observation_binding, replay
+from .pruning_fit import (
+    TRAIN_BATCHES,
+    PruningWarmStart,
+    compare_capture,
+    observation_binding,
+    replay,
+)
 from .pruning_plan import (
     BUDGET,
     build_plan,
@@ -51,7 +57,7 @@ INVALID_EVIDENCE = (
 )
 
 
-def ledger(root, plan):
+def ledger(root, plan, *, budget=BUDGET, allowed=None):
     require((root / "ledger").is_dir(), "Missing reservation ledger")
     entries = []
     counts = Counter()
@@ -61,10 +67,11 @@ def ledger(root, plan):
         k = key(entry["arm"], entry["seed"])
         counts[k] += 1
         require(
-            i <= 32
+            i <= budget["max_attempts"]
             and path.name == f"{i:03}.json"
             and entry["number"] == i
             and k in plan["runs"]
+            and (allowed is None or k in allowed)
             and entry["attempt"] == counts[k]
             and entry["plan_sha256"] == digest
             and entry["reservation"] == [8, 136]
@@ -103,14 +110,26 @@ def receipt_path(root, entry):
     return root / "ledger" / f"{entry['number']:03}.sealed"
 
 
-def reserve(root, plan, entries, arm, seed, retry):
+def reserve(
+    root,
+    plan,
+    entries,
+    arm,
+    seed,
+    retry,
+    *,
+    budget=BUDGET,
+    allowed=None,
+    continuation_sha256=None,
+):
+    require(allowed is None or key(arm, seed) in allowed, "Unregistered fitting cell")
     count = sum((e["arm"], e["seed"]) == (arm, seed) for e in entries)
     n = len(entries) + 1
     extra = n - len({(e["arm"], e["seed"]) for e in entries} | {(arm, seed)})
     require(
-        n <= BUDGET["max_attempts"]
-        and n * 8 <= BUDGET["max_epochs"]
-        and n * 136 <= BUDGET["max_updates"]
+        n <= budget["max_attempts"]
+        and n * 8 <= budget["max_epochs"]
+        and n * 136 <= budget["max_updates"]
         and extra <= 2,
         "Study attempt/epoch/update budget exhausted",
     )
@@ -133,6 +152,7 @@ def reserve(root, plan, entries, arm, seed, retry):
         "reservation": [8, 136],
         "retry": retry,
         "started_utc": _timestamp(),
+        **({"continuation_sha256": continuation_sha256} if continuation_sha256 else {}),
     }
     _publish(root / "ledger" / f"{n:03}.json", entry)
     entries.append(entry)
@@ -155,14 +175,20 @@ def original(root, plan, family, seed):
     )
 
 
-def completion(root, plan, entry):
+def completion(root, plan, entry, *, canonical=None, archived_state=None):
     run = directory(root, entry)
     arm, seed = entry["arm"], entry["seed"]
     spec = plan["runs"][key(arm, seed)]
     phase = plan["inputs"]["phases"]["validation"]
-    baseline = original(root, plan, arm.split("-")[0], seed)
+    baseline = (
+        canonical
+        if canonical is not None
+        else original(root, plan, arm.split("-")[0], seed)
+    )
     summary = read_record(run / "summary.json")
-    resolved = resolve_checkpoint(run, expected_mode="corrected", tensors=True)
+    resolved = resolve_checkpoint(
+        run, expected_mode="corrected", tensors=archived_state is None
+    )
     require(
         resolved.role == "validation_selected_best"
         and resolved.config.execution.seed == seed
@@ -195,7 +221,11 @@ def completion(root, plan, entry):
         updates == {"epochs": 8, "successful_batch_sizes": TRAIN_BATCHES * 8},
         "Incomplete successful updates",
     )
-    state = state_digest(resolved.model.state_dict())
+    state = (
+        archived_state
+        if archived_state is not None
+        else state_digest(resolved.model.state_dict())
+    )
     digest = record_sha256(plan)
     raw = replay(
         read_record(run / "epoch_zero.json"),
@@ -207,7 +237,16 @@ def completion(root, plan, entry):
         phase,
         observation_binding(digest, spec, state, resolved.epoch),
     )
-    if arm.endswith("-Control"):
+    if canonical is not None:
+        compare_capture(raw, canonical)
+        loss = read_record(run / "resolved_loss.json")
+        require(
+            same_record(
+                {k: loss[k] for k in spec["resolved_loss"]}, spec["resolved_loss"]
+            ),
+            "Planned loss differs",
+        )
+    elif arm.endswith("-Control"):
         require(
             same_record(raw, baseline), "Control differs from original at epoch zero"
         )
@@ -242,6 +281,15 @@ def completion(root, plan, entry):
             for name in ("updates.json", "selected.json", "epoch_zero.json")
         },
     }
+    if canonical is not None:
+        hashes["progress.json"] = fingerprint(required_file(run, "progress.json"))
+        require(
+            read_record(run / "progress.json") == {"successful_updates": 136},
+            "Incomplete progress record",
+        )
+        hashes["resources.json"] = fingerprint(required_file(run, "resources.json"))
+        memory = read_record(run / "resources.json")["peak_reserved_gpu_bytes"]
+        require(type(memory) is int and memory > 0, "Invalid measured GPU peak")
     pointer = {
         "path": (run / "best_model.pt").relative_to(root).as_posix(),
         "sha256": resolved.sha256,
@@ -251,7 +299,7 @@ def completion(root, plan, entry):
         "epoch": resolved.epoch,
     }
     seal = {
-        "schema_version": 1,
+        "schema_version": 1 if canonical is None else 2,
         "reservation_sha256": record_sha256(entry),
         "plan_sha256": digest,
         "original_record_sha256": record_sha256(baseline),
@@ -266,6 +314,11 @@ def completion(root, plan, entry):
         "tuned": tuned,
         "checkpoint": pointer,
         "training_seconds": summary["training_seconds"],
+        **(
+            {"total_fitting_seconds": summary["total_fitting_seconds"]}
+            if canonical is not None
+            else {}
+        ),
     }
 
 
@@ -307,9 +360,9 @@ def _failed(run):
     }
 
 
-def scan(root, plan, entries, *, recover=False):
+def scan(root, plan, entries, *, recover=False, canonical_records=None):
     completed, failures, originals, history = {}, {}, {}, []
-    for family in ("C2", "L0"):
+    for family in ("C2", "L0") if canonical_records is None else ():
         for seed in SEEDS:
             path = original_path(root, family, seed)
             if path.exists():
@@ -345,7 +398,8 @@ def scan(root, plan, entries, *, recover=False):
                 (run / "summary.json").exists()
                 and read_record(run / "summary.json")["status"] == "completed"
             ):
-                seal, item = completion(root, plan, entry)
+                canonical = None if canonical_records is None else canonical_records[k]
+                seal, item = completion(root, plan, entry, canonical=canonical)
                 if marker.exists():
                     _same_or_publish(marker, seal, False)
                 if receipt.exists() or recover:
@@ -394,21 +448,34 @@ def partial_observations(root, plan, entries, completed, failures):
     return raw
 
 
-def train(root, plan, entry, bundle):
+def train(root, plan, entry, bundle, *, canonical=None):
     arm, seed = entry["arm"], entry["seed"]
     family = arm.split("-")[0]
     run = directory(root, entry)
     require(not run.exists(), "Attempt already exists")
     try:
         source = _restore(plan["sources"][key(family, seed)])
-        warm = PruningWarmStart(
-            source,
-            plan["runs"][key(arm, seed)],
-            plan["runs"][key(f"{family}-Control", seed)],
-            plan["inputs"]["phases"],
-            record_sha256(plan),
-            original_path(root, family, seed),
-        )
+        if canonical is None:
+            warm = PruningWarmStart(
+                source,
+                plan["runs"][key(arm, seed)],
+                plan["runs"][key(f"{family}-Control", seed)],
+                plan["inputs"]["phases"],
+                record_sha256(plan),
+                original_path(root, family, seed),
+            )
+        else:
+            from .pruning_fit import SharedWarmStart
+
+            warm = SharedWarmStart(
+                source,
+                plan["runs"][key(arm, seed)],
+                None,
+                plan["inputs"]["phases"],
+                record_sha256(plan),
+                canonical,
+            )
+            torch.cuda.reset_peak_memory_stats()
         with (
             torch.autocast("cuda", enabled=False),
             torch.autocast("cpu", enabled=False),
@@ -419,7 +486,7 @@ def train(root, plan, entry, bundle):
                 bundle / "historical_archive",
                 warm_start=warm,
             )
-        seal, _ = completion(root, plan, entry)
+        seal, _ = completion(root, plan, entry, canonical=canonical)
         _publish(run / "completion.json", seal)
         _publish(receipt_path(root, entry), {"completion_sha256": record_sha256(seal)})
     except BaseException as exc:

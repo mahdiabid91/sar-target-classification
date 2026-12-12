@@ -122,11 +122,18 @@ def check_gpu_runtime(runtime):
 
 
 def check_structure(report, runtime):
+    require(report["schema_version"] == 1, "Invalid original structural schema")
+    check_structure_rows(
+        report, runtime, {a for a in COUNTS if not a.endswith("Control")}
+    )
+
+
+def check_structure_rows(report, runtime, expected):
     rows = report["arms"]
     require(
         same_record(report["runtime"], runtime)
         and report["results_sha256"] == record_sha256(rows)
-        and set(rows) == {a for a in COUNTS if not a.endswith("Control")},
+        and set(rows) == set(expected),
         "Structural gate runtime, coverage or digest differs",
     )
     for arm, row in rows.items():

@@ -1,14 +1,14 @@
 """Physical FP32 reconstruction of the registered Strategy A models."""
 
 import math
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import torch
 
 from .._campaign_artifacts import record_sha256
 from ..analysis.model_complexity import inspect_model
-from ..training.config import load_config
+from ..training.config import LossConfig, load_config
 from ..training.corrected_artifacts import require
 from .static_pilot_inputs import fp32_sha256
 
@@ -26,12 +26,51 @@ ALGORITHM = "original-fp32-filter-l1-cpu-fsum-index-ascending-v1"
 CONVS = ("conv1", "conv2", "conv3")
 
 
+@dataclass(frozen=True)
+class Arm:
+    family: str
+    level: str
+    objective: str
+
+    @property
+    def imported(self):
+        return self.level in ("Control", "P25") and self.objective == "V"
+
+    @property
+    def counts(self):
+        if self.level == "P12.5":
+            return {
+                "C2": ((56, 112, 112), 2866075, 1264204032),
+                "L0": ((56, 56, 112), 4970691, 1582435168),
+            }[self.family]
+        return COUNTS[f"{self.family}-{self.level}"]
+
+
+FOLLOWUP = {
+    f"{family}-{level}-{objective}": Arm(family, level, objective)
+    for family in ("C2", "L0")
+    for level in ("Control", "P12.5", "P25")
+    for objective in ("V", "W")
+}
+ARMS = {
+    **{name: Arm(*name.split("-"), "V") for name in COUNTS},
+    **FOLLOWUP,
+}
+WEIGHTED = LossConfig(
+    weighting="inverse_frequency_power",
+    exponent=0.4,
+    normalization="training_sample_mean",
+)
+
+
 def arm_config(arm, seed, output):
-    family = arm.split("-")[0].lower()
+    spec = ARMS[arm]
+    family = spec.family.lower()
     config = load_config(REPO / f"configs/opensarship_final_fitting_a_{family}.json")
     return replace(
         config,
-        model=replace(config.model, conv_channels=COUNTS[arm][0]),
+        model=replace(config.model, conv_channels=spec.counts[0]),
+        loss=WEIGHTED if spec.objective == "W" else config.loss,
         protocol=replace(config.protocol, learning_rate=2e-5, max_epochs=8),
         execution=replace(config.execution, seed=seed, output_dir=str(output)),
     )
@@ -40,7 +79,8 @@ def arm_config(arm, seed, output):
 def complexity(arm):
     result = inspect_model(arm_config(arm, 57, ".").model)
     require(
-        (result["trainable_parameters"], result["macs_per_image"]) == COUNTS[arm][1:],
+        (result["trainable_parameters"], result["macs_per_image"])
+        == ARMS[arm].counts[1:],
         f"Unexpected complexity for {arm}",
     )
     return result
@@ -82,15 +122,15 @@ def rankings(state):
 def retained(arm, ranks):
     return [
         sorted(order[:width])
-        for order, width in zip(ranks, COUNTS[arm][0], strict=True)
+        for order, width in zip(ranks, ARMS[arm].counts[0], strict=True)
     ]
 
 
 def reconstruct(source, arm, keep):
-    family = arm.split("-")[0]
+    family = ARMS[arm].family
     state = source.state_dict()
     original = COUNTS[f"{family}-Control"][0]
-    widths = COUNTS[arm][0]
+    widths = ARMS[arm].counts[0]
     require(
         tuple(getattr(source, layer).out_channels for layer in CONVS) == original,
         "Expected registered full-width convolutions",

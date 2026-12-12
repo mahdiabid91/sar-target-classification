@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,15 +12,19 @@ from torch.nn import functional as F
 from .._campaign_artifacts import fingerprint, record_sha256
 from ..training.checkpoint import restore_checkpoint, save_checkpoint
 from ..training.corrected_artifacts import require
+from ..training.losses import resolve_fitting_loss
 from ..training.runtime import (
     configure_execution,
     corrected_environment,
     make_optimizer,
 )
+from .dynamic_pilot import _lf_sha256
 from .predictive_campaign import _publish
 from .structured_pruning import (
+    ARMS,
     CONVS,
-    COUNTS,
+    FOLLOWUP,
+    REPO,
     arm_config,
     complexity,
     rankings,
@@ -32,7 +36,23 @@ from .structured_pruning import (
 BATCHES = (1, 7, 26, 32)
 
 
-def fixture(family):
+def fixture_sources():
+    package = REPO / "src/sar_classification"
+    files = (
+        "compression/pruning_structure.py",
+        "compression/structured_pruning.py",
+        "analysis/model_complexity.py",
+        "models/cnn.py",
+        "models/cnn_lstm.py",
+        "training/checkpoint.py",
+        "training/config.py",
+        "training/losses.py",
+        "training/runtime.py",
+    )
+    return {name: _lf_sha256(package / name) for name in files}
+
+
+def fixture(family, *, followup=False):
     config = arm_config(f"{family}-Control", 57, ".")
     model = config.build_model()
     expected = []
@@ -44,7 +64,8 @@ def fixture(family):
             priority = [0] * n
             for pos, index in enumerate(order):
                 priority[index] = n - pos
-            for cutoff in (n // 2, 3 * n // 4):
+            cutoffs = (3 * n // 4, 7 * n // 8) if followup else (n // 2, 3 * n // 4)
+            for cutoff in cutoffs:
                 priority[order[cutoff]] = priority[order[cutoff - 1]]
             expected.append(sorted(range(n), key=lambda i: (-priority[i], i)))
             # Equal magnitudes per filter make the two boundary ties exact.
@@ -169,14 +190,15 @@ def _outputs(model, x, explicit=False):
 
 
 def _check_arm(source, arm, keep, device, tmp):
-    family = arm.split("-")[0]
+    spec = ARMS[arm]
+    family = spec.family
     config = arm_config(arm, 57, ".")
     state = reconstruct(source.cpu(), arm, keep)
     _exact_transfer(source, state, keep, family)
     model = config.build_model()
     model.load_state_dict(state, strict=True)
     require(
-        sum(p.numel() for p in model.parameters() if p.requires_grad) == COUNTS[arm][1],
+        sum(p.numel() for p in model.parameters() if p.requires_grad) == spec.counts[1],
         "Actual compact parameter count differs",
     )
     initial = state_digest(state)
@@ -186,7 +208,12 @@ def _check_arm(source, arm, keep, device, tmp):
     restore_checkpoint(path, restored, finite=True)
     require(state_digest(restored.state_dict()) == initial, "CPU round-trip differs")
     try:
-        restore_checkpoint(path, source, finite=True)
+        wrong = (
+            source
+            if spec.level != "Control"
+            else arm_config(f"{family}-P25", 57, ".").build_model()
+        )
+        restore_checkpoint(path, wrong, finite=True)
     except ValueError as exc:
         require("Incompatible checkpoint tensor" in str(exc), "Wrong rejection")
     else:
@@ -217,6 +244,8 @@ def _check_arm(source, arm, keep, device, tmp):
             ):
                 _compare(value, ref, errors, name)
                 _compare(loaded, value, errors, f"reload_{name}")
+                if arm in FOLLOWUP:
+                    require(torch.equal(loaded, value), f"Reload changed {name}")
             if batch == 1:
                 if singleton is not None:
                     require(
@@ -234,11 +263,15 @@ def _check_arm(source, arm, keep, device, tmp):
                 )
     model.train()
     optimizer = make_optimizer(model, config.protocol)
+    require(not optimizer.state, "Expected fresh Adam")
     x = torch.randn(2, 1, 128, 128, device=device)
     output = model(x)
-    F.cross_entropy(
+    resolved = registered_loss(config)
+    loss = resolved.make_criterion(device=device)(
         output[0] if family == "L0" else output, torch.tensor([0, 2], device=device)
-    ).backward()
+    )
+    require(torch.isfinite(loss).item(), "Nonfinite fitting objective")
+    loss.backward()
     require(
         all(
             p.grad is not None and torch.isfinite(p.grad).all()
@@ -263,34 +296,58 @@ def _check_arm(source, arm, keep, device, tmp):
         "archive_sha256": fingerprint(path),
         "strict_reload": True,
         "adam_update": True,
+        **({"loss": asdict(resolved)} if arm in FOLLOWUP else {}),
     }
 
 
-def verify(device_name):
+def registered_loss(config):
+    return resolve_fitting_loss(
+        config.loss, [0] * 99 + [1] * 335 + [2] * 104, 538, torch.float32
+    )
+
+
+def verify(device_name, *, followup=False):
     torch.set_num_threads(2)
     settings = replace(arm_config("C2-Control", 57, ".").execution, device=device_name)
     device = configure_execution(settings)
     rows = {}
     with TemporaryDirectory() as temporary:
         for family in ("C2", "L0"):
-            source, expected = fixture(family)
+            source, expected = fixture(family, followup=followup)
+            source_hash = state_digest(source.state_dict())
             ranks = rankings(source.state_dict())
             require(ranks == expected, "Tie order differs from fixture")
-            larger = retained(f"{family}-P25", ranks)
-            for level in ("P25", "P50"):
-                arm = f"{family}-{level}"
+            if followup:
+                arms = [a for a, spec in FOLLOWUP.items() if spec.family == family]
+                larger = retained(f"{family}-P12.5-V", ranks)
+            else:
+                arms = [f"{family}-{level}" for level in ("P25", "P50")]
+                larger = retained(f"{family}-P25", ranks)
+            for arm in arms:
                 keep = retained(arm, ranks)
                 for k, big, order in zip(keep, larger, ranks, strict=True):
                     require(
-                        set(k) <= set(big)
+                        ARMS[arm].level == "Control"
+                        or set(k) <= set(big)
                         and k[0] > 0
                         and k[-1] < len(order) - 1
                         and k[-1] - k[0] + 1 > len(k),
                         "Fixture lacks dropped positions",
                     )
                 rows[arm] = _check_arm(source, arm, keep, device, Path(temporary))
+                require(
+                    state_digest(source.state_dict()) == source_hash, "Changed source"
+                )
+                if followup and ARMS[arm].objective == "W":
+                    other = rows[f"{family}-{ARMS[arm].level}-V"]
+                    require(
+                        rows[arm]["initial_state_sha256"]
+                        == other["initial_state_sha256"],
+                        "Objective changed initialization",
+                    )
     return {
-        "schema_version": 1,
+        "schema_version": 2 if followup else 1,
+        **({"fixture_sources": fixture_sources()} if followup else {}),
         "runtime": corrected_environment(settings, device, torch.float32),
         "arms": rows,
         "results_sha256": record_sha256(rows),
@@ -301,8 +358,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("cpu", "cuda:0"), required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--class-aware", action="store_true")
     args = parser.parse_args()
-    report = verify(args.device)
+    report = verify(args.device, followup=args.class_aware)
     _publish(args.output.resolve(), report)
     print(
         json.dumps(
