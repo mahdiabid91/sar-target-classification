@@ -170,11 +170,24 @@ Their archives were 3.31% and 25.50% smaller than matched FP32, respectively.
 The five-seed benchmark found no substantial CPU inference acceleration.
 [Predictive qualification](docs/opensarship_int8_five_seed_results.md) · [CPU benchmark results](docs/opensarship_int8_benchmark_results.md)
 
-The five-seed structured pruning campaign completed all 30 DGX Spark runs.
-All four compact candidates passed structural checks and failed predictive
-qualification. The pruning study retained the original Strategy A FP32
-checkpoints for both C2 and L0.
-[Definitive pruning results](docs/opensarship_structured_pruning_results.md) · [Execution and verification](docs/opensarship_pruning_execution.md#completed-dgx-campaign)
+The original five-seed structured pruning campaign completed all 30 DGX
+Spark runs. All four compact candidates passed structural checks and failed
+predictive qualification. That campaign retained the original Strategy A
+FP32 checkpoints for both families.
+[Original pruning results](docs/opensarship_structured_pruning_results.md) · [Original execution and verification](docs/opensarship_pruning_execution.md#completed-dgx-campaign)
+
+The definitive class-aware pruning follow-up verified 20 historical imports
+and completed 40 new fits across the same five seeds. **C2-P25-W qualified**,
+with **42.64% fewer parameters**, **41.98% fewer analytical MACs per image**
+and a **42.63% smaller serialized checkpoint**. Mean validation macro-F1
+was 59.00%, compared with 58.20% for C2-FP32. The L0 compact candidates failed
+the frozen qualification gates, so the pruning study retained **L0-FP32**.
+The standalone L0 quantization selection remains **L0-DYN-LIN**.
+[Definitive class-aware results](docs/opensarship_class_aware_pruning_results.md) · [Offline verification](docs/opensarship_class_aware_pruning_execution.md#completed-dgx-campaign)
+
+The bounded structured pruning investigation is complete. Any future
+combination of C2-P25-W with dynamic Linear INT8 requires a separate
+frozen protocol, implementation and qualification.
 
 ## Reproducibility
 

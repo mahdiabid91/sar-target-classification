@@ -1,0 +1,623 @@
+{
+  "study": "opensarship-class-aware-pruning",
+  "seeds": [
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "implementation_revision": "ebd3666b10aab15680d58d8d0143aeec51b78be7",
+  "frozen_protocol_commit": "d0ae35e46642247229a014b13c86ffd0ee04a38c",
+  "protocol_lf_sha256": "8ca848ca031991498967ad19d6ec5ce6fc2d491af24118998251ed40543d8c08",
+  "plan_canonical_sha256": "63e7502bae53914b7351895e89317f9eb139625ff22cebf89a48f15d37e30b88",
+  "plan_file_sha256": "8bb0e02a377bb718f03c58eb55551c1495f01bac2dab65ed96ff376955cf3e25",
+  "definitive_aggregate_canonical_sha256": "935e730f11f1d57b6cfccb781abc5cf63fc3dad07d59fd113bc561c99cbc03fb",
+  "definitive_aggregate_file_sha256": "9e3a1e0518bf0e6a081a48387cfae0d5b2b71ce8b4c491da03b301af397ca5d2",
+  "authorized_pilot_aggregate_canonical_sha256": "4dc103d9da8c267713f5a4df19a1dbe4085ae4d45b74793ca3c193f9396f45fa",
+  "authorized_pilot_aggregate_file_sha256": "537f36026219645d0926827e32fd49265d66c854a598f80bf50b038a8cec2dbb",
+  "continuation_file_sha256": "a7703526e4519249b54f913e655b0fbb42b689433a8a505a96aea2f862bfca51",
+  "gpu_structure_file_sha256": "781204ff87db6fd2a147356c8dd850d4e16e59fcd3ee566ea6f514dead8d067f",
+  "gpu_structure_canonical_results_sha256": "04e0dfdb390006990ac089af0e3b8fc4484a6898afbe7f37d2c85cfe66888701",
+  "snapshots": {
+    "pilot": {
+      "timestamp_utc": "20261215T015652Z",
+      "transfer_sha256": "4423480fe48e7cd2c9e3e542ad5a180be524f6c3418424fef1a17636b350eca2",
+      "archive_sha256": "f2286b1d1394bb33c758dbc73d44f3ae12c582664f17f95b32597465addb9efa",
+      "member_inventory_sha256": "c96621decd1003e0797e4d88ed4f6cec73909410ea08404e47179a6a4105b0da",
+      "verified_members": 212
+    },
+    "definitive": {
+      "timestamp_utc": "20261215T021040Z",
+      "transfer_sha256": "c033708c4b3bd8c692b95efcee645ae1954d3a911c5a8a14b20a48821a7bbc9a",
+      "archive_sha256": "6e25d6e4ed280798070accfa61ad3d1f236baaa63ece0db539f20f3ab9d79c5b",
+      "member_inventory_sha256": "c92a5fa62737546ced83abc0eefb32bc45596bb604826b466ce61b88b225cce2",
+      "verified_members": 757
+    }
+  },
+  "original_pruning_plan_canonical_sha256": "6bdfef5903e8a83d6f1624476806c81f1dd51871b3c885001aae7678727d20b7",
+  "original_pruning_aggregate_canonical_sha256": "95b9b970b012b8cdee963d1a7ad0657021a2a76247fdbb14df6b4bd36ba62b78",
+  "checkpoint_path_base": "definitive evidence archive root",
+  "gates": {
+    "C2-P12.5-V": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": false,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": false,
+        "each_seed_Container Ship_tp": true
+      },
+      "gates_passed": 9,
+      "mean_changes_pp": {
+        "mean_macro_f1": 0.1754025243044073,
+        "mean_balanced_accuracy": 0.48986568986568985,
+        "mean_Cargo_f1": -3.4846855653307265,
+        "mean_Container Ship_f1": 2.5047040092632797
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          0,
+          -2,
+          0,
+          -3,
+          -2
+        ],
+        "Container Ship": [
+          1,
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [
+          {
+            "seed": 58,
+            "original": 2,
+            "candidate": 0,
+            "delta": -2
+          },
+          {
+            "seed": 60,
+            "original": 9,
+            "candidate": 6,
+            "delta": -3
+          },
+          {
+            "seed": 61,
+            "original": 9,
+            "candidate": 7,
+            "delta": -2
+          }
+        ],
+        "Container Ship": []
+      }
+    },
+    "C2-P12.5-W": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": true,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": true,
+        "each_seed_Container Ship_tp": true
+      },
+      "gates_passed": 11,
+      "mean_changes_pp": {
+        "mean_macro_f1": 3.135118595713797,
+        "mean_balanced_accuracy": 2.7907203907203906,
+        "mean_Cargo_f1": 9.490601154543002,
+        "mean_Container Ship_f1": 0.28097143931222246
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          0,
+          7,
+          1,
+          0,
+          1
+        ],
+        "Container Ship": [
+          1,
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [],
+        "Container Ship": []
+      }
+    },
+    "C2-P25-V": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": false,
+        "mean_Cargo_f1": false,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": false,
+        "each_seed_Container Ship_tp": true
+      },
+      "gates_passed": 8,
+      "mean_changes_pp": {
+        "mean_macro_f1": -0.9031437043995345,
+        "mean_balanced_accuracy": -1.223931623931624,
+        "mean_Cargo_f1": -7.540566959921799,
+        "mean_Container Ship_f1": 3.2174574246367005
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          0,
+          -2,
+          0,
+          -4,
+          -5
+        ],
+        "Container Ship": [
+          0,
+          -1,
+          0,
+          -1,
+          0
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [
+          {
+            "seed": 58,
+            "original": 2,
+            "candidate": 0,
+            "delta": -2
+          },
+          {
+            "seed": 60,
+            "original": 9,
+            "candidate": 5,
+            "delta": -4
+          },
+          {
+            "seed": 61,
+            "original": 9,
+            "candidate": 4,
+            "delta": -5
+          }
+        ],
+        "Container Ship": []
+      }
+    },
+    "C2-P25-W": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": true,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": true,
+        "each_seed_Container Ship_tp": true
+      },
+      "gates_passed": 11,
+      "mean_changes_pp": {
+        "mean_macro_f1": 0.8028909331577047,
+        "mean_balanced_accuracy": 0.5047619047619047,
+        "mean_Cargo_f1": 1.6919359710057384,
+        "mean_Container Ship_f1": 0.6511092380214497
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Container Ship": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [],
+        "Container Ship": []
+      }
+    },
+    "L0-P12.5-V": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": false,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": false,
+        "each_seed_Container Ship_tp": false
+      },
+      "gates_passed": 8,
+      "mean_changes_pp": {
+        "mean_macro_f1": 0.11227813268457634,
+        "mean_balanced_accuracy": -0.32844932844932845,
+        "mean_Cargo_f1": -5.7269414121366085,
+        "mean_Container Ship_f1": 4.143583556603985
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          -2,
+          0,
+          -3,
+          -2,
+          -3
+        ],
+        "Container Ship": [
+          2,
+          -3,
+          1,
+          1,
+          1
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [
+          {
+            "seed": 57,
+            "original": 8,
+            "candidate": 6,
+            "delta": -2
+          },
+          {
+            "seed": 59,
+            "original": 6,
+            "candidate": 3,
+            "delta": -3
+          },
+          {
+            "seed": 60,
+            "original": 9,
+            "candidate": 7,
+            "delta": -2
+          },
+          {
+            "seed": 61,
+            "original": 11,
+            "candidate": 8,
+            "delta": -3
+          }
+        ],
+        "Container Ship": [
+          {
+            "seed": 58,
+            "original": 20,
+            "candidate": 17,
+            "delta": -3
+          }
+        ]
+      }
+    },
+    "L0-P12.5-W": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": true,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": true,
+        "each_seed_Container Ship_tp": false
+      },
+      "gates_passed": 10,
+      "mean_changes_pp": {
+        "mean_macro_f1": 3.113915195211642,
+        "mean_balanced_accuracy": 3.094017094017094,
+        "mean_Cargo_f1": 7.55704867889611,
+        "mean_Container Ship_f1": 2.0605303061230114
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          0,
+          8,
+          1,
+          0,
+          1
+        ],
+        "Container Ship": [
+          2,
+          -2,
+          3,
+          2,
+          1
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [],
+        "Container Ship": [
+          {
+            "seed": 58,
+            "original": 20,
+            "candidate": 18,
+            "delta": -2
+          }
+        ]
+      }
+    },
+    "L0-P25-V": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": false,
+        "mean_balanced_accuracy": false,
+        "mean_Cargo_f1": false,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": false,
+        "each_seed_Container Ship_tp": false
+      },
+      "gates_passed": 6,
+      "mean_changes_pp": {
+        "mean_macro_f1": -2.847004273223117,
+        "mean_balanced_accuracy": -2.6285714285714286,
+        "mean_Cargo_f1": -12.960830667964585,
+        "mean_Container Ship_f1": 3.1507279240198494
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          -2,
+          -1,
+          -4,
+          -4,
+          -6
+        ],
+        "Container Ship": [
+          0,
+          -2,
+          1,
+          0,
+          1
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [
+          {
+            "seed": 57,
+            "original": 8,
+            "candidate": 6,
+            "delta": -2
+          },
+          {
+            "seed": 59,
+            "original": 6,
+            "candidate": 2,
+            "delta": -4
+          },
+          {
+            "seed": 60,
+            "original": 9,
+            "candidate": 5,
+            "delta": -4
+          },
+          {
+            "seed": 61,
+            "original": 11,
+            "candidate": 5,
+            "delta": -6
+          }
+        ],
+        "Container Ship": [
+          {
+            "seed": 58,
+            "original": 20,
+            "candidate": 18,
+            "delta": -2
+          }
+        ]
+      }
+    },
+    "L0-P25-W": {
+      "checks": {
+        "five_valid_pairs": true,
+        "strict_reload_and_input_replay": true,
+        "structural_verification": true,
+        "fewer_parameters": true,
+        "fewer_macs": true,
+        "mean_macro_f1": true,
+        "mean_balanced_accuracy": true,
+        "mean_Cargo_f1": true,
+        "mean_Container Ship_f1": true,
+        "each_seed_Cargo_tp": false,
+        "each_seed_Container Ship_tp": false
+      },
+      "gates_passed": 9,
+      "mean_changes_pp": {
+        "mean_macro_f1": 3.2356480143681017,
+        "mean_balanced_accuracy": 1.7015873015873015,
+        "mean_Cargo_f1": 4.424271336426855,
+        "mean_Container Ship_f1": 3.9122328904276835
+      },
+      "seed_tp_changes": {
+        "Cargo": [
+          1,
+          4,
+          2,
+          1,
+          -4
+        ],
+        "Container Ship": [
+          0,
+          -2,
+          1,
+          1,
+          0
+        ]
+      },
+      "tp_violations": {
+        "Cargo": [
+          {
+            "seed": 61,
+            "original": 11,
+            "candidate": 7,
+            "delta": -4
+          }
+        ],
+        "Container Ship": [
+          {
+            "seed": 58,
+            "original": 20,
+            "candidate": 18,
+            "delta": -2
+          }
+        ]
+      }
+    }
+  },
+  "pruning_selection": {
+    "C2": {
+      "candidate": "C2-P25-W",
+      "checkpoints": [
+        {
+          "seed": 57,
+          "attempt": 1,
+          "run": "C2-P25-W/seed-0057",
+          "checkpoint_path": "study/runs/C2-P25-W/seed-0057/attempt-001/best_model.pt",
+          "epoch": 1,
+          "serialized_size_bytes": 8522770,
+          "checkpoint_sha256": "b73145c3135850ac60add5c249e4dceadece7cf280a44fedcb9ff3a5b11bcb9e",
+          "tensor_state_sha256": "a08d64a6ce3a32c1c52e0b453191289849882cffde241ad3c3caafb3ad44e54e",
+          "config_canonical_sha256": "03f5ac4873c9da941d84be9a34981c01c09d4f63beb94afe0fe564dda5c93d86",
+          "config_file_sha256": "b4ef92738e0cc788f226b563d76a5f0abca007345d70e942fea9d93f627dd51c",
+          "completion_canonical_sha256": "b75c84e62695eee90fe42f4263a83de7f917d843454cc2ad88be2e3115a62773",
+          "completion_file_sha256": "09fbdf65f33911835ed62db7c3253aac34b444ab1635fae8d5c9ab6cd53dcedd",
+          "completion_receipt_path": "study/ledger/004.sealed"
+        },
+        {
+          "seed": 58,
+          "attempt": 1,
+          "run": "C2-P25-W/seed-0058",
+          "checkpoint_path": "study/runs/C2-P25-W/seed-0058/attempt-001/best_model.pt",
+          "epoch": 1,
+          "serialized_size_bytes": 8522770,
+          "checkpoint_sha256": "3846107a82029a1df61d33ce52ea1151838e5d875b6a602277a9aa4295444c9b",
+          "tensor_state_sha256": "33637cba32f016bb872135540399c01b7c46aa6c1c03040609932052ac15e5ef",
+          "config_canonical_sha256": "03f5ac4873c9da941d84be9a34981c01c09d4f63beb94afe0fe564dda5c93d86",
+          "config_file_sha256": "6d07c8e46dc985e7395310856dd7ea48c2e83671840668e330db2d2206008015",
+          "completion_canonical_sha256": "3b4759ba82a2c71fab4a4dcdc1904ae67540c0b94793c65dc47bbc748e0d9cb3",
+          "completion_file_sha256": "c0b4780127cd48c81b029c102522be0649f798405d3cc2f53b8dd5ebf1fd73ea",
+          "completion_receipt_path": "study/ledger/012.sealed"
+        },
+        {
+          "seed": 59,
+          "attempt": 1,
+          "run": "C2-P25-W/seed-0059",
+          "checkpoint_path": "study/runs/C2-P25-W/seed-0059/attempt-001/best_model.pt",
+          "epoch": 2,
+          "serialized_size_bytes": 8522770,
+          "checkpoint_sha256": "666badc1e3c32cb202d231566c43d71a226ed94bbc6e0b3ada0887544b781061",
+          "tensor_state_sha256": "696f0f2cd350c194653e9a78ea3911843c37a3ff6dc52c0c929e5fe52b3023c6",
+          "config_canonical_sha256": "03f5ac4873c9da941d84be9a34981c01c09d4f63beb94afe0fe564dda5c93d86",
+          "config_file_sha256": "101b77ff1e696926dbc70fbc6eb9e6b04e71c9939c6e93081a3b0afad59bf302",
+          "completion_canonical_sha256": "f19454f2d6129b55c8fcdffe660cf7ef140ae57e5cf93d2156c318d587834665",
+          "completion_file_sha256": "ad77aaefa1618d79eb52575ea32a178da2f2a49d79460f01a6bbd79fda718f67",
+          "completion_receipt_path": "study/ledger/020.sealed"
+        },
+        {
+          "seed": 60,
+          "attempt": 1,
+          "run": "C2-P25-W/seed-0060",
+          "checkpoint_path": "study/runs/C2-P25-W/seed-0060/attempt-001/best_model.pt",
+          "epoch": 1,
+          "serialized_size_bytes": 8522770,
+          "checkpoint_sha256": "7db1e749ec285ee9ffa29fb0c5616f84cd808f5f4797e060227e09870495d304",
+          "tensor_state_sha256": "41b96fc4e7892c374ea29af0f4fbb91933d62449f6f1e84c2b23275c632d4458",
+          "config_canonical_sha256": "03f5ac4873c9da941d84be9a34981c01c09d4f63beb94afe0fe564dda5c93d86",
+          "config_file_sha256": "ea795cb3a2fa648183c879b3a8f3c1e2ab1e9c5bb67113560e487825f7f83398",
+          "completion_canonical_sha256": "a8277abc1c54656e7acec6598642e792fb0616bacf2cb838e7da470efcfb618c",
+          "completion_file_sha256": "cfc5268a974fd91a267eafce9d81173cacd71716a22a855af935cfb5cb080831",
+          "completion_receipt_path": "study/ledger/028.sealed"
+        },
+        {
+          "seed": 61,
+          "attempt": 1,
+          "run": "C2-P25-W/seed-0061",
+          "checkpoint_path": "study/runs/C2-P25-W/seed-0061/attempt-001/best_model.pt",
+          "epoch": 2,
+          "serialized_size_bytes": 8522770,
+          "checkpoint_sha256": "7c6794573fbc417c28a71057eb67aadf6a5464dc128baa6f923bf78e1ebd42a1",
+          "tensor_state_sha256": "f1a176dad1108bafa317fd8797a466db29dd7f343e2148619fb2466d5cdb5d7f",
+          "config_canonical_sha256": "03f5ac4873c9da941d84be9a34981c01c09d4f63beb94afe0fe564dda5c93d86",
+          "config_file_sha256": "7f96f25d5cdc6fde7ca17e945aaed07a54237e68eebf4fbefbe7f86822aabe98",
+          "completion_canonical_sha256": "6ea8409775be541e252afbe1e9e11ab2018f722e3ddc5cae818f3413b2ee98b5",
+          "completion_file_sha256": "4f0f142e6f7958de6e0a606775b3f2605096f106be70ab4229f372655d9d57ff",
+          "completion_receipt_path": "study/ledger/036.sealed"
+        }
+      ]
+    },
+    "L0": {
+      "candidate": "L0-FP32",
+      "checkpoints": [
+        {
+          "seed": 57,
+          "epoch": 20,
+          "checkpoint_sha256": "7b9bf172808e62106115a6ce58950e9103173f607f36947c39b092581eec2864",
+          "serialized_size_bytes": 24679064
+        },
+        {
+          "seed": 58,
+          "epoch": 19,
+          "checkpoint_sha256": "ca90519b3ec5ab18617525f6df4906a5e7103376114dd93c7dda31ef7a5d260b",
+          "serialized_size_bytes": 24679064
+        },
+        {
+          "seed": 59,
+          "epoch": 18,
+          "checkpoint_sha256": "b451a06384079b37c8272b39a95a88c243d3899cf785e6e5514e4c495296c7ae",
+          "serialized_size_bytes": 24679064
+        },
+        {
+          "seed": 60,
+          "epoch": 21,
+          "checkpoint_sha256": "4226c96049b0a3f610f9029fa258a474ac99c61992c0b2b177e9c97b61d5dc95",
+          "serialized_size_bytes": 24679064
+        },
+        {
+          "seed": 61,
+          "epoch": 26,
+          "checkpoint_sha256": "1a37db8b58471a5d991004918f4f78204b9cad8d7293d504485f0e1441f5b783",
+          "serialized_size_bytes": 24679064
+        }
+      ]
+    }
+  },
+  "standalone_dynamic_linear_int8": {
+    "C2": "C2-DYN-LIN",
+    "L0": "L0-DYN-LIN"
+  }
+}

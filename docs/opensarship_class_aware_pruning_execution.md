@@ -1,6 +1,14 @@
 # OpenSARShip class-aware structured pruning execution
 
-The follow-up uses C2 and L0 to classify Cargo, Bulk Carrier and Container Ship on the registered development split. The frozen matrix contains 40 new fits and 20 historical observations. The first command that restores registered tensors and scores validation images is `plan`. Run it on the registered DGX only after independent implementation review and execution authorization. The Windows implementation checks below use metadata, file bytes and synthetic models. [Frozen scientific protocol](opensarship_class_aware_pruning_protocol.md) · [Original definitive results](opensarship_structured_pruning_results.md)
+The follow-up used C2 and L0 to classify Cargo, Bulk Carrier and Container Ship on the registered development split. The archived execution procedure follows the campaign closeout. [Frozen scientific protocol](opensarship_class_aware_pruning_protocol.md) · [Original definitive results](opensarship_structured_pruning_results.md)
+
+## Completed DGX campaign
+
+The definitive campaign completed 60 cells on December 15, 2026. It imported 20 sealed historical observations and completed all 40 new fits on their first attempts, totaling 320 new epochs and 5,440 optimizer updates. The eight seed-57 fits and four seed-57 imports passed operational review, and the authorized pilot was backed up before the remaining 32 fits. The definitive Windows backup was verified offline from a separate temporary extraction with the project's `.venv/Scripts/python.exe` interpreter.
+
+C2-P25-W is the selected compact C2 arm. L0-FP32 is the pruning fallback because all four compact L0 arms failed one or more frozen predictive gates. C2-DYN-LIN and L0-DYN-LIN are the separate standalone dynamic Linear INT8 selections. Combining C2-P25-W with dynamic Linear INT8 requires a separate frozen protocol, implementation and qualification. The structured pruning investigation is complete. [Scientific results](opensarship_class_aware_pruning_results.md) · [Selections and backup fingerprints](results/opensarship_class_aware_pruning/selection.json)
+
+For offline review, use the existing evidence inventories and snapshots in the registry, with `verify-pilot` for `20261215T015652Z` and `verify` for `20261215T021040Z`. When both backups are already present, begin at the fresh extraction step. The pinned archives contain the full historical and definitive outputs. The first command in the archived DGX procedure that restores registered tensors and scores validation images is `plan`. [Windows verification commands](#windows-transfer-and-independent-verification)
 
 ## Local qualification and historical audit
 
