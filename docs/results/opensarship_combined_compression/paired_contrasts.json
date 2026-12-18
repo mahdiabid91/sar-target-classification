@@ -1,0 +1,1541 @@
+{
+  "schema_version": 1,
+  "aggregate_canonical_sha256": "9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d",
+  "backup_inventory_canonical_sha256": "9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22",
+  "plan_canonical_sha256": "1d2faa5c41b8440753bdde3b4dc1276c7e46180868d1249b5ea543936d98e35e",
+  "protocol_sha256": "d09ef4500df4de99b77fadf7d64c99fb028c61c81f4a98897af76b6ac2ad93d6",
+  "implementation_revision": "85028adabe3e5b1a7c90882c0adb56991b8d5788",
+  "contrasts": {
+    "C2-P25-W-DYN-LIN_minus_C2-FP32/32": {
+      "unit": "percentage points except tp (images) and ce",
+      "per_seed": {
+        "Bulk Carrier_f1_pp": [
+          -2.5002056090139035,
+          -2.1164021164021136,
+          -4.940566728635005,
+          -1.1299435028248723,
+          0.006139866150917328
+        ],
+        "Bulk Carrier_precision_pp": [
+          -1.0484927916120483,
+          -1.904761904761898,
+          -1.1111111111111,
+          -1.0752688172043037,
+          -1.794541156243298
+        ],
+        "Bulk Carrier_recall_pp": [
+          -4.761904761904759,
+          -2.3809523809523654,
+          -10.714285714285708,
+          -1.1904761904761756,
+          2.380952380952394
+        ],
+        "Bulk Carrier_tp": [
+          -4,
+          -2,
+          -9,
+          -1,
+          2
+        ],
+        "Cargo_f1_pp": [
+          6.0606060606060606,
+          -0.782013685239491,
+          5.88235294117647,
+          -0.9090909090909136,
+          -0.9756097560975618
+        ],
+        "Cargo_precision_pp": [
+          12.5,
+          -8.333333333333329,
+          11.11111111111111,
+          -2.368421052631575,
+          5.0
+        ],
+        "Cargo_recall_pp": [
+          4.0,
+          0.0,
+          4.0,
+          0.0,
+          -4.0
+        ],
+        "Cargo_tp": [
+          1,
+          0,
+          1,
+          0,
+          -1
+        ],
+        "Container Ship_f1_pp": [
+          1.5306122448979522,
+          -1.0,
+          -3.3018867924528337,
+          -2.551020408163268,
+          1.5726179463459573
+        ],
+        "Container Ship_precision_pp": [
+          3.5573122529644365,
+          2.65151515151517,
+          -11.44781144781146,
+          -0.7905138339920796,
+          4.047619047619051
+        ],
+        "Container Ship_recall_pp": [
+          0.0,
+          -3.8461538461538396,
+          3.8461538461538396,
+          -3.8461538461538396,
+          0.0
+        ],
+        "Container Ship_tp": [
+          0,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "accuracy_pp": [
+          -2.2222222222222143,
+          -2.2222222222222285,
+          -5.185185185185176,
+          -1.481481481481481,
+          0.7407407407407476
+        ],
+        "balanced_accuracy_pp": [
+          -0.25396825396825307,
+          -2.0757020757020754,
+          -0.9560439560439491,
+          -1.6788766788766765,
+          -0.5396825396825378
+        ],
+        "ce": [
+          0.05100818342632718,
+          0.019326471840893755,
+          0.04758409923977325,
+          -0.01621723969777422,
+          -0.0061674720711177855
+        ],
+        "macro_f1_pp": [
+          1.6970042321633656,
+          -1.2994719338805396,
+          -0.7867001933037869,
+          -1.530018273359687,
+          0.20104935213309716
+        ]
+      },
+      "statistics": {
+        "Bulk Carrier_f1_pp": {
+          "n": 5,
+          "mean": -2.1361956181449955,
+          "sample_sd": 1.8438775059893637,
+          "median": -2.1164021164021136,
+          "minimum": -4.940566728635005,
+          "maximum": 0.006139866150917328
+        },
+        "Bulk Carrier_precision_pp": {
+          "n": 5,
+          "mean": -1.3868351561865295,
+          "sample_sd": 0.42486621060562657,
+          "median": -1.1111111111111,
+          "minimum": -1.904761904761898,
+          "maximum": -1.0484927916120483
+        },
+        "Bulk Carrier_recall_pp": {
+          "n": 5,
+          "mean": -3.333333333333323,
+          "sample_sd": 4.86495636707204,
+          "median": -2.3809523809523654,
+          "minimum": -10.714285714285708,
+          "maximum": 2.380952380952394
+        },
+        "Bulk Carrier_tp": {
+          "n": 5,
+          "mean": -2.8,
+          "sample_sd": 4.08656334834051,
+          "median": -2,
+          "minimum": -9,
+          "maximum": 2
+        },
+        "Cargo_f1_pp": {
+          "n": 5,
+          "mean": 1.8552489302709128,
+          "sample_sd": 3.7587592720587963,
+          "median": -0.782013685239491,
+          "minimum": -0.9756097560975618,
+          "maximum": 6.0606060606060606
+        },
+        "Cargo_precision_pp": {
+          "n": 5,
+          "mean": 3.581871345029241,
+          "sample_sd": 8.882731015694747,
+          "median": 5.0,
+          "minimum": -8.333333333333329,
+          "maximum": 12.5
+        },
+        "Cargo_recall_pp": {
+          "n": 5,
+          "mean": 0.8,
+          "sample_sd": 3.3466401061363023,
+          "median": 0.0,
+          "minimum": -4.0,
+          "maximum": 4.0
+        },
+        "Cargo_tp": {
+          "n": 5,
+          "mean": 0.2,
+          "sample_sd": 0.8366600265340756,
+          "median": 0,
+          "minimum": -1,
+          "maximum": 1
+        },
+        "Container Ship_f1_pp": {
+          "n": 5,
+          "mean": -0.7499354018744384,
+          "sample_sd": 2.2590953403695693,
+          "median": -1.0,
+          "minimum": -3.3018867924528337,
+          "maximum": 1.5726179463459573
+        },
+        "Container Ship_precision_pp": {
+          "n": 5,
+          "mean": -0.3963757659409765,
+          "sample_sd": 6.460649219422602,
+          "median": 2.65151515151517,
+          "minimum": -11.44781144781146,
+          "maximum": 4.047619047619051
+        },
+        "Container Ship_recall_pp": {
+          "n": 5,
+          "mean": -0.7692307692307679,
+          "sample_sd": 3.217923178977208,
+          "median": 0.0,
+          "minimum": -3.8461538461538396,
+          "maximum": 3.8461538461538396
+        },
+        "Container Ship_tp": {
+          "n": 5,
+          "mean": -0.2,
+          "sample_sd": 0.8366600265340756,
+          "median": 0,
+          "minimum": -1,
+          "maximum": 1
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": -2.0740740740740704,
+          "sample_sd": 2.12115867604094,
+          "median": -2.2222222222222143,
+          "minimum": -5.185185185185176,
+          "maximum": 0.7407407407407476
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": -1.1008547008546983,
+          "sample_sd": 0.7644504253924004,
+          "median": -0.9560439560439491,
+          "minimum": -2.0757020757020754,
+          "maximum": -0.25396825396825307
+        },
+        "ce": {
+          "n": 5,
+          "mean": 0.019106808547620435,
+          "sample_sd": 0.03047654713676265,
+          "median": 0.019326471840893755,
+          "minimum": -0.01621723969777422,
+          "maximum": 0.05100818342632718
+        },
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": -0.34362736324951015,
+          "sample_sd": 1.3208260483506582,
+          "median": -0.7867001933037869,
+          "minimum": -1.530018273359687,
+          "maximum": 1.6970042321633656
+        }
+      },
+      "correct_prediction_transitions": {
+        "57": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 5
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "58": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 1
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 3
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "59": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 9
+          },
+          "Container Ship": {
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "60": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 2,
+            "lost": 3
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "61": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 2
+          },
+          "Bulk Carrier": {
+            "gained": 5,
+            "lost": 3
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "C2-P25-W-DYN-LIN_minus_C2-FP32/1": {
+      "unit": "percentage points except tp (images) and ce",
+      "per_seed": {
+        "Bulk Carrier_f1_pp": [
+          0.0,
+          -0.8532092301725811,
+          -1.234965635738817,
+          -0.225988700564983,
+          2.642301518706006
+        ],
+        "Bulk Carrier_precision_pp": [
+          0.0,
+          -1.3707165109034207,
+          -0.5218855218855225,
+          -1.344086021505376,
+          0.9986973512809243
+        ],
+        "Bulk Carrier_recall_pp": [
+          0.0,
+          0.0,
+          -2.380952380952394,
+          1.1904761904761898,
+          4.761904761904773
+        ],
+        "Bulk Carrier_tp": [
+          0,
+          0,
+          -2,
+          1,
+          4
+        ],
+        "Cargo_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          1.9480519480519405,
+          6.5116279069767415
+        ],
+        "Cargo_precision_pp": [
+          0.0,
+          0.0,
+          0.0,
+          5.572755417956664,
+          10.555555555555557
+        ],
+        "Cargo_recall_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0
+        ],
+        "Cargo_tp": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Container Ship_f1_pp": [
+          4.08163265306122,
+          -1.0,
+          -0.49019607843136725,
+          -2.551020408163268,
+          3.215130023640654
+        ],
+        "Container Ship_precision_pp": [
+          4.347826086956516,
+          2.65151515151517,
+          -5.818181818181827,
+          -0.7905138339920796,
+          8.521303258145366
+        ],
+        "Container Ship_recall_pp": [
+          3.8461538461538396,
+          -3.8461538461538396,
+          3.8461538461538396,
+          -3.8461538461538396,
+          0.0
+        ],
+        "Container Ship_tp": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "accuracy_pp": [
+          0.7407407407407476,
+          -0.7407407407407476,
+          -0.7407407407407334,
+          0.0,
+          3.7037037037037095
+        ],
+        "balanced_accuracy_pp": [
+          1.2820512820512917,
+          -1.2820512820512846,
+          0.48840048840048667,
+          -0.8852258852258856,
+          2.9206349206349316
+        ],
+        "ce": [
+          0.03530656234556606,
+          0.0010564543680595673,
+          0.028760650770359275,
+          -0.010572396373467519,
+          -0.009293569115057077
+        ],
+        "macro_f1_pp": [
+          1.360544217687064,
+          -0.6177364100575389,
+          -0.5750539047233971,
+          -0.2763190535587796,
+          4.123019816441143
+        ]
+      },
+      "statistics": {
+        "Bulk Carrier_f1_pp": {
+          "n": 5,
+          "mean": 0.06562759044592496,
+          "sample_sd": 1.5218737971090026,
+          "median": -0.225988700564983,
+          "minimum": -1.234965635738817,
+          "maximum": 2.642301518706006
+        },
+        "Bulk Carrier_precision_pp": {
+          "n": 5,
+          "mean": -0.447598140602679,
+          "sample_sd": 0.9941669133656302,
+          "median": -0.5218855218855225,
+          "minimum": -1.3707165109034207,
+          "maximum": 0.9986973512809243
+        },
+        "Bulk Carrier_recall_pp": {
+          "n": 5,
+          "mean": 0.7142857142857139,
+          "sample_sd": 2.6082026547865134,
+          "median": 0.0,
+          "minimum": -2.380952380952394,
+          "maximum": 4.761904761904773
+        },
+        "Bulk Carrier_tp": {
+          "n": 5,
+          "mean": 0.6,
+          "sample_sd": 2.1908902300206643,
+          "median": 0,
+          "minimum": -2,
+          "maximum": 4
+        },
+        "Cargo_f1_pp": {
+          "n": 5,
+          "mean": 1.6919359710057364,
+          "sample_sd": 2.8232502431289914,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 6.5116279069767415
+        },
+        "Cargo_precision_pp": {
+          "n": 5,
+          "mean": 3.225662194702444,
+          "sample_sd": 4.755283195118935,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 10.555555555555557
+        },
+        "Cargo_recall_pp": {
+          "n": 5,
+          "mean": 0.8,
+          "sample_sd": 1.7888543819998317,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 4.0
+        },
+        "Cargo_tp": {
+          "n": 5,
+          "mean": 0.2,
+          "sample_sd": 0.4472135954999579,
+          "median": 0,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Container Ship_f1_pp": {
+          "n": 5,
+          "mean": 0.6511092380214478,
+          "sample_sd": 2.855917860445296,
+          "median": -0.49019607843136725,
+          "minimum": -2.551020408163268,
+          "maximum": 4.08163265306122
+        },
+        "Container Ship_precision_pp": {
+          "n": 5,
+          "mean": 1.782389768888629,
+          "sample_sd": 5.411522864415642,
+          "median": 2.65151515151517,
+          "minimum": -5.818181818181827,
+          "maximum": 8.521303258145366
+        },
+        "Container Ship_recall_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 3.8461538461538396,
+          "median": 0.0,
+          "minimum": -3.8461538461538396,
+          "maximum": 3.8461538461538396
+        },
+        "Container Ship_tp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 1.0,
+          "median": 0,
+          "minimum": -1,
+          "maximum": 1
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": 0.5925925925925952,
+          "sample_sd": 1.8444295700724074,
+          "median": 0.0,
+          "minimum": -0.7407407407407476,
+          "maximum": 3.7037037037037095
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": 0.504761904761908,
+          "sample_sd": 1.7004158551439965,
+          "median": 0.48840048840048667,
+          "minimum": -1.2820512820512846,
+          "maximum": 2.9206349206349316
+        },
+        "ce": {
+          "n": 5,
+          "mean": 0.009051540399092062,
+          "sample_sd": 0.02158320265403038,
+          "median": 0.0010564543680595673,
+          "minimum": -0.010572396373467519,
+          "maximum": 0.03530656234556606
+        },
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": 0.8028909331576983,
+          "sample_sd": 2.0258233639264978,
+          "median": -0.2763190535587796,
+          "minimum": -0.6177364100575389,
+          "maximum": 4.123019816441143
+        }
+      },
+      "correct_prediction_transitions": {
+        "57": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 1
+          },
+          "Container Ship": {
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "58": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 1
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "59": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 2
+          },
+          "Container Ship": {
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "60": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "61": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 4,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "C2-P25-W-DYN-LIN_minus_C2-P25-W/32": {
+      "unit": "percentage points except tp (images) and ce",
+      "per_seed": {
+        "Bulk Carrier_f1_pp": [
+          -2.5002056090139035,
+          -1.2631928862295325,
+          -3.705601092896188,
+          -0.9039548022598893,
+          -2.6361616525550886
+        ],
+        "Bulk Carrier_precision_pp": [
+          -1.0484927916120483,
+          -0.5340453938584773,
+          -0.5892255892255776,
+          0.26881720430107237,
+          -2.7932385075242223
+        ],
+        "Bulk Carrier_recall_pp": [
+          -4.761904761904759,
+          -2.3809523809523654,
+          -8.333333333333314,
+          -2.3809523809523654,
+          -2.3809523809523796
+        ],
+        "Bulk Carrier_tp": [
+          -4,
+          -2,
+          -7,
+          -2,
+          -2
+        ],
+        "Cargo_f1_pp": [
+          6.0606060606060606,
+          -0.782013685239491,
+          5.88235294117647,
+          -2.857142857142854,
+          -7.487237663074303
+        ],
+        "Cargo_precision_pp": [
+          12.5,
+          -8.333333333333329,
+          11.11111111111111,
+          -7.941176470588239,
+          -5.555555555555557
+        ],
+        "Cargo_recall_pp": [
+          4.0,
+          0.0,
+          4.0,
+          0.0,
+          -8.0
+        ],
+        "Cargo_tp": [
+          1,
+          0,
+          1,
+          0,
+          -2
+        ],
+        "Container Ship_f1_pp": [
+          -2.551020408163268,
+          0.0,
+          -2.8116907140214664,
+          0.0,
+          -1.6425120772946968
+        ],
+        "Container Ship_precision_pp": [
+          -0.7905138339920796,
+          0.0,
+          -5.629629629629633,
+          0.0,
+          -4.473684210526315
+        ],
+        "Container Ship_recall_pp": [
+          -3.8461538461538396,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Container Ship_tp": [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "accuracy_pp": [
+          -2.962962962962962,
+          -1.481481481481481,
+          -4.444444444444443,
+          -1.481481481481481,
+          -2.962962962962962
+        ],
+        "balanced_accuracy_pp": [
+          -1.5360195360195448,
+          -0.7936507936507908,
+          -1.4444444444444358,
+          -0.7936507936507908,
+          -3.4603174603174693
+        ],
+        "ce": [
+          0.015282475065301893,
+          0.01805345438144823,
+          0.019294815151779665,
+          -0.0054175606480351135,
+          0.004248627909907654
+        ],
+        "macro_f1_pp": [
+          0.3364600144763017,
+          -0.6817355238230007,
+          -0.2116462885803898,
+          -1.2536992198009074,
+          -3.921970464308046
+        ]
+      },
+      "statistics": {
+        "Bulk Carrier_f1_pp": {
+          "n": 5,
+          "mean": -2.2018232085909206,
+          "sample_sd": 1.1296591464155812,
+          "median": -2.5002056090139035,
+          "minimum": -3.705601092896188,
+          "maximum": -0.9039548022598893
+        },
+        "Bulk Carrier_precision_pp": {
+          "n": 5,
+          "mean": -0.9392370155838506,
+          "sample_sd": 1.1396646001995727,
+          "median": -0.5892255892255776,
+          "minimum": -2.7932385075242223,
+          "maximum": 0.26881720430107237
+        },
+        "Bulk Carrier_recall_pp": {
+          "n": 5,
+          "mean": -4.047619047619037,
+          "sample_sd": 2.6082026547865027,
+          "median": -2.3809523809523796,
+          "minimum": -8.333333333333314,
+          "maximum": -2.3809523809523654
+        },
+        "Bulk Carrier_tp": {
+          "n": 5,
+          "mean": -3.4,
+          "sample_sd": 2.1908902300206643,
+          "median": -2,
+          "minimum": -7,
+          "maximum": -2
+        },
+        "Cargo_f1_pp": {
+          "n": 5,
+          "mean": 0.16331295926517644,
+          "sample_sd": 5.831663674854828,
+          "median": -0.782013685239491,
+          "minimum": -7.487237663074303,
+          "maximum": 6.0606060606060606
+        },
+        "Cargo_precision_pp": {
+          "n": 5,
+          "mean": 0.3562091503267972,
+          "sample_sd": 10.517168000962842,
+          "median": -5.555555555555557,
+          "minimum": -8.333333333333329,
+          "maximum": 12.5
+        },
+        "Cargo_recall_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 4.898979485566356,
+          "median": 0.0,
+          "minimum": -8.0,
+          "maximum": 4.0
+        },
+        "Cargo_tp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 1.224744871391589,
+          "median": 0,
+          "minimum": -2,
+          "maximum": 1
+        },
+        "Container Ship_f1_pp": {
+          "n": 5,
+          "mean": -1.4010446398958862,
+          "sample_sd": 1.3506040596094402,
+          "median": -1.6425120772946968,
+          "minimum": -2.8116907140214664,
+          "maximum": 0.0
+        },
+        "Container Ship_precision_pp": {
+          "n": 5,
+          "mean": -2.1787655348296058,
+          "sample_sd": 2.6737799098487196,
+          "median": -0.7905138339920796,
+          "minimum": -5.629629629629633,
+          "maximum": 0.0
+        },
+        "Container Ship_recall_pp": {
+          "n": 5,
+          "mean": -0.7692307692307679,
+          "sample_sd": 1.7200522903844506,
+          "median": 0.0,
+          "minimum": -3.8461538461538396,
+          "maximum": 0.0
+        },
+        "Container Ship_tp": {
+          "n": 5,
+          "mean": -0.2,
+          "sample_sd": 0.4472135954999579,
+          "median": 0,
+          "minimum": -1,
+          "maximum": 0
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": -2.6666666666666656,
+          "sample_sd": 1.2394963356060373,
+          "median": -2.962962962962962,
+          "minimum": -4.444444444444443,
+          "maximum": -1.481481481481481
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": -1.6056166056166064,
+          "sample_sd": 1.0942248897809044,
+          "median": -1.4444444444444358,
+          "minimum": -3.4603174603174693,
+          "maximum": -0.7936507936507908
+        },
+        "ce": {
+          "n": 5,
+          "mean": 0.010292362372080466,
+          "sample_sd": 0.010600805835723625,
+          "median": 0.015282475065301893,
+          "minimum": -0.0054175606480351135,
+          "maximum": 0.019294815151779665
+        },
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": -1.1465182964072085,
+          "sample_sd": 1.658603015635832,
+          "median": -0.6817355238230007,
+          "minimum": -3.921970464308046,
+          "maximum": 0.3364600144763017
+        }
+      },
+      "correct_prediction_transitions": {
+        "57": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 4
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "58": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 1
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 2
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "59": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 7
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "60": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 1,
+            "lost": 3
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "61": {
+          "Cargo": {
+            "gained": 1,
+            "lost": 3
+          },
+          "Bulk Carrier": {
+            "gained": 2,
+            "lost": 4
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "C2-P25-W-DYN-LIN_minus_C2-P25-W/1": {
+      "unit": "percentage points except tp (images) and ce",
+      "per_seed": {
+        "Bulk Carrier_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bulk Carrier_precision_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bulk Carrier_recall_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bulk Carrier_tp": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Cargo_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Cargo_precision_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Cargo_recall_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Cargo_tp": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Container Ship_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Container Ship_precision_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Container Ship_recall_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Container Ship_tp": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "balanced_accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ce": [
+          -0.0004191048745134651,
+          -0.00021650422708330286,
+          0.0004713678689397538,
+          0.0002273620281576516,
+          0.0011225719410461465
+        ],
+        "macro_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "statistics": {
+        "Bulk Carrier_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Bulk Carrier_precision_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Bulk Carrier_recall_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Bulk Carrier_tp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "Cargo_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Cargo_precision_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Cargo_recall_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Cargo_tp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "Container Ship_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Container Ship_precision_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Container Ship_recall_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "Container Ship_tp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "ce": {
+          "n": 5,
+          "mean": 0.0002371385473093568,
+          "sample_sd": 0.0006073299032706204,
+          "median": 0.0002273620281576516,
+          "minimum": -0.0004191048745134651,
+          "maximum": 0.0011225719410461465
+        },
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        }
+      },
+      "correct_prediction_transitions": {
+        "57": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "58": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "59": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "60": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "61": {
+          "Cargo": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Bulk Carrier": {
+            "gained": 0,
+            "lost": 0
+          },
+          "Container Ship": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    }
+  },
+  "primary_gate_operands": {
+    "C2-FP32": {
+      "macro_f1": {
+        "mean_pp": -0.3436273632495036,
+        "limit_pp": -1.0,
+        "pass": true,
+        "mean_exact": "-139209370238325676887517/40511724363827065468609875",
+        "seed_changes_exact": [
+          "190657/11234916",
+          "-251249/19334700",
+          "-1509865/191923812",
+          "-87581/5724180",
+          "21769306/10827841905"
+        ]
+      },
+      "balanced_accuracy": {
+        "mean_pp": -1.100854700854701,
+        "limit_pp": -1.0,
+        "pass": false,
+        "mean_exact": "-161/14625",
+        "seed_changes_exact": [
+          "-4/1575",
+          "-17/819",
+          "-87/9100",
+          "-55/3276",
+          "-17/3150"
+        ]
+      },
+      "Cargo_f1": {
+        "mean_pp": 1.8552489302709139,
+        "limit_pp": -2.0,
+        "pass": true,
+        "mean_exact": "8819/475354",
+        "seed_changes_exact": [
+          "2/33",
+          "-8/1023",
+          "1/17",
+          "-1/110",
+          "-2/205"
+        ]
+      },
+      "Container Ship_f1": {
+        "mean_pp": -0.7499354018744321,
+        "limit_pp": -2.0,
+        "pass": true,
+        "mean_exact": "-5263341/701839250",
+        "seed_changes_exact": [
+          "3/196",
+          "-1/100",
+          "-7/212",
+          "-5/196",
+          "17/1081"
+        ]
+      },
+      "Cargo_tp": {
+        "seed_changes": [
+          1,
+          0,
+          1,
+          0,
+          -1
+        ],
+        "minimum": -1,
+        "pass": true
+      },
+      "Container Ship_tp": {
+        "seed_changes": [
+          0,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "minimum": -1,
+        "pass": true
+      }
+    },
+    "C2-P25-W": {
+      "macro_f1": {
+        "mean_pp": -1.1465182964072083,
+        "limit_pp": -1.0,
+        "pass": false,
+        "mean_exact": "-260739011294898573473219/22741809887549500801653600",
+        "seed_changes_exact": [
+          "37801/11234916",
+          "-83920/12309759",
+          "-11167/5276256",
+          "-233/18585",
+          "-1191761806/30386812365"
+        ]
+      },
+      "balanced_accuracy": {
+        "mean_pp": -1.6056166056166057,
+        "limit_pp": -1.0,
+        "pass": false,
+        "mean_exact": "-263/16380",
+        "seed_changes_exact": [
+          "-629/40950",
+          "-1/126",
+          "-13/900",
+          "-1/126",
+          "-109/3150"
+        ]
+      },
+      "Cargo_f1": {
+        "mean_pp": 0.16331295926517544,
+        "limit_pp": -2.0,
+        "pass": true,
+        "mean_exact": "2920884/1788519425",
+        "seed_changes_exact": [
+          "2/33",
+          "-8/1023",
+          "1/17",
+          "-1/35",
+          "-132/1763"
+        ]
+      },
+      "Container Ship_f1": {
+        "mean_pp": -1.4010446398958818,
+        "limit_pp": -2.0,
+        "pass": true,
+        "mean_exact": "-12803927/913884300",
+        "seed_changes_exact": [
+          "-5/196",
+          "0",
+          "-76/2703",
+          "0",
+          "-17/1035"
+        ]
+      },
+      "Cargo_tp": {
+        "seed_changes": [
+          1,
+          0,
+          1,
+          0,
+          -2
+        ],
+        "minimum": -1,
+        "pass": false
+      },
+      "Container Ship_tp": {
+        "seed_changes": [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum": -1,
+        "pass": true
+      }
+    }
+  },
+  "standalone_c2_dyn_lin_descriptive": {
+    "note": "Descriptive only; C2-DYN-LIN has no vote. Seed 57 has no row-level predictions or logits in the historical evidence.",
+    "archive_bytes_per_seed": [
+      14364533,
+      14364533,
+      14364533,
+      14364533,
+      14364533
+    ],
+    "macro_f1": [
+      0.546060794044665,
+      0.5862052647145815,
+      0.5653732628992006,
+      0.6443045144094619,
+      0.6169637864082744
+    ],
+    "row_level_available": [
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "candidate_minus_standalone_paired_change": {
+      "macro_f1_pp": {
+        "per_seed": [
+          -1.1308509292380222,
+          -3.1250959760276515,
+          -5.176260160199796,
+          0.2682302916338557,
+          2.5432395215694257
+        ],
+        "n": 5,
+        "mean": -1.3241474504524375,
+        "sample_sd": 2.9837853613463277,
+        "median": -1.1308509292380222,
+        "minimum": -5.176260160199796,
+        "maximum": 2.5432395215694257
+      },
+      "balanced_accuracy_pp": {
+        "per_seed": [
+          -2.564102564102569,
+          -2.107448107448107,
+          -2.3211233211233164,
+          -0.48840048840048667,
+          1.5873015873015817
+        ],
+        "n": 5,
+        "mean": -1.1787545787545795,
+        "sample_sd": 1.7474497516475285,
+        "median": -2.107448107448107,
+        "minimum": -2.564102564102569,
+        "maximum": 1.5873015873015817
+      },
+      "Cargo_tp": {
+        "per_seed": [
+          0,
+          -3,
+          -3,
+          0,
+          0
+        ],
+        "n": 5,
+        "mean": -1.2,
+        "sample_sd": 1.6431676725154984,
+        "median": 0,
+        "minimum": -3,
+        "maximum": 0
+      },
+      "Container Ship_tp": {
+        "per_seed": [
+          -2,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "n": 5,
+        "mean": -0.6,
+        "sample_sd": 1.140175425099138,
+        "median": -1,
+        "minimum": -2,
+        "maximum": 1
+      },
+      "ce": {
+        "per_seed": [
+          0.022570201202675166,
+          -0.013872423878422468,
+          0.03265861316963481,
+          -0.030188612143198568,
+          -0.03419183779645851
+        ],
+        "n": 5,
+        "mean": -0.004604811889153915,
+        "sample_sd": 0.03058944161436691,
+        "median": -0.013872423878422468,
+        "minimum": -0.03419183779645851,
+        "maximum": 0.03265861316963481
+      }
+    }
+  }
+}

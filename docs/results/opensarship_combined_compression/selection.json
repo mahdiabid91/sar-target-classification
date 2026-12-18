@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "aggregate_canonical_sha256": "9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d",
+  "backup_inventory_canonical_sha256": "9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22",
+  "plan_canonical_sha256": "1d2faa5c41b8440753bdde3b4dc1276c7e46180868d1249b5ea543936d98e35e",
+  "protocol_sha256": "d09ef4500df4de99b77fadf7d64c99fb028c61c81f4a98897af76b6ac2ad93d6",
+  "implementation_revision": "85028adabe3e5b1a7c90882c0adb56991b8d5788",
+  "status": "negative",
+  "complete": true,
+  "candidate": "C2-P25-W-DYN-LIN",
+  "qualified": false,
+  "retained_candidate": "C2-P25-W",
+  "pruning_selection": {
+    "C2": "C2-P25-W",
+    "L0": "L0-FP32"
+  },
+  "standalone_selection": {
+    "C2": "C2-DYN-LIN",
+    "L0": "L0-DYN-LIN"
+  },
+  "deployment_selection": null,
+  "gates": {
+    "C2-FP32": {
+      "macro_f1": true,
+      "balanced_accuracy": false,
+      "Cargo_f1": true,
+      "Container Ship_f1": true,
+      "Cargo_tp": true,
+      "Container Ship_tp": true
+    },
+    "C2-P25-W": {
+      "macro_f1": false,
+      "balanced_accuracy": false,
+      "Cargo_f1": true,
+      "Container Ship_f1": true,
+      "Cargo_tp": false,
+      "Container Ship_tp": true
+    }
+  },
+  "strict_compact_size_gate": true,
+  "failed_gates": {
+    "C2-FP32": [
+      "balanced_accuracy"
+    ],
+    "C2-P25-W": [
+      "macro_f1",
+      "balanced_accuracy",
+      "Cargo_tp"
+    ]
+  },
+  "size": {
+    "combined_bytes_each_seed": 8129087,
+    "vs_compact_fp32": {
+      "reference_bytes": 8522770,
+      "saved_bytes": 393683,
+      "percent_reduction": 4.619190709123911,
+      "ratio": 1.0484289318099314
+    },
+    "vs_original_c2_fp32": {
+      "reference_bytes": 14856530,
+      "saved_bytes": 6727443,
+      "percent_reduction": 45.28273425894203,
+      "ratio": 1.8275767008029316
+    },
+    "storage_estimate": {
+      "all_weights": 2129024,
+      "fraction_of_all_weights": 0.06174472434317321,
+      "fraction_of_logical_parameters": 0.06172654580492297,
+      "int8_weights": 131456,
+      "logical_parameters": 2129651,
+      "macs_per_image": 945257600,
+      "raw_weight_bytes": 8121728,
+      "raw_weight_bytes_saved": 394368,
+      "target_weight_coverage": 1,
+      "tensor_data_bytes": 8124236
+    }
+  },
+  "budget": {
+    "planned_attempts": 5,
+    "charged_attempts": 5,
+    "charged_conversions": 5,
+    "charged_passes": {
+      "1": 15,
+      "32": 15
+    },
+    "charged_validation_images": 4050,
+    "maximum_attempts": 7,
+    "retries": 0
+  },
+  "operator_recorded_command_times_seconds": {
+    "pilot": 40.58357,
+    "remaining_seeds": 78.4725915,
+    "note": "Operator-recorded campaign command times, not inference latency measurements."
+  }
+}

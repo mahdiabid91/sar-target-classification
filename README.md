@@ -185,9 +185,21 @@ the frozen qualification gates, so the pruning study retained **L0-FP32**.
 The standalone L0 quantization selection remains **L0-DYN-LIN**.
 [Definitive class-aware results](docs/opensarship_class_aware_pruning_results.md) · [Offline verification](docs/opensarship_class_aware_pruning_execution.md#completed-dgx-campaign)
 
-The bounded structured pruning investigation is complete. Any future
-combination of C2-P25-W with dynamic Linear INT8 requires a separate
-frozen protocol, implementation and qualification.
+The combined C2-P25-W and dynamic Linear INT8 campaign completed five seeds
+with 15 primary and 15 singleton validation passes. **C2-P25-W-DYN-LIN did not
+qualify.** Its 8,129,087-byte archive was 4.62% smaller than the compact FP32
+checkpoint and 45.28% smaller than C2-FP32 at every seed. Mean macro-F1 was
+57.85%, compared with 59.00% for C2-P25-W and 58.20% for C2-FP32. The candidate
+failed mean balanced accuracy against both references, plus mean macro-F1 and
+the per-seed Cargo true-positive safeguard against the compact parent. The
+study retains **C2-P25-W**. The standalone **C2-DYN-LIN** and **L0-DYN-LIN**
+selections are unchanged, and deployment selection remains open pending the
+definitive latency, throughput and memory study. The dynamic INT8 predictions
+depend on batch composition, so the singleton schedule is descriptive only.
+[Combined results](docs/opensarship_combined_compression_results.md) · [Offline verification](docs/opensarship_combined_compression_execution.md#completed-campaign)
+
+The bounded structured pruning investigation and its combined INT8 follow-up
+are complete.
 
 ## Reproducibility
 

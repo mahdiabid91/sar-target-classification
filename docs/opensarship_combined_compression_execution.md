@@ -1,6 +1,6 @@
 # OpenSARShip combined pruning and dynamic Linear INT8 execution
 
-Task 9.2.4b qualifies the implementation on Windows CPU and on synthetic inputs. The registered five-seed campaign requires separate authorization after independent implementation review. Its sole candidate is `C2-P25-W-DYN-LIN`. The scientific decision uses the frozen protocol. [Protocol](opensarship_combined_compression_protocol.md)
+Task 9.2.4b qualifies the implementation on Windows CPU and on synthetic inputs. The registered five-seed campaign ran after independent implementation review and ended **negative**: `C2-P25-W-DYN-LIN` did not qualify and `C2-P25-W` is retained. The scientific decision uses the frozen protocol. [Protocol](opensarship_combined_compression_protocol.md) · [Results](opensarship_combined_compression_results.md) · [Completed campaign](#completed-campaign)
 
 ## Qualification evidence
 
@@ -159,3 +159,32 @@ Invoke-Combined verify-backup @study --backup $finalCopy
 Aggregation and backup verification inspect tensor-only archives and reconstruct scores from saved logits. Inspect the returned terminal status as well as the process exit code. Verification can reproduce a valid negative, incomplete or invalid study. Each aggregate has a canonical digest, exact file digest, summary and completion receipt.
 
 Both FP32 references independently supply six inclusive primary predicates. A qualifying result also requires a strictly smaller complete archive at every seed. The singleton comparison is descriptive. The aggregate reports the standalone C2-DYN-LIN comparison at its available granularity, including the seed-57 matrix and CE. Missing seed-57 row predictions remain unavailable. The combined-stage fallback is C2-P25-W. Deployment selection remains open.
+
+## Completed campaign
+
+The campaign ran on Windows CPU from the clean reviewed revision `85028adabe3e5b1a7c90882c0adb56991b8d5788` under the frozen protocol. It used five attempts, five registered conversions and 15 primary plus 15 singleton validation passes (4,050 scored image instances), with zero retries and zero failures. The sealed aggregate has status `negative` and selects `C2-P25-W`. The standalone `C2-DYN-LIN` and `L0-DYN-LIN` selections are unchanged, and deployment selection remains open. [Definitive results](opensarship_combined_compression_results.md) · [Machine-readable selection](results/opensarship_combined_compression/selection.json)
+
+| Evidence | Value |
+| --- | --- |
+| Definitive aggregate, canonical SHA-256 | `9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d` |
+| Definitive backup inventory, canonical SHA-256 | `9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22` |
+| Definitive backup | `%USERPROFILE%/sar_experiment_backups/opensarship-combined-compression/windows-five-seed-001-final` |
+| Pilot command time (operator-recorded) | 40.58357 s |
+| Remaining-seeds command time (operator-recorded) | 78.4725915 s |
+| Combined command duration | 119.0561615 s |
+
+The command durations come from the operator's record. Each includes the checks the command performs internally and excludes the separately executed review, backup, aggregation and verification commands. They are **not inference latency measurements**.
+
+### Offline verification of the definitive backup
+
+Run from the checkout root with the explicit interpreter, the same source paths and campaign root as the campaign, and the definitive backup. It reads the sealed evidence only and performs no inference, conversion or fitting.
+
+```powershell
+Invoke-Combined verify-backup @study --backup $finalCopy
+```
+
+The command returns the backup inventory identity. Its canonical SHA-256 must equal `9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22`. Independent offline replay then reproduces aggregate `9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d` and its status, gates and selection from saved logits. The documented results were recomputed from the stored predictions, logits and confusion counts and matched the aggregate.
+
+### Batch-dependent behavior
+
+Dynamic INT8 activation ranges depend on batch composition. Singleton INT8 predictions exactly match the compact FP32 parent for all 675 seed-image observations, whereas the primary schedule differs from the singleton schedule for 6, 4, 9, 5 and 11 images at seeds 57–61. Both FP32 reference predictions were invariant across the two evaluated schedules (a statement about predictions only, not bit-exact FP32 logits or CE values). Singleton evidence is descriptive and cannot replace the primary schedule, which determines every gate. [Details](opensarship_combined_compression_results.md#batch-dependent-behavior)

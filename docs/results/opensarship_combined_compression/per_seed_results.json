@@ -1,0 +1,1780 @@
+{
+  "schema_version": 1,
+  "aggregate_canonical_sha256": "9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d",
+  "backup_inventory_canonical_sha256": "9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22",
+  "plan_canonical_sha256": "1d2faa5c41b8440753bdde3b4dc1276c7e46180868d1249b5ea543936d98e35e",
+  "protocol_sha256": "d09ef4500df4de99b77fadf7d64c99fb028c61c81f4a98897af76b6ac2ad93d6",
+  "implementation_revision": "85028adabe3e5b1a7c90882c0adb56991b8d5788",
+  "class_order": [
+    "Cargo",
+    "Bulk Carrier",
+    "Container Ship"
+  ],
+  "validation_support": [
+    25,
+    84,
+    26
+  ],
+  "validation_images": 135,
+  "primary_batch_schedule": [
+    32,
+    32,
+    32,
+    32,
+    7
+  ],
+  "singleton_batch_schedule": "135 batches of 1",
+  "note": "Proportions in [0,1]. Primary schedule is decisive; singleton schedule is descriptive.",
+  "seeds": {
+    "57": {
+      "checkpoints": {
+        "C2-FP32": {
+          "sha256": "0f32b4db015d6e49bf39808821d60b4fc7a0876924315893091d27920715d736",
+          "bytes": 14856530,
+          "selection_epoch": 13
+        },
+        "C2-P25-W": {
+          "sha256": "b73145c3135850ac60add5c249e4dceadece7cf280a44fedcb9ff3a5b11bcb9e",
+          "bytes": 8522770,
+          "selection_epoch": 1
+        }
+      },
+      "combined_archive": {
+        "bytes": 8129087,
+        "sha256": "26774e3bbdf1bca59bcd9941e70a2c31c604edc1c51bcf20618aab32c3324a2d"
+      },
+      "size_comparisons": {
+        "C2-FP32": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 45.28273425894203,
+          "ratio": 1.8275767008029316,
+          "reference_bytes": 14856530,
+          "saved_bytes": 6727443,
+          "strictly_smaller": true
+        },
+        "C2-P25-W": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 4.619190709123911,
+          "ratio": 1.0484289318099314,
+          "reference_bytes": 8522770,
+          "saved_bytes": 393683,
+          "strictly_smaller": true
+        }
+      },
+      "reference_compatibility": {
+        "C2-FP32": {
+          "ce_difference": 6.755193071583676e-08,
+          "max_abs_logit_difference": 5.340576171875e-05
+        },
+        "C2-P25-W": {
+          "ce_difference": -2.0309730786038926e-08,
+          "max_abs_logit_difference": 3.814697265625e-05
+        }
+      },
+      "primary_schedule_32": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.5177822424306511,
+          "balanced_accuracy": 0.5442612942612942,
+          "unweighted_cross_entropy": 0.6291127540447093,
+          "confusion_matrix": [
+            [
+              0,
+              24,
+              1
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              6,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7247706422018348,
+              "recall": 0.9404761904761905,
+              "f1": 0.8186528497409327,
+              "tp": 79,
+              "support": 84,
+              "predicted": 109
+            },
+            "Container Ship": {
+              "precision": 0.782608695652174,
+              "recall": 0.6923076923076923,
+              "f1": 0.7346938775510204,
+              "tp": 18,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.5313876846075217,
+          "balanced_accuracy": 0.5570818070818071,
+          "unweighted_cross_entropy": 0.6648384624057346,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              5,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7247706422018348,
+              "recall": 0.9404761904761905,
+              "f1": 0.8186528497409327,
+              "tp": 79,
+              "support": 84,
+              "predicted": 109
+            },
+            "Container Ship": {
+              "precision": 0.8260869565217391,
+              "recall": 0.7307692307692307,
+              "f1": 0.7755102040816326,
+              "tp": 19,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.6962962962962963,
+          "correct": 94,
+          "macro_f1": 0.5347522847522848,
+          "balanced_accuracy": 0.5417216117216117,
+          "unweighted_cross_entropy": 0.6801209374710365,
+          "confusion_matrix": [
+            [
+              1,
+              24,
+              0
+            ],
+            [
+              5,
+              75,
+              4
+            ],
+            [
+              2,
+              6,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.125,
+              "recall": 0.04,
+              "f1": 0.06060606060606061,
+              "tp": 1,
+              "support": 25,
+              "predicted": 8
+            },
+            "Bulk Carrier": {
+              "precision": 0.7142857142857143,
+              "recall": 0.8928571428571429,
+              "f1": 0.7936507936507936,
+              "tp": 75,
+              "support": 84,
+              "predicted": 105
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        }
+      },
+      "singleton_schedule_1": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.5177822424306511,
+          "balanced_accuracy": 0.5442612942612942,
+          "unweighted_cross_entropy": 0.629112773350668,
+          "confusion_matrix": [
+            [
+              0,
+              24,
+              1
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              6,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7247706422018348,
+              "recall": 0.9404761904761905,
+              "f1": 0.8186528497409327,
+              "tp": 79,
+              "support": 84,
+              "predicted": 109
+            },
+            "Container Ship": {
+              "precision": 0.782608695652174,
+              "recall": 0.6923076923076923,
+              "f1": 0.7346938775510204,
+              "tp": 18,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.5313876846075217,
+          "balanced_accuracy": 0.5570818070818071,
+          "unweighted_cross_entropy": 0.6648384405707475,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              5,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7247706422018348,
+              "recall": 0.9404761904761905,
+              "f1": 0.8186528497409327,
+              "tp": 79,
+              "support": 84,
+              "predicted": 109
+            },
+            "Container Ship": {
+              "precision": 0.8260869565217391,
+              "recall": 0.7307692307692307,
+              "f1": 0.7755102040816326,
+              "tp": 19,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.5313876846075217,
+          "balanced_accuracy": 0.5570818070818071,
+          "unweighted_cross_entropy": 0.664419335696234,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              5,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7247706422018348,
+              "recall": 0.9404761904761905,
+              "f1": 0.8186528497409327,
+              "tp": 79,
+              "support": 84,
+              "predicted": 109
+            },
+            "Container Ship": {
+              "precision": 0.8260869565217391,
+              "recall": 0.7307692307692307,
+              "f1": 0.7755102040816326,
+              "tp": 19,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        }
+      }
+    },
+    "58": {
+      "checkpoints": {
+        "C2-FP32": {
+          "sha256": "4fd6a42b53015315dbf841257df47a18e5e8f815ba20fb3ce1c0f2b4f106778d",
+          "bytes": 14856530,
+          "selection_epoch": 21
+        },
+        "C2-P25-W": {
+          "sha256": "3846107a82029a1df61d33ce52ea1151838e5d875b6a602277a9aa4295444c9b",
+          "bytes": 8522770,
+          "selection_epoch": 1
+        }
+      },
+      "combined_archive": {
+        "bytes": 8129087,
+        "sha256": "476f26ce811ec06bf5c964846182c6c8c952cf73dc911db475bc1ea82692fb60"
+      },
+      "size_comparisons": {
+        "C2-FP32": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 45.28273425894203,
+          "ratio": 1.8275767008029316,
+          "reference_bytes": 14856530,
+          "saved_bytes": 6727443,
+          "strictly_smaller": true
+        },
+        "C2-P25-W": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 4.619190709123911,
+          "ratio": 1.0484289318099314,
+          "reference_bytes": 8522770,
+          "saved_bytes": 393683,
+          "strictly_smaller": true
+        }
+      },
+      "reference_compatibility": {
+        "C2-FP32": {
+          "ce_difference": -6.424056164799907e-08,
+          "max_abs_logit_difference": 3.814697265625e-05
+        },
+        "C2-P25-W": {
+          "ce_difference": -2.6711711176297115e-08,
+          "max_abs_logit_difference": 4.38690185546875e-05
+        }
+      },
+      "primary_schedule_32": {
+        "C2-FP32": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.5679490242931103,
+          "balanced_accuracy": 0.5758119658119658,
+          "unweighted_cross_entropy": 0.6096464539015735,
+          "confusion_matrix": [
+            [
+              2,
+              22,
+              1
+            ],
+            [
+              3,
+              77,
+              4
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.3333333333333333,
+              "recall": 0.08,
+              "f1": 0.12903225806451613,
+              "tp": 2,
+              "support": 25,
+              "predicted": 6
+            },
+            "Bulk Carrier": {
+              "precision": 0.7333333333333333,
+              "recall": 0.9166666666666666,
+              "f1": 0.8148148148148148,
+              "tp": 77,
+              "support": 84,
+              "predicted": 105
+            },
+            "Container Ship": {
+              "precision": 0.7916666666666666,
+              "recall": 0.7307692307692307,
+              "f1": 0.76,
+              "tp": 19,
+              "support": 26,
+              "predicted": 24
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.561771660192535,
+          "balanced_accuracy": 0.5629914529914529,
+          "unweighted_cross_entropy": 0.610919471361019,
+          "confusion_matrix": [
+            [
+              2,
+              23,
+              0
+            ],
+            [
+              3,
+              77,
+              4
+            ],
+            [
+              1,
+              7,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.3333333333333333,
+              "recall": 0.08,
+              "f1": 0.12903225806451613,
+              "tp": 2,
+              "support": 25,
+              "predicted": 6
+            },
+            "Bulk Carrier": {
+              "precision": 0.719626168224299,
+              "recall": 0.9166666666666666,
+              "f1": 0.806282722513089,
+              "tp": 77,
+              "support": 84,
+              "predicted": 107
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7037037037037037,
+          "correct": 95,
+          "macro_f1": 0.554954304954305,
+          "balanced_accuracy": 0.555054945054945,
+          "unweighted_cross_entropy": 0.6289729257424672,
+          "confusion_matrix": [
+            [
+              2,
+              23,
+              0
+            ],
+            [
+              5,
+              75,
+              4
+            ],
+            [
+              1,
+              7,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.25,
+              "recall": 0.08,
+              "f1": 0.12121212121212122,
+              "tp": 2,
+              "support": 25,
+              "predicted": 8
+            },
+            "Bulk Carrier": {
+              "precision": 0.7142857142857143,
+              "recall": 0.8928571428571429,
+              "f1": 0.7936507936507936,
+              "tp": 75,
+              "support": 84,
+              "predicted": 105
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        }
+      },
+      "singleton_schedule_1": {
+        "C2-FP32": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.5679490242931103,
+          "balanced_accuracy": 0.5758119658119658,
+          "unweighted_cross_entropy": 0.609646500969393,
+          "confusion_matrix": [
+            [
+              2,
+              22,
+              1
+            ],
+            [
+              3,
+              77,
+              4
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.3333333333333333,
+              "recall": 0.08,
+              "f1": 0.12903225806451613,
+              "tp": 2,
+              "support": 25,
+              "predicted": 6
+            },
+            "Bulk Carrier": {
+              "precision": 0.7333333333333333,
+              "recall": 0.9166666666666666,
+              "f1": 0.8148148148148148,
+              "tp": 77,
+              "support": 84,
+              "predicted": 105
+            },
+            "Container Ship": {
+              "precision": 0.7916666666666666,
+              "recall": 0.7307692307692307,
+              "f1": 0.76,
+              "tp": 19,
+              "support": 26,
+              "predicted": 24
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.561771660192535,
+          "balanced_accuracy": 0.5629914529914529,
+          "unweighted_cross_entropy": 0.6109194595645359,
+          "confusion_matrix": [
+            [
+              2,
+              23,
+              0
+            ],
+            [
+              3,
+              77,
+              4
+            ],
+            [
+              1,
+              7,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.3333333333333333,
+              "recall": 0.08,
+              "f1": 0.12903225806451613,
+              "tp": 2,
+              "support": 25,
+              "predicted": 6
+            },
+            "Bulk Carrier": {
+              "precision": 0.719626168224299,
+              "recall": 0.9166666666666666,
+              "f1": 0.806282722513089,
+              "tp": 77,
+              "support": 84,
+              "predicted": 107
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.561771660192535,
+          "balanced_accuracy": 0.5629914529914529,
+          "unweighted_cross_entropy": 0.6107029553374526,
+          "confusion_matrix": [
+            [
+              2,
+              23,
+              0
+            ],
+            [
+              3,
+              77,
+              4
+            ],
+            [
+              1,
+              7,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.3333333333333333,
+              "recall": 0.08,
+              "f1": 0.12903225806451613,
+              "tp": 2,
+              "support": 25,
+              "predicted": 6
+            },
+            "Bulk Carrier": {
+              "precision": 0.719626168224299,
+              "recall": 0.9166666666666666,
+              "f1": 0.806282722513089,
+              "tp": 77,
+              "support": 84,
+              "predicted": 107
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        }
+      }
+    },
+    "59": {
+      "checkpoints": {
+        "C2-FP32": {
+          "sha256": "7b218897136dcef7fea5b2b9b70e961ce6a57a80e8a2fc4264e55119fde0d1f5",
+          "bytes": 14856530,
+          "selection_epoch": 11
+        },
+        "C2-P25-W": {
+          "sha256": "666badc1e3c32cb202d231566c43d71a226ed94bbc6e0b3ada0887544b781061",
+          "bytes": 8522770,
+          "selection_epoch": 2
+        }
+      },
+      "combined_archive": {
+        "bytes": 8129087,
+        "sha256": "4765e9476dcaf4cc299cc106ab836f909f65433922a4a0faf2aa421e20328241"
+      },
+      "size_comparisons": {
+        "C2-FP32": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 45.28273425894203,
+          "ratio": 1.8275767008029316,
+          "reference_bytes": 14856530,
+          "saved_bytes": 6727443,
+          "strictly_smaller": true
+        },
+        "C2-P25-W": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 4.619190709123911,
+          "ratio": 1.0484289318099314,
+          "reference_bytes": 8522770,
+          "saved_bytes": 393683,
+          "strictly_smaller": true
+        }
+      },
+      "reference_compatibility": {
+        "C2-FP32": {
+          "ce_difference": -1.721911968566303e-08,
+          "max_abs_logit_difference": 5.340576171875e-05
+        },
+        "C2-P25-W": {
+          "ce_difference": -1.1037897151844334e-08,
+          "max_abs_logit_difference": 3.0517578125e-05
+        }
+      },
+      "primary_schedule_32": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.5214776632302406,
+          "balanced_accuracy": 0.5442612942612942,
+          "unweighted_cross_entropy": 0.6630398410337942,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              6,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7181818181818181,
+              "recall": 0.9404761904761905,
+              "f1": 0.8144329896907216,
+              "tp": 79,
+              "support": 84,
+              "predicted": 110
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7111111111111111,
+          "correct": 96,
+          "macro_f1": 0.5157271241830066,
+          "balanced_accuracy": 0.5491452991452991,
+          "unweighted_cross_entropy": 0.6913291251217878,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              77,
+              6
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 2
+            },
+            "Bulk Carrier": {
+              "precision": 0.7129629629629629,
+              "recall": 0.9166666666666666,
+              "f1": 0.8020833333333334,
+              "tp": 77,
+              "support": 84,
+              "predicted": 108
+            },
+            "Container Ship": {
+              "precision": 0.76,
+              "recall": 0.7307692307692307,
+              "f1": 0.7450980392156863,
+              "tp": 19,
+              "support": 26,
+              "predicted": 25
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.6666666666666666,
+          "correct": 90,
+          "macro_f1": 0.5136106612972027,
+          "balanced_accuracy": 0.5347008547008547,
+          "unweighted_cross_entropy": 0.7106239402735675,
+          "confusion_matrix": [
+            [
+              1,
+              24,
+              0
+            ],
+            [
+              6,
+              70,
+              8
+            ],
+            [
+              2,
+              5,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.1111111111111111,
+              "recall": 0.04,
+              "f1": 0.058823529411764705,
+              "tp": 1,
+              "support": 25,
+              "predicted": 9
+            },
+            "Bulk Carrier": {
+              "precision": 0.7070707070707071,
+              "recall": 0.8333333333333334,
+              "f1": 0.7650273224043715,
+              "tp": 70,
+              "support": 84,
+              "predicted": 99
+            },
+            "Container Ship": {
+              "precision": 0.7037037037037037,
+              "recall": 0.7307692307692307,
+              "f1": 0.7169811320754716,
+              "tp": 19,
+              "support": 26,
+              "predicted": 27
+            }
+          }
+        }
+      },
+      "singleton_schedule_1": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.5214776632302406,
+          "balanced_accuracy": 0.5442612942612942,
+          "unweighted_cross_entropy": 0.6630398379170974,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              79,
+              4
+            ],
+            [
+              2,
+              6,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 3
+            },
+            "Bulk Carrier": {
+              "precision": 0.7181818181818181,
+              "recall": 0.9404761904761905,
+              "f1": 0.8144329896907216,
+              "tp": 79,
+              "support": 84,
+              "predicted": 110
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7111111111111111,
+          "correct": 96,
+          "macro_f1": 0.5157271241830066,
+          "balanced_accuracy": 0.5491452991452991,
+          "unweighted_cross_entropy": 0.6913291208185169,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              77,
+              6
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 2
+            },
+            "Bulk Carrier": {
+              "precision": 0.7129629629629629,
+              "recall": 0.9166666666666666,
+              "f1": 0.8020833333333334,
+              "tp": 77,
+              "support": 84,
+              "predicted": 108
+            },
+            "Container Ship": {
+              "precision": 0.76,
+              "recall": 0.7307692307692307,
+              "f1": 0.7450980392156863,
+              "tp": 19,
+              "support": 26,
+              "predicted": 25
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7111111111111111,
+          "correct": 96,
+          "macro_f1": 0.5157271241830066,
+          "balanced_accuracy": 0.5491452991452991,
+          "unweighted_cross_entropy": 0.6918004886874567,
+          "confusion_matrix": [
+            [
+              0,
+              25,
+              0
+            ],
+            [
+              1,
+              77,
+              6
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "support": 25,
+              "predicted": 2
+            },
+            "Bulk Carrier": {
+              "precision": 0.7129629629629629,
+              "recall": 0.9166666666666666,
+              "f1": 0.8020833333333334,
+              "tp": 77,
+              "support": 84,
+              "predicted": 108
+            },
+            "Container Ship": {
+              "precision": 0.76,
+              "recall": 0.7307692307692307,
+              "f1": 0.7450980392156863,
+              "tp": 19,
+              "support": 26,
+              "predicted": 25
+            }
+          }
+        }
+      }
+    },
+    "60": {
+      "checkpoints": {
+        "C2-FP32": {
+          "sha256": "bc6e07e5dfcec562d81a3fcfc14814f8000b9738ab8485726df6d41c26066b16",
+          "bytes": 14856530,
+          "selection_epoch": 29
+        },
+        "C2-P25-W": {
+          "sha256": "7db1e749ec285ee9ffa29fb0c5616f84cd808f5f4797e060227e09870495d304",
+          "bytes": 8522770,
+          "selection_epoch": 1
+        }
+      },
+      "combined_archive": {
+        "bytes": 8129087,
+        "sha256": "fb75abc6f4b6bd7e5a9d111060ebb0d35cd173599ea62ec1a87709736c980c15"
+      },
+      "size_comparisons": {
+        "C2-FP32": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 45.28273425894203,
+          "ratio": 1.8275767008029316,
+          "reference_bytes": 14856530,
+          "saved_bytes": 6727443,
+          "strictly_smaller": true
+        },
+        "C2-P25-W": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 4.619190709123911,
+          "ratio": 1.0484289318099314,
+          "reference_bytes": 8522770,
+          "saved_bytes": 393683,
+          "strictly_smaller": true
+        }
+      },
+      "reference_compatibility": {
+        "C2-FP32": {
+          "ce_difference": 7.947285940446136e-09,
+          "max_abs_logit_difference": 6.103515625e-05
+        },
+        "C2-P25-W": {
+          "ce_difference": -9.271833634194593e-09,
+          "max_abs_logit_difference": 3.0517578125e-05
+        }
+      },
+      "primary_schedule_32": {
+        "C2-FP32": {
+          "accuracy": 0.7333333333333333,
+          "correct": 99,
+          "macro_f1": 0.6622870000593972,
+          "balanced_accuracy": 0.6453357753357754,
+          "unweighted_cross_entropy": 0.6115986088911692,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              9,
+              71,
+              4
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.47368421052631576,
+              "recall": 0.36,
+              "f1": 0.4090909090909091,
+              "tp": 9,
+              "support": 25,
+              "predicted": 19
+            },
+            "Bulk Carrier": {
+              "precision": 0.7634408602150538,
+              "recall": 0.8452380952380952,
+              "f1": 0.8022598870056498,
+              "tp": 71,
+              "support": 84,
+              "predicted": 93
+            },
+            "Container Ship": {
+              "precision": 0.8260869565217391,
+              "recall": 0.7307692307692307,
+              "f1": 0.7755102040816326,
+              "tp": 19,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7333333333333333,
+          "correct": 99,
+          "macro_f1": 0.6595238095238095,
+          "balanced_accuracy": 0.6364835164835164,
+          "unweighted_cross_entropy": 0.6007989298414301,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              8,
+              72,
+              4
+            ],
+            [
+              0,
+              8,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5294117647058824,
+              "recall": 0.36,
+              "f1": 0.42857142857142855,
+              "tp": 9,
+              "support": 25,
+              "predicted": 17
+            },
+            "Bulk Carrier": {
+              "precision": 0.75,
+              "recall": 0.8571428571428571,
+              "f1": 0.8,
+              "tp": 72,
+              "support": 84,
+              "predicted": 96
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.6469868173258004,
+          "balanced_accuracy": 0.6285470085470085,
+          "unweighted_cross_entropy": 0.595381369193395,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              10,
+              70,
+              4
+            ],
+            [
+              1,
+              7,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.45,
+              "recall": 0.36,
+              "f1": 0.4,
+              "tp": 9,
+              "support": 25,
+              "predicted": 20
+            },
+            "Bulk Carrier": {
+              "precision": 0.7526881720430108,
+              "recall": 0.8333333333333334,
+              "f1": 0.7909604519774012,
+              "tp": 70,
+              "support": 84,
+              "predicted": 93
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        }
+      },
+      "singleton_schedule_1": {
+        "C2-FP32": {
+          "accuracy": 0.7333333333333333,
+          "correct": 99,
+          "macro_f1": 0.6622870000593972,
+          "balanced_accuracy": 0.6453357753357754,
+          "unweighted_cross_entropy": 0.6115986577215853,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              9,
+              71,
+              4
+            ],
+            [
+              1,
+              6,
+              19
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.47368421052631576,
+              "recall": 0.36,
+              "f1": 0.4090909090909091,
+              "tp": 9,
+              "support": 25,
+              "predicted": 19
+            },
+            "Bulk Carrier": {
+              "precision": 0.7634408602150538,
+              "recall": 0.8452380952380952,
+              "f1": 0.8022598870056498,
+              "tp": 71,
+              "support": 84,
+              "predicted": 93
+            },
+            "Container Ship": {
+              "precision": 0.8260869565217391,
+              "recall": 0.7307692307692307,
+              "f1": 0.7755102040816326,
+              "tp": 19,
+              "support": 26,
+              "predicted": 23
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7333333333333333,
+          "correct": 99,
+          "macro_f1": 0.6595238095238095,
+          "balanced_accuracy": 0.6364835164835164,
+          "unweighted_cross_entropy": 0.6007988993199601,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              8,
+              72,
+              4
+            ],
+            [
+              0,
+              8,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5294117647058824,
+              "recall": 0.36,
+              "f1": 0.42857142857142855,
+              "tp": 9,
+              "support": 25,
+              "predicted": 17
+            },
+            "Bulk Carrier": {
+              "precision": 0.75,
+              "recall": 0.8571428571428571,
+              "f1": 0.8,
+              "tp": 72,
+              "support": 84,
+              "predicted": 96
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7333333333333333,
+          "correct": 99,
+          "macro_f1": 0.6595238095238095,
+          "balanced_accuracy": 0.6364835164835164,
+          "unweighted_cross_entropy": 0.6010262613481178,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              8,
+              72,
+              4
+            ],
+            [
+              0,
+              8,
+              18
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5294117647058824,
+              "recall": 0.36,
+              "f1": 0.42857142857142855,
+              "tp": 9,
+              "support": 25,
+              "predicted": 17
+            },
+            "Bulk Carrier": {
+              "precision": 0.75,
+              "recall": 0.8571428571428571,
+              "f1": 0.8,
+              "tp": 72,
+              "support": 84,
+              "predicted": 96
+            },
+            "Container Ship": {
+              "precision": 0.8181818181818182,
+              "recall": 0.6923076923076923,
+              "f1": 0.75,
+              "tp": 18,
+              "support": 26,
+              "predicted": 22
+            }
+          }
+        }
+      }
+    },
+    "61": {
+      "checkpoints": {
+        "C2-FP32": {
+          "sha256": "4feb8aaa74ac978374bdde91d05420854bf827e51a66490dd1664a3ab0235e82",
+          "bytes": 14856530,
+          "selection_epoch": 23
+        },
+        "C2-P25-W": {
+          "sha256": "7c6794573fbc417c28a71057eb67aadf6a5464dc128baa6f923bf78e1ebd42a1",
+          "bytes": 8522770,
+          "selection_epoch": 2
+        }
+      },
+      "combined_archive": {
+        "bytes": 8129087,
+        "sha256": "3cd95b06415c14e7e14a92ba4d0e7e554f4cd83da4f542937130c0c2706d2b53"
+      },
+      "size_comparisons": {
+        "C2-FP32": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 45.28273425894203,
+          "ratio": 1.8275767008029316,
+          "reference_bytes": 14856530,
+          "saved_bytes": 6727443,
+          "strictly_smaller": true
+        },
+        "C2-P25-W": {
+          "combined_bytes": 8129087,
+          "percent_reduction": 4.619190709123911,
+          "ratio": 1.0484289318099314,
+          "reference_bytes": 8522770,
+          "saved_bytes": 393683,
+          "strictly_smaller": true
+        }
+      },
+      "reference_compatibility": {
+        "C2-FP32": {
+          "ce_difference": -1.1037897151844334e-08,
+          "max_abs_logit_difference": 4.57763671875e-05
+        },
+        "C2-P25-W": {
+          "ce_difference": -6.424056164799907e-08,
+          "max_abs_logit_difference": 4.76837158203125e-05
+        }
+      },
+      "primary_schedule_32": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.6403856881026376,
+          "balanced_accuracy": 0.6196947496947497,
+          "unweighted_cross_entropy": 0.6174470872790725,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              9,
+              71,
+              4
+            ],
+            [
+              2,
+              7,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.45,
+              "recall": 0.36,
+              "f1": 0.4,
+              "tp": 9,
+              "support": 25,
+              "predicted": 20
+            },
+            "Bulk Carrier": {
+              "precision": 0.7553191489361702,
+              "recall": 0.8452380952380952,
+              "f1": 0.797752808988764,
+              "tp": 71,
+              "support": 84,
+              "predicted": 94
+            },
+            "Container Ship": {
+              "precision": 0.8095238095238095,
+              "recall": 0.6538461538461539,
+              "f1": 0.723404255319149,
+              "tp": 17,
+              "support": 26,
+              "predicted": 21
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7555555555555555,
+          "correct": 102,
+          "macro_f1": 0.681615886267049,
+          "balanced_accuracy": 0.6489010989010989,
+          "unweighted_cross_entropy": 0.607030987298047,
+          "confusion_matrix": [
+            [
+              10,
+              15,
+              0
+            ],
+            [
+              7,
+              75,
+              2
+            ],
+            [
+              1,
+              8,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5555555555555556,
+              "recall": 0.4,
+              "f1": 0.46511627906976744,
+              "tp": 10,
+              "support": 25,
+              "predicted": 18
+            },
+            "Bulk Carrier": {
+              "precision": 0.7653061224489796,
+              "recall": 0.8928571428571429,
+              "f1": 0.8241758241758241,
+              "tp": 75,
+              "support": 84,
+              "predicted": 98
+            },
+            "Container Ship": {
+              "precision": 0.8947368421052632,
+              "recall": 0.6538461538461539,
+              "f1": 0.7555555555555555,
+              "tp": 17,
+              "support": 26,
+              "predicted": 19
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.725925925925926,
+          "correct": 98,
+          "macro_f1": 0.6423961816239687,
+          "balanced_accuracy": 0.6142979242979243,
+          "unweighted_cross_entropy": 0.6112796152079547,
+          "confusion_matrix": [
+            [
+              8,
+              17,
+              0
+            ],
+            [
+              8,
+              73,
+              3
+            ],
+            [
+              0,
+              9,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5,
+              "recall": 0.32,
+              "f1": 0.3902439024390244,
+              "tp": 8,
+              "support": 25,
+              "predicted": 16
+            },
+            "Bulk Carrier": {
+              "precision": 0.7373737373737373,
+              "recall": 0.8690476190476191,
+              "f1": 0.7978142076502732,
+              "tp": 73,
+              "support": 84,
+              "predicted": 99
+            },
+            "Container Ship": {
+              "precision": 0.85,
+              "recall": 0.6538461538461539,
+              "f1": 0.7391304347826086,
+              "tp": 17,
+              "support": 26,
+              "predicted": 20
+            }
+          }
+        }
+      },
+      "singleton_schedule_1": {
+        "C2-FP32": {
+          "accuracy": 0.7185185185185186,
+          "correct": 97,
+          "macro_f1": 0.6403856881026376,
+          "balanced_accuracy": 0.6196947496947497,
+          "unweighted_cross_entropy": 0.6174470928659298,
+          "confusion_matrix": [
+            [
+              9,
+              16,
+              0
+            ],
+            [
+              9,
+              71,
+              4
+            ],
+            [
+              2,
+              7,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.45,
+              "recall": 0.36,
+              "f1": 0.4,
+              "tp": 9,
+              "support": 25,
+              "predicted": 20
+            },
+            "Bulk Carrier": {
+              "precision": 0.7553191489361702,
+              "recall": 0.8452380952380952,
+              "f1": 0.797752808988764,
+              "tp": 71,
+              "support": 84,
+              "predicted": 94
+            },
+            "Container Ship": {
+              "precision": 0.8095238095238095,
+              "recall": 0.6538461538461539,
+              "f1": 0.723404255319149,
+              "tp": 17,
+              "support": 26,
+              "predicted": 21
+            }
+          }
+        },
+        "C2-P25-W": {
+          "accuracy": 0.7555555555555555,
+          "correct": 102,
+          "macro_f1": 0.681615886267049,
+          "balanced_accuracy": 0.6489010989010989,
+          "unweighted_cross_entropy": 0.6070309518098266,
+          "confusion_matrix": [
+            [
+              10,
+              15,
+              0
+            ],
+            [
+              7,
+              75,
+              2
+            ],
+            [
+              1,
+              8,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5555555555555556,
+              "recall": 0.4,
+              "f1": 0.46511627906976744,
+              "tp": 10,
+              "support": 25,
+              "predicted": 18
+            },
+            "Bulk Carrier": {
+              "precision": 0.7653061224489796,
+              "recall": 0.8928571428571429,
+              "f1": 0.8241758241758241,
+              "tp": 75,
+              "support": 84,
+              "predicted": 98
+            },
+            "Container Ship": {
+              "precision": 0.8947368421052632,
+              "recall": 0.6538461538461539,
+              "f1": 0.7555555555555555,
+              "tp": 17,
+              "support": 26,
+              "predicted": 19
+            }
+          }
+        },
+        "C2-P25-W-DYN-LIN": {
+          "accuracy": 0.7555555555555555,
+          "correct": 102,
+          "macro_f1": 0.681615886267049,
+          "balanced_accuracy": 0.6489010989010989,
+          "unweighted_cross_entropy": 0.6081535237508727,
+          "confusion_matrix": [
+            [
+              10,
+              15,
+              0
+            ],
+            [
+              7,
+              75,
+              2
+            ],
+            [
+              1,
+              8,
+              17
+            ]
+          ],
+          "per_class": {
+            "Cargo": {
+              "precision": 0.5555555555555556,
+              "recall": 0.4,
+              "f1": 0.46511627906976744,
+              "tp": 10,
+              "support": 25,
+              "predicted": 18
+            },
+            "Bulk Carrier": {
+              "precision": 0.7653061224489796,
+              "recall": 0.8928571428571429,
+              "f1": 0.8241758241758241,
+              "tp": 75,
+              "support": 84,
+              "predicted": 98
+            },
+            "Container Ship": {
+              "precision": 0.8947368421052632,
+              "recall": 0.6538461538461539,
+              "f1": 0.7555555555555555,
+              "tp": 17,
+              "support": 26,
+              "predicted": 19
+            }
+          }
+        }
+      }
+    }
+  }
+}

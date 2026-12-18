@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "aggregate_canonical_sha256": "9cdc47dfa533e648a111b783cdb7d04a9ec87054325f1b1932e3d97c4ae9c61d",
+  "backup_inventory_canonical_sha256": "9711c19bfdfc056fa778fbc5cc76e7ea9553be5427c545a606240df10e141f22",
+  "plan_canonical_sha256": "1d2faa5c41b8440753bdde3b4dc1276c7e46180868d1249b5ea543936d98e35e",
+  "protocol_sha256": "d09ef4500df4de99b77fadf7d64c99fb028c61c81f4a98897af76b6ac2ad93d6",
+  "implementation_revision": "85028adabe3e5b1a7c90882c0adb56991b8d5788",
+  "seed_order": [
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "primary_vs_singleton_prediction_differences": {
+    "C2-FP32": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C2-P25-W": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C2-P25-W-DYN-LIN": [
+      6,
+      4,
+      9,
+      5,
+      11
+    ]
+  },
+  "singleton_int8_vs_compact_fp32_prediction_differences": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "seed_image_observations_checked": 675,
+  "singleton_int8_vs_compact_fp32_logit_note": "Predictions agree exactly; logits are not identical.",
+  "singleton_int8_minus_compact_fp32_ce": [
+    -0.0004191048745134651,
+    -0.00021650422708330286,
+    0.0004713678689397538,
+    0.0002273620281576516,
+    0.0011225719410461465
+  ],
+  "singleton_int8_vs_compact_fp32_max_abs_logit_difference": [
+    0.83160400390625,
+    0.2517662048339844,
+    0.5399131774902344,
+    1.5480575561523438,
+    0.3241291046142578
+  ],
+  "singleton_int8_matches_compact_fp32_on_all_observations": true,
+  "singleton_minus_primary": {
+    "C2-FP32": {
+      "per_seed": {
+        "macro_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "balanced_accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ce": [
+          1.930595860955009e-08,
+          4.706781953078831e-08,
+          -3.1166967895401854e-09,
+          4.8830416043976754e-08,
+          5.586857310113658e-09
+        ]
+      },
+      "statistics": {
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "ce": {
+          "n": 5,
+          "mean": 2.3534870940977726e-08,
+          "sample_sd": 2.3685360598286723e-08,
+          "median": 1.930595860955009e-08,
+          "minimum": -3.1166967895401854e-09,
+          "maximum": 4.8830416043976754e-08
+        }
+      }
+    },
+    "C2-P25-W": {
+      "per_seed": {
+        "macro_f1_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "balanced_accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "accuracy_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ce": [
+          -2.1834987151692076e-08,
+          -1.179648312366055e-08,
+          -4.303270850769536e-09,
+          -3.052147001803007e-08,
+          -3.548822047338973e-08
+        ]
+      },
+      "statistics": {
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": 0.0,
+          "sample_sd": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0
+        },
+        "ce": {
+          "n": 5,
+          "mean": -2.0788886323508394e-08,
+          "sample_sd": 1.2889208369670188e-08,
+          "median": -2.1834987151692076e-08,
+          "minimum": -3.548822047338973e-08,
+          "maximum": -4.303270850769536e-09
+        }
+      }
+    },
+    "C2-P25-W-DYN-LIN": {
+      "per_seed": {
+        "macro_f1_pp": [
+          -0.3364600144763017,
+          0.6817355238230007,
+          0.2116462885803898,
+          1.2536992198009074,
+          3.921970464308046
+        ],
+        "balanced_accuracy_pp": [
+          1.5360195360195448,
+          0.7936507936507908,
+          1.4444444444444358,
+          0.7936507936507908,
+          3.4603174603174693
+        ],
+        "accuracy_pp": [
+          2.962962962962962,
+          1.481481481481481,
+          4.444444444444443,
+          1.481481481481481,
+          2.962962962962962
+        ],
+        "ce": [
+          -0.01570160177480251,
+          -0.018269970405014657,
+          -0.018823451586110762,
+          0.005644892154722747,
+          -0.003126091457081981
+        ]
+      },
+      "statistics": {
+        "macro_f1_pp": {
+          "n": 5,
+          "mean": 1.1465182964072085,
+          "sample_sd": 1.658603015635832,
+          "median": 0.6817355238230007,
+          "minimum": -0.3364600144763017,
+          "maximum": 3.921970464308046
+        },
+        "balanced_accuracy_pp": {
+          "n": 5,
+          "mean": 1.6056166056166064,
+          "sample_sd": 1.0942248897809044,
+          "median": 1.4444444444444358,
+          "minimum": 0.7936507936507908,
+          "maximum": 3.4603174603174693
+        },
+        "accuracy_pp": {
+          "n": 5,
+          "mean": 2.6666666666666656,
+          "sample_sd": 1.2394963356060373,
+          "median": 2.962962962962962,
+          "minimum": 1.481481481481481,
+          "maximum": 4.444444444444443
+        },
+        "ce": {
+          "n": 5,
+          "mean": -0.010055244613657432,
+          "sample_sd": 0.010848409797561413,
+          "median": -0.01570160177480251,
+          "minimum": -0.018823451586110762,
+          "maximum": 0.005644892154722747
+        }
+      }
+    }
+  },
+  "interpretation": "Singleton evidence is descriptive and cannot replace the primary 32/32/32/32/7 schedule."
+}
