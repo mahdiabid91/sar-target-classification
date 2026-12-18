@@ -12,6 +12,7 @@ from sar_classification._campaign_artifacts import fingerprint
 from sar_classification.data.manifests import validate_unique
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES, sample_reference
 
+from ..analysis.config_complexity import analyze_config
 from .checkpoint import restore_checkpoint
 from .corrected_artifacts import (
     finite_number,
@@ -193,11 +194,11 @@ def _check_model(path, config, reported, *, tensors):
             ),
             "Nonfinite terminal checkpoint tensor",
         )
+        count = parameter_count(model)
     else:
-        with torch.device("meta"):
-            model = config.model.build(dtype=dtype)
+        count = analyze_config(config.model)[0]["trainable_parameters"]
     require(
-        type(reported) is int and reported == parameter_count(model),
+        type(reported) is int and reported == count,
         "Invalid model parameter count",
     )
 

@@ -8,6 +8,7 @@ import shutil
 import torch
 
 from .._campaign_artifacts import record_sha256
+from ..analysis.config_complexity import analyze_config
 from ..analysis.model_selection_spec import effective_template
 from ..training.corrected_artifacts import (
     read_record,
@@ -25,6 +26,7 @@ from .static_pilot import _PREPROCESSING
 from .static_pilot_inputs import resolve_development
 from .structured_pruning import (
     ALGORITHM,
+    ARMS,
     COUNTS,
     REPO,
     SEEDS,
@@ -128,6 +130,16 @@ def check_structure(report, runtime):
     )
 
 
+def analytical_complexity(arm):
+    report, _ = analyze_config(arm_config(arm, 57, ".").model)
+    require(
+        (report["trainable_parameters"], report["macs_per_image"])
+        == ARMS[arm].counts[1:],
+        f"Unexpected complexity for {arm}",
+    )
+    return report
+
+
 def check_structure_rows(report, runtime, expected):
     rows = report["arms"]
     require(
@@ -154,7 +166,7 @@ def check_structure_rows(report, runtime, expected):
                 type(value) in (float, int) and 0 <= value < float("inf")
                 for value in errors.values()
             )
-            and same_record(row["complexity"], complexity(arm)),
+            and same_record(row["complexity"], analytical_complexity(arm)),
             f"Invalid structural evidence: {arm}",
         )
 
@@ -264,7 +276,7 @@ def validate_plan(plan):
     )
     for arm in COUNTS:
         require(
-            same_record(plan["complexity"][arm], complexity(arm)),
+            same_record(plan["complexity"][arm], analytical_complexity(arm)),
             "Invalid model complexity",
         )
         for seed in SEEDS:

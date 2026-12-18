@@ -304,8 +304,7 @@ def _replay(plan, imported, markers, labels):
     return rows
 
 
-def verify_evidence(snapshot, bundle, original, backup, inventory_path, dynamic):
-    """Verify bytes, replay saved scores and return only the selected timing inputs."""
+def predictive_sources(snapshot, backup, inventory_path):
     inventory = _inventory(inventory_path, BACKUP_SHA256, "Path")
     reports = {}
     for name, digest in REPORT_SHA256.items():
@@ -318,6 +317,14 @@ def verify_evidence(snapshot, bundle, original, backup, inventory_path, dynamic)
     imported = decode_record(reports["seed-0057.json"])
     seal, fitting, study = registered_inputs()
     _registered_checkpoints(snapshot, plan, seal, fitting)
+    return plan, reports, archived, imported, inventory, fitting, study
+
+
+def verify_evidence(snapshot, bundle, original, backup, inventory_path, dynamic):
+    """Verify bytes, replay saved scores and return only the selected timing inputs."""
+    plan, reports, archived, imported, inventory, fitting, study = predictive_sources(
+        snapshot, backup, inventory_path
+    )
     fit, val, inputs, _ = resolve_development(bundle, fitting, study)
     require(
         all(plan["inputs"][k] == v for k, v in inputs.items())
@@ -325,11 +332,28 @@ def verify_evidence(snapshot, bundle, original, backup, inventory_path, dynamic)
         == plan["inputs"]["partitions"],
         "Development inputs differ from historical evidence",
     )
+    replayed, rows, locations = replay_predictive(
+        plan,
+        reports,
+        archived,
+        imported,
+        inventory,
+        original,
+        backup,
+        dynamic,
+        tuple(r.label for r in val.samples),
+    )
+    return plan, replayed, rows, locations, (fit, val)
+
+
+def replay_predictive(
+    plan, reports, archived, imported, inventory, original, backup, dynamic, labels
+):
     markers, locations = _completion_records(
         plan, original, backup, inventory, archived["completion_seals"]
     )
     locations.update(_seed57_archives(dynamic, imported, plan))
-    rows = _replay(plan, imported, markers, tuple(r.label for r in val.samples))
+    rows = _replay(plan, imported, markers, labels)
     replayed = {
         **aggregate(rows),
         "plan_sha256": PLAN_SHA256,
@@ -345,4 +369,4 @@ def verify_evidence(snapshot, bundle, original, backup, inventory_path, dynamic)
         ),
         "Replayed predictive qualification or selection differs",
     )
-    return plan, replayed, rows, locations, (fit, val)
+    return replayed, rows, locations

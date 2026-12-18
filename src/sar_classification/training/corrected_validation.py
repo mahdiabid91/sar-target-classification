@@ -8,6 +8,7 @@ from pathlib import Path
 import torch
 
 from sar_classification._campaign_artifacts import fingerprint
+from sar_classification.analysis.config_complexity import analyze_config
 from sar_classification.data.manifests import validate_unique
 from sar_classification.data.opensarship import OPENSARSHIP_CLASSES, sample_reference
 
@@ -162,12 +163,9 @@ def _check_checkpoint(run, config, summary, *, tensors):
         with torch.random.fork_rng(devices=[]), torch.device("cpu"):
             model = config.build_model()
         restore_checkpoint(run / CHECKPOINT_NAME, model, finite=True)
+        count = sum(p.numel() for p in model.parameters() if p.requires_grad)
     else:
-        with torch.device("meta"):
-            model = config.build_model()
-    count = sum(
-        parameter.numel() for parameter in model.parameters() if parameter.requires_grad
-    )
+        count = analyze_config(config.model)[0]["trainable_parameters"]
     reported = summary["parameter_count"]
     require(
         type(reported) is int and reported == count, "Invalid model parameter count"

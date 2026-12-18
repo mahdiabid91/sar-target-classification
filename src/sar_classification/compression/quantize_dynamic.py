@@ -20,10 +20,15 @@ _SCHEMA_VERSION = 1
 
 # These architectures are frozen by the Strategy A compression protocol.
 _C2 = ModelConfig("TraditionalCNN", 1, (64, 128, 128), (12, 12, 12), (256, 128), 3)
+COMPACT_CANDIDATE = "C2-P25-W-DYN-LIN"
+COMPACT_CONFIG = ModelConfig(
+    "TraditionalCNN", 1, (48, 96, 96), (12, 12, 12), (256, 128), 3
+)
 _L0 = HybridModelConfig(
     "HybridCNNLSTM", 1, (64, 64, 128), (18, 18, 18), 128, 128, 3, 0.5
 )
 _CANDIDATES = {
+    COMPACT_CANDIDATE: (COMPACT_CONFIG, ("fc1", "fc2", "fc3")),
     "C2-DYN-LIN": (_C2, ("fc1", "fc2", "fc3")),
     "L0-DYN-LIN": (_L0, ("fc1", "fc2")),
     "L0-DYN-LSTM": (_L0, ("lstm",)),
@@ -119,7 +124,15 @@ class DynamicInt8Model(nn.Module):
             state = (images.new_zeros(shape), images.new_zeros(shape))
             logits, _ = self.model(images, state)
             return logits
-        return self.model(images)
+        logits = self.model(images)
+        if self.candidate == COMPACT_CANDIDATE and (
+            logits.shape != (len(images), 3)
+            or logits.device.type != "cpu"
+            or logits.dtype != torch.float32
+            or not torch.isfinite(logits).all().item()
+        ):
+            raise ValueError("Expected finite compact CPU FP32 logits")
+        return logits
 
 
 def _reference(config):
@@ -148,23 +161,28 @@ def _validate_architecture(model, reference, targets):
 
 
 def _validate_tensors(tensors, reference, targets):
-    expected = reference.state_dict()
+    _validate_tensor_shapes(
+        tensors, {k: v.shape for k, v in reference.state_dict().items()}, targets
+    )
+
+
+def _validate_tensor_shapes(tensors, expected, targets):
     if type(tensors) is not dict or tensors.keys() != expected.keys():
         raise ValueError("Tensor keys do not match the frozen architecture")
-    for name, ref in expected.items():
+    for name, shape in expected.items():
         tensor = tensors[name]
         layer, _, parameter = name.partition(".")
         quantized = layer in targets and parameter.startswith("weight")
         dtype = torch.qint8 if quantized else torch.float32
         if (
             type(tensor) is not torch.Tensor
-            or tensor.shape != ref.shape
+            or tensor.shape != shape
             or tensor.dtype != dtype
             or tensor.device.type != "cpu"
             or tensor.layout != torch.strided
         ):
             raise ValueError(
-                f"Incompatible tensor {name}: expected CPU {dtype} {tuple(ref.shape)}"
+                f"Incompatible tensor {name}: expected CPU {dtype} {tuple(shape)}"
             )
         if quantized:
             _validate_weight_qparams(tensor, name)
@@ -195,6 +213,10 @@ def quantize_dynamic_model(model: nn.Module, candidate: str) -> DynamicInt8Model
     """
     config, targets = _candidate_spec(candidate)
     _require_backend()
+    if candidate == COMPACT_CANDIDATE:
+        from .dynamic_numerics import require_dynamic_numerics
+
+        require_dynamic_numerics()
     reference = _reference(config)
     _validate_architecture(model, reference, ())
     _validate_tensors(dict(model.state_dict()), reference, ())
@@ -240,12 +262,18 @@ def _export_tensors(model, targets):
 def save_dynamic_artifact(path: Path | str, model: DynamicInt8Model) -> None:
     """Save a tensor-only state and versioned metadata to a new artifact path."""
     config, targets = _candidate_spec(model.candidate)
+    if model.candidate == COMPACT_CANDIDATE:
+        raise ValueError("Compact artifacts require schema 2 parent bindings")
     _require_backend()
     reference = _reference(config)
     _validate_architecture(model.model, reference, targets)
     tensors = _export_tensors(model.model, targets)
     _validate_tensors(tensors, reference, targets)
     payload = {**_metadata(model.candidate, config), "tensors": tensors}
+    _publish_tensor_archive(path, payload)
+
+
+def _publish_tensor_archive(path, payload):
     destination = Path(path)
     with TemporaryDirectory(dir=destination.parent) as temporary:
         staged = Path(temporary) / destination.name
@@ -279,6 +307,8 @@ def load_dynamic_artifact(
 ) -> DynamicInt8Model:
     """Validate the archive and repack its weights into a fresh CPU model."""
     config, targets = _candidate_spec(candidate)
+    if candidate == COMPACT_CANDIDATE:
+        raise ValueError("Compact artifacts require schema 2 parent bindings")
     _require_backend()
     try:
         payload = torch.load(path, map_location="cpu", weights_only=True)
