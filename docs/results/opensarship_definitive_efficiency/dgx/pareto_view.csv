@@ -1,0 +1,5 @@
+profile,boundary_and_batch,model,five_seed_mean_speed_metric,speed_metric,peak_allocated_mean_mib,artifact_bytes,nondominated
+single_image,G-DEV B=1,C2-FP32,1.724718,median_ms,126.611328125,14856530,false
+single_image,G-DEV B=1,C2-P25-W,1.1625608,median_ms,90.5537109375,8522770,true
+batch_throughput,G-DEV B=32,C2-FP32,1864.4730654111806,images_per_second,316.55615234375,14856530,true
+batch_throughput,G-DEV B=32,C2-P25-W,1967.3661349814279,images_per_second,922.03271484375,8522770,true

@@ -1,0 +1,7 @@
+architecture,profile,reference,candidate,selected,decision,reasons
+C2,single_image,C2-FP32,C2-P25-W,C2-P25-W,selected,single beneficial candidate
+C2,batch_throughput,C2-FP32,C2-P25-W,C2-FP32,selected,no eligible candidate is beneficial
+C2,storage,C2-FP32,C2-P25-W,C2-FP32,selected,no candidate qualifies
+L0,single_image,L0-FP32,(none registered on DGX),L0-FP32,selected,no eligible candidate is beneficial
+L0,batch_throughput,L0-FP32,(none registered on DGX),L0-FP32,selected,no eligible candidate is beneficial
+L0,storage,L0-FP32,(none registered on DGX),L0-FP32,selected,no candidate qualifies

@@ -1,0 +1,99 @@
+{
+  "description": "Machine-readable projections of the sealed DGX definitive efficiency aggregate. Every value was recomputed from raw timing and memory records and matched the aggregate exactly (rationals) or within 1e-12 (floating summaries). No raw evidence, checkpoint or dataset is included.",
+  "platform": "dgx",
+  "task": "9.2.5c",
+  "sources": {
+    "reviewed_revision": "264a333c922d0d4ae5f22d91c5f5a2a0054978b9",
+    "protocol_lf_sha256": "2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0",
+    "plan_canonical_sha256": "5074749a61e968f5007870fe63bef48d88426416e11b50a2bf61a0b422152653",
+    "aggregate_canonical_sha256": "9c4f076cc03114db593a48f0dfa24814e1c20938a6cffe4a8438fc7cda035637",
+    "aggregate_file_sha256": "2d2da2e22539b14fa005b4b826cbe1cf16dfd7456ce61c58222883b5398b287d",
+    "admission_canonical_sha256": "1c146fcdd9326f14e187429441c2da93af2ef27f0509d34a6a0d297c409717a2",
+    "definitive_backup": {
+      "directory": "20261218T212039Z",
+      "transfer_inventory_sha256": "8730f50aebf4947c48e5acc1d950c956fd4571e09b915b5103b4f1e4631b98ce"
+    },
+    "pilot_backup": {
+      "directory": "20261218T205431Z",
+      "transfer_inventory_sha256": "72698f3b7c2a55444899e99e6209b803eb40eacdff85403a2c6a8b1e1b7896dd"
+    }
+  },
+  "files": {
+    "admission_workers.csv": {
+      "bytes": 5583,
+      "sha256": "00519f744acf236a7983bee876728b4c169ca6b5ab680a05e1abce239db3d91f"
+    },
+    "cuda_self_checks.csv": {
+      "bytes": 702,
+      "sha256": "ba9221094cff3bb8e6b9e1ea4678c58ecc3fbc4a54c6cb18bc1df4877f84f6d2"
+    },
+    "execution_accounting.json": {
+      "bytes": 2551,
+      "sha256": "ea9c9c9fd7e4f7d165717b14d6d5ca2bfce71b2463007740ba5054a84a1099f1"
+    },
+    "footprint_and_complexity.csv": {
+      "bytes": 1691,
+      "sha256": "e2d9b2687d1b38825738f48db8463743aaebeb4447fa1667cdd7c68d43f83a06"
+    },
+    "guards_and_benefits.csv": {
+      "bytes": 1797,
+      "sha256": "a7402616dce7d3fda276f83bf0344337faa86af5a9277a6867c5666f31507137"
+    },
+    "matched_ratios_blocks.csv": {
+      "bytes": 16655,
+      "sha256": "6d4c7c3af5436c718a43d5b4bef35e2de258541d8aac49aeea286cbf2592bcc4"
+    },
+    "matched_ratios_seed_level.csv": {
+      "bytes": 10738,
+      "sha256": "385a6484478243d468b40a1c9a945920d44bb41a069d16ee44d6cd7774e41636"
+    },
+    "matched_ratios_summary.csv": {
+      "bytes": 4553,
+      "sha256": "11187cdf440eb7eaa0c7e56268e651d15a1b2f73f1fb7cc646d74a76dab2a12a"
+    },
+    "memory_ratios_seed_level.csv": {
+      "bytes": 1358,
+      "sha256": "53752da2f6109f201a93ecddbfe344e088b3806eae7e5548faf00480ebfb186e"
+    },
+    "memory_ratios_summary.csv": {
+      "bytes": 682,
+      "sha256": "651fe0cbdca82a1e6baee03b9a9a312d6c6197bbe8a5ec71281437a128e56e2f"
+    },
+    "memory_summary.csv": {
+      "bytes": 3701,
+      "sha256": "b47902f9fc302772d0d33e51ff66de9bf83871d4cd1af17f6ed71f897e03ac1d"
+    },
+    "memory_workers.csv": {
+      "bytes": 20823,
+      "sha256": "6b1b1362f932e167cc85ee2413ab8d1e9b98f011eef522211c201814f2fff0d3"
+    },
+    "pareto_view.csv": {
+      "bytes": 490,
+      "sha256": "61b1a532aa9c5d4b408248b8b6c3150b58546c90307c86f81d2430775e83cbad"
+    },
+    "selection_decisions.csv": {
+      "bytes": 596,
+      "sha256": "bc6dc560c50c4c5f149f6ccd3e6d4ed34345e9692bb9aad6458f2dbf1cc4bb54"
+    },
+    "selection_decisions.json": {
+      "bytes": 12038,
+      "sha256": "8ba696568a653635ecaf7560c7138769f5c215732585c8147d9f2f9a97c4de48"
+    },
+    "singleton_eligibility.json": {
+      "bytes": 3183,
+      "sha256": "cd34251776edeb7f912ab80edcf58e379a1c35473d82725f0e2115461a2c7950"
+    },
+    "timing_absolute.csv": {
+      "bytes": 6575,
+      "sha256": "fccf0c8055712d2cab3a4b7457ed2b379c4caf3f2a3951080c50a850ed69cb42"
+    },
+    "timing_repetitions.csv": {
+      "bytes": 26706,
+      "sha256": "c8f49090b7783742eca094ca74854a02cf2eee4f96e5792ad569b0faba397198"
+    },
+    "timing_seed_level.csv": {
+      "bytes": 15049,
+      "sha256": "e6b4fc2371cd324a5d880699e70b0e68b4ec63b52b64d7cf9f81354eaa0ffa53"
+    }
+  }
+}

@@ -193,13 +193,31 @@ checkpoint and 45.28% smaller than C2-FP32 at every seed. Mean macro-F1 was
 failed mean balanced accuracy against both references, plus mean macro-F1 and
 the per-seed Cargo true-positive safeguard against the compact parent. The
 study retains **C2-P25-W**. The standalone **C2-DYN-LIN** and **L0-DYN-LIN**
-selections are unchanged, and deployment selection remains open pending the
-definitive latency, throughput and memory study. The dynamic INT8 predictions
+selections are unchanged, and deployment selection was left to the
+definitive efficiency study below. The dynamic INT8 predictions
 depend on batch composition, so the singleton schedule is descriptive only.
 [Combined results](docs/opensarship_combined_compression_results.md) · [Offline verification](docs/opensarship_combined_compression_execution.md#completed-campaign)
 
 The bounded structured pruning investigation and its combined INT8 follow-up
 are complete.
+
+The definitive DGX efficiency campaign measured C2-FP32, C2-P25-W and L0-FP32 on
+an NVIDIA GB10 under deterministic FP32 for seeds 57–61. All 150 planned units
+completed with zero retries, and independent offline verification reconstructed
+the sealed aggregate. For single-image pure inference, C2-P25-W had a matched
+median-latency speedup of **1.4842×** (sample SD 0.0036 across seeds) at **0.7152×**
+the peak allocated memory of C2-FP32, so it is the DGX single-image selection.
+For batch size 32, the matched throughput ratio was only **1.0552×**, and peak
+allocated memory was **2.9127×** that of C2-FP32 at every seed (966,821,376
+against 331,933,184 bytes). The memory guard failed and C2-FP32 is the batch
+selection. The study did not isolate the cause of that memory increase. C2-FP32
+is also the storage selection, despite a **42.63% smaller** C2-P25-W checkpoint,
+because the frozen storage rule requires passing the guards in every runtime
+profile. L0-FP32 is selected in all three L0 profiles. Batch size 8 and the
+host-boundary timings are descriptive. The Windows efficiency implementation and
+execution remain pending under Tasks 9.2.5d and 9.2.5e, so no Windows or
+cross-platform conclusion exists yet.
+[DGX results](docs/opensarship_definitive_efficiency_dgx_results.md) · [Offline verification](docs/opensarship_definitive_efficiency_execution.md#completed-dgx-campaign) · [Machine-readable results](docs/results/opensarship_definitive_efficiency/dgx/manifest.json)
 
 ## Reproducibility
 

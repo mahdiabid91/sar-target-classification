@@ -1,10 +1,10 @@
 # OpenSARShip definitive efficiency execution (DGX)
 
-This runbook executes the DGX campaign of the frozen definitive efficiency protocol (Revision 3, LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`). It measures C2-FP32, C2-P25-W and L0-FP32 on NVIDIA GB10 (`cuda:0`) for seeds 57–61 in the registered image. The Windows campaign, Windows memory, the historical L0 import, the drift sentinel and the conditional L0 rerun are deferred to Task 9.2.5d. [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX launcher](../scripts/dgx_run.sh)
+This runbook executes the DGX campaign of the frozen definitive efficiency protocol (Revision 3, LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`). It measures C2-FP32, C2-P25-W and L0-FP32 on NVIDIA GB10 (`cuda:0`) for seeds 57–61 in the registered image. The DGX campaign is complete and verified offline. [Completed DGX campaign](#completed-dgx-campaign) · [DGX results](opensarship_definitive_efficiency_dgx_results.md). The Windows campaign, Windows memory, the historical L0 import, the drift sentinel and the conditional L0 rerun remain pending: their implementation is Task 9.2.5d and their execution is Task 9.2.5e. [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX launcher](../scripts/dgx_run.sh)
 
 ## Status and prerequisites
 
-Task 9.2.5b implemented the schema-4 DGX path and qualified it locally on Windows. The CUDA worker paths were exercised only with injected fakes and synthetic records, so no actual CUDA qualification exists yet. Complete these steps in order before any real measurement:
+Task 9.2.5b implemented the schema-4 DGX path and qualified it locally on Windows. Before the campaign, the CUDA worker paths had been exercised only with injected fakes and synthetic records. The DGX campaign has since completed under this runbook (see [Completed DGX campaign](#completed-dgx-campaign)). These steps were completed in order before any real measurement:
 
 1. An independent review of the implementation, ending in a clean reviewed commit.
 2. A DGX qualification run of `preflight` and the synthetic CUDA timer `self-check` in a disposable qualification root (see below).
@@ -394,3 +394,56 @@ Mock-based tests do not qualify the CUDA path. The DGX qualification run must co
 - `/etc/dgx-release` parses to DGX OS 7.3.1, and the driver and kernel match the registered evidence.
 - The synthetic CUDA self-check passes with the synchronized timer and the unsynchronized control separated.
 - The first real worker of each kind (admission, timing, memory) produces schema-valid records. This happens during the campaign under the charged retry rules, not during qualification.
+
+The completed campaign confirmed each gate. Preflight recorded the GPU name, UUID and driver and the queried wait flags. The D12 rule selected logical CPUs 15, 16, 17 and 19 from `cpu_capacity`. `/etc/dgx-release` parsed to DGX OS 7.3.1. All four campaign self-checks passed with the synchronized timer separated from the control. The first admission, timing and memory workers produced schema-valid records that `verify` accepted.
+
+## Completed DGX campaign
+
+The campaign ran on December 18, 2026 in root `dgx-001`, from the clean reviewed revision `264a333c922d0d4ae5f22d91c5f5a2a0054978b9` and the frozen protocol (LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`), in the order of this runbook:
+
+1. `plan`, `admit` and `pilot` (seed 57), then an independent authorization by a reviewer distinct from the operator.
+2. A verified pilot backup, then `continue` for seeds 58–61.
+3. `aggregate`, `verify` and a verified definitive backup.
+
+It used 4 of 12 invocations, completed all 150 units (15 admission workers, 45 timing blocks and 90 memory workers) and charged 54,300 model forward batches against a ceiling of 62,160. There were zero technical retries, blocking failures, hard admission failures or exhausted units. The sealed aggregate has state `complete`. The definitive selections are C2-P25-W for the C2 single-image profile, C2-FP32 for C2 batch throughput and C2 storage, and L0-FP32 in all three L0 profiles. [Results and interpretation](opensarship_definitive_efficiency_dgx_results.md) · [Machine-readable results](results/opensarship_definitive_efficiency/dgx/manifest.json)
+
+| Evidence | Value |
+| --- | --- |
+| Plan, canonical SHA-256 | `5074749a61e968f5007870fe63bef48d88426416e11b50a2bf61a0b422152653` |
+| Definitive aggregate, canonical SHA-256 | `9c4f076cc03114db593a48f0dfa24814e1c20938a6cffe4a8438fc7cda035637` |
+| Definitive aggregate, file SHA-256 | `2d2da2e22539b14fa005b4b826cbe1cf16dfd7456ce61c58222883b5398b287d` |
+| Definitive backup | `%USERPROFILE%/sar_experiment_backups/opensarship-efficiency/20261218T212039Z` (964 members) |
+| Definitive transfer inventory, SHA-256 | `8730f50aebf4947c48e5acc1d950c956fd4571e09b915b5103b4f1e4631b98ce` |
+| Pilot backup | `%USERPROFILE%/sar_experiment_backups/opensarship-efficiency/20261218T205431Z` (271 members) |
+| Pilot transfer inventory, SHA-256 | `72698f3b7c2a55444899e99e6209b803eb40eacdff85403a2c6a8b1e1b7896dd` |
+
+Operator-measured command wall times: `plan` 11.139 s, `admit` 85.530 s, `pilot` 298.935 s and `continue` 1,167.253 s, for a total of 1,562.857 s. The pilot backup took 2.901 s and the definitive backup 5.024 s. The total excludes the separately executed reviews, backups, transfer, aggregation and verification commands. These durations include each command's internal checks and are **not inference latency measurements**.
+
+The separate DGX qualification root had two successful synthetic self-checks after an SSH disconnection. Its 80 synthetic executions are outside the definitive campaign budget.
+
+### Offline verification of both backups
+
+Both backups were transferred to Windows and verified there with the explicit project interpreter and a fresh temporary extraction directory for each. The command reads the backup only and runs no model inference, conversion or fitting. It does not modify the backup.
+
+```powershell
+$py = (Resolve-Path .venv/Scripts/python.exe).Path
+$env:PYTHONPATH = 'src'
+$backups = Join-Path $env:USERPROFILE 'sar_experiment_backups/opensarship-efficiency'
+& $py -m sar_classification.compression.efficiency_campaign verify-backup --backup (Join-Path $backups '20261218T205431Z') --transfer-sha256 72698f3b7c2a55444899e99e6209b803eb40eacdff85403a2c6a8b1e1b7896dd --pilot
+& $py -m sar_classification.compression.efficiency_campaign verify-backup --backup (Join-Path $backups '20261218T212039Z') --transfer-sha256 8730f50aebf4947c48e5acc1d950c956fd4571e09b915b5103b4f1e4631b98ce
+```
+
+| Backup | Verification result |
+| --- | --- |
+| Pilot | Exit code 0. Plan `5074749a…`, state `incomplete` by design, 42 of 150 units verified (15 admission and 27 pilot), no stored aggregate, every selection `no_decision`. |
+| Definitive | Exit code 0. Plan `5074749a…`, state `complete`, 150 of 150 units verified, aggregate `9c4f076c…` verified and equal to the current aggregate (`current_aggregate_stored: true`), no blocking failure, hard admission failure or exhausted unit. |
+
+All 271 files of the pilot inventory are byte-identical in the definitive inventory, so the pilot evidence stayed immutable.
+
+### Independent reconstruction
+
+An independent reviewer reconstructed the definitive evidence with standard-library Python, without importing the project's aggregation or selection implementations. The reconstruction matched these totals: 964 archive members, 158 ledger entries, 150 completed units, 15 admission workers and 30 validation passes, 135 timing workers and 405 timing cells, 40,500 timed batches and 551,880 timed images, 8,100 timing warm-up batches, 90 memory workers with 1,800 warm-up and 1,800 observed batches, 54,300 model forward batches, 44,259 raw memory sampler readings, and four CUDA self-checks with 160 synthetic executions. All primary validation predictions, confusion matrices and recorded primary CE matched the registered records exactly, and primary and singleton predictions were identical for every model and seed. C2-P25-W passed all 11 original singleton gates. For the results documentation, every published value was recomputed again from the raw records and matched the sealed aggregate.
+
+### Remaining work
+
+The Windows efficiency implementation (Task 9.2.5d) and execution (Task 9.2.5e) are pending. No Windows result, drift-sentinel outcome, L0 import decision or cross-platform comparison exists. DGX measurements never substitute for Windows measurements. The combined publication of platform selections (Task 9.2.5f) follows the Windows campaign.

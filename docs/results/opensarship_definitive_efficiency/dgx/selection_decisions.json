@@ -1,0 +1,453 @@
+{
+  "platform": "dgx",
+  "thresholds_exact": {
+    "artifact_benefit": "9/10",
+    "direct_faster": "21/20",
+    "direct_larger": "10/9",
+    "direct_slower": "20/21",
+    "direct_smaller": "9/10",
+    "memory_benefit": "9/10",
+    "memory_guard": "11/10",
+    "speed_benefit": "11/10",
+    "speed_guard": "19/20"
+  },
+  "summary": {
+    "platform": "dgx",
+    "runtime_profile_winner": {
+      "C2": "profile-dependent",
+      "L0": "L0-FP32"
+    }
+  },
+  "selections": {
+    "C2": [
+      {
+        "candidates": {
+          "C2-P25-W": {
+            "beneficial": true,
+            "benefits": {
+              "memory": true,
+              "speed": true
+            },
+            "eligible": true,
+            "guards": {
+              "e2e": true,
+              "memory": true,
+              "speed": true,
+              "tail": true
+            },
+            "means": {
+              "e2e": "8179463379744410397353073206311/5946688459863718842562053240780",
+              "memory": "92727/129650",
+              "speed": "932770218693813611361320487691/628463160234499008858165856800",
+              "tail": "6125257237170528374317773089/4301569869024530948166584760"
+            },
+            "means_float": {
+              "e2e": 1.3754652585132836,
+              "memory": 0.715210181257231,
+              "speed": 1.4842082682233406,
+              "tail": 1.4239585601708606
+            },
+            "passes_guards": true,
+            "why": []
+          }
+        },
+        "decision": "selected",
+        "evidence": {
+          "e2e": [
+            "1387447/1013322",
+            "2085759/1513403",
+            "4159915/3032868",
+            "2079341/1517697",
+            "4210232/3032753"
+          ],
+          "memory": [
+            "92727/129650",
+            "92727/129650",
+            "92727/129650",
+            "92727/129650",
+            "92727/129650"
+          ],
+          "speed": [
+            "3437344/2317755",
+            "1153481/774470",
+            "3450711/2322464",
+            "3451830/2333039",
+            "575054/387693"
+          ],
+          "tail": [
+            "1915977/1339222",
+            "1931311/1367419",
+            "214981/150321",
+            "1980173/1407448",
+            "1834970/1274567"
+          ]
+        },
+        "profile": "single_image",
+        "reasons": [
+          "single beneficial candidate"
+        ],
+        "reference": "C2-FP32",
+        "selected": "C2-P25-W"
+      },
+      {
+        "candidates": {
+          "C2-P25-W": {
+            "beneficial": false,
+            "benefits": {
+              "memory": false,
+              "speed": false
+            },
+            "eligible": true,
+            "guards": {
+              "e2e": true,
+              "memory": false,
+              "speed": true,
+              "tail": true
+            },
+            "means": {
+              "e2e": "445682844520677213942584283841984503505462463/431752309191124308900985591224846135081820925",
+              "memory": "1888323/648307",
+              "speed": "29921939012156223533025338136407825484913327/28356609468586370840922111126424886116716250",
+              "tail": "2632868025826102709564647726777/2497378215489137895008382867600"
+            },
+            "means_float": {
+              "e2e": 1.0322651090289507,
+              "memory": 2.9126987677134446,
+              "speed": 1.0552015763839444,
+              "tail": 1.0542528198158514
+            },
+            "not_selected": "failed guards ['memory']",
+            "passes_guards": false,
+            "why": []
+          }
+        },
+        "decision": "selected",
+        "evidence": {
+          "e2e": [
+            "1268851185/1231729334",
+            "850125887/819187715",
+            "635148799/614180299",
+            "2547097095/2477198254",
+            "231982143/224993149"
+          ],
+          "memory": [
+            "1888323/648307",
+            "1888323/648307",
+            "1888323/648307",
+            "1888323/648307",
+            "1888323/648307"
+          ],
+          "speed": [
+            "853561234/812615435",
+            "1705607751/1620223390",
+            "860225507/815632625",
+            "1726499991/1626868631",
+            "85781807/81155371"
+          ],
+          "tail": [
+            "4321149/4123960",
+            "8665867/8250888",
+            "2490433/2357776",
+            "5855753/5526311",
+            "762307/721010"
+          ]
+        },
+        "profile": "batch_throughput",
+        "reasons": [
+          "no eligible candidate is beneficial"
+        ],
+        "reference": "C2-FP32",
+        "selected": "C2-FP32"
+      },
+      {
+        "candidates": {
+          "C2-P25-W": {
+            "artifact_ratio": "852277/1485653",
+            "eligible_in_every_runtime_profile": true,
+            "passes_guards_in_every_runtime_profile": false,
+            "qualifies": false,
+            "size_benefit": true
+          }
+        },
+        "decision": "selected",
+        "profile": "storage",
+        "reasons": [
+          "no candidate qualifies"
+        ],
+        "reference": "C2-FP32",
+        "selected": "C2-FP32"
+      }
+    ],
+    "L0": [
+      {
+        "candidates": {},
+        "decision": "selected",
+        "note": "L0-FP32 is the only registered DGX L0 variant: it is selected only when its admission and required reference measurements are complete; its DGX measurements are descriptive",
+        "profile": "single_image",
+        "reasons": [
+          "no eligible candidate is beneficial"
+        ],
+        "reference": "L0-FP32",
+        "selected": "L0-FP32"
+      },
+      {
+        "candidates": {},
+        "decision": "selected",
+        "note": "L0-FP32 is the only registered DGX L0 variant: it is selected only when its admission and required reference measurements are complete; its DGX measurements are descriptive",
+        "profile": "batch_throughput",
+        "reasons": [
+          "no eligible candidate is beneficial"
+        ],
+        "reference": "L0-FP32",
+        "selected": "L0-FP32"
+      },
+      {
+        "candidates": {},
+        "decision": "selected",
+        "note": "L0-FP32 is the only registered DGX L0 variant: it is selected only when its admission and required reference measurements are complete; its DGX measurements are descriptive",
+        "profile": "storage",
+        "reasons": [
+          "no candidate qualifies"
+        ],
+        "reference": "L0-FP32",
+        "selected": "L0-FP32"
+      }
+    ]
+  },
+  "seed_level_evidence": {
+    "single_image": {
+      "speed": [
+        {
+          "seed": 57,
+          "exact": "3437344/2317755",
+          "value": 1.4830488986109402
+        },
+        {
+          "seed": 58,
+          "exact": "1153481/774470",
+          "value": 1.4893811251565587
+        },
+        {
+          "seed": 59,
+          "exact": "3450711/2322464",
+          "value": 1.485797411714455
+        },
+        {
+          "seed": 60,
+          "exact": "3451830/2333039",
+          "value": 1.479542347984753
+        },
+        {
+          "seed": 61,
+          "exact": "575054/387693",
+          "value": 1.4832715576499962
+        }
+      ],
+      "tail": [
+        {
+          "seed": 57,
+          "exact": "1915977/1339222",
+          "value": 1.4306642214658958
+        },
+        {
+          "seed": 58,
+          "exact": "1931311/1367419",
+          "value": 1.4123768939878705
+        },
+        {
+          "seed": 59,
+          "exact": "214981/150321",
+          "value": 1.4301461538973264
+        },
+        {
+          "seed": 60,
+          "exact": "1980173/1407448",
+          "value": 1.406924447652773
+        },
+        {
+          "seed": 61,
+          "exact": "1834970/1274567",
+          "value": 1.439681083850437
+        }
+      ],
+      "e2e": [
+        {
+          "seed": 57,
+          "exact": "1387447/1013322",
+          "value": 1.3692064319140411
+        },
+        {
+          "seed": 58,
+          "exact": "2085759/1513403",
+          "value": 1.3781914004399356
+        },
+        {
+          "seed": 59,
+          "exact": "4159915/3032868",
+          "value": 1.3716109636159568
+        },
+        {
+          "seed": 60,
+          "exact": "2079341/1517697",
+          "value": 1.3700633262106996
+        },
+        {
+          "seed": 61,
+          "exact": "4210232/3032753",
+          "value": 1.3882541703857847
+        }
+      ],
+      "memory": [
+        {
+          "seed": 57,
+          "exact": "92727/129650",
+          "value": 0.715210181257231
+        },
+        {
+          "seed": 58,
+          "exact": "92727/129650",
+          "value": 0.715210181257231
+        },
+        {
+          "seed": 59,
+          "exact": "92727/129650",
+          "value": 0.715210181257231
+        },
+        {
+          "seed": 60,
+          "exact": "92727/129650",
+          "value": 0.715210181257231
+        },
+        {
+          "seed": 61,
+          "exact": "92727/129650",
+          "value": 0.715210181257231
+        }
+      ]
+    },
+    "batch_throughput": {
+      "speed": [
+        {
+          "seed": 57,
+          "exact": "853561234/812615435",
+          "value": 1.0503876707682767
+        },
+        {
+          "seed": 58,
+          "exact": "1705607751/1620223390",
+          "value": 1.0526991287294032
+        },
+        {
+          "seed": 59,
+          "exact": "860225507/815632625",
+          "value": 1.0546727541704208
+        },
+        {
+          "seed": 60,
+          "exact": "1726499991/1626868631",
+          "value": 1.0612411832778157
+        },
+        {
+          "seed": 61,
+          "exact": "85781807/81155371",
+          "value": 1.0570071449738059
+        }
+      ],
+      "tail": [
+        {
+          "seed": 57,
+          "exact": "4321149/4123960",
+          "value": 1.0478154492284115
+        },
+        {
+          "seed": 58,
+          "exact": "8665867/8250888",
+          "value": 1.0502950712699046
+        },
+        {
+          "seed": 59,
+          "exact": "2490433/2357776",
+          "value": 1.0562636145248743
+        },
+        {
+          "seed": 60,
+          "exact": "5855753/5526311",
+          "value": 1.0596133659506315
+        },
+        {
+          "seed": 61,
+          "exact": "762307/721010",
+          "value": 1.0572765981054355
+        }
+      ],
+      "e2e": [
+        {
+          "seed": 57,
+          "exact": "1268851185/1231729334",
+          "value": 1.0301379937745316
+        },
+        {
+          "seed": 58,
+          "exact": "850125887/819187715",
+          "value": 1.0377668896072252
+        },
+        {
+          "seed": 59,
+          "exact": "635148799/614180299",
+          "value": 1.0341406261876855
+        },
+        {
+          "seed": 60,
+          "exact": "2547097095/2477198254",
+          "value": 1.0282168941816152
+        },
+        {
+          "seed": 61,
+          "exact": "231982143/224993149",
+          "value": 1.0310631413936964
+        }
+      ],
+      "memory": [
+        {
+          "seed": 57,
+          "exact": "1888323/648307",
+          "value": 2.9126987677134446
+        },
+        {
+          "seed": 58,
+          "exact": "1888323/648307",
+          "value": 2.9126987677134446
+        },
+        {
+          "seed": 59,
+          "exact": "1888323/648307",
+          "value": 2.9126987677134446
+        },
+        {
+          "seed": 60,
+          "exact": "1888323/648307",
+          "value": 2.9126987677134446
+        },
+        {
+          "seed": 61,
+          "exact": "1888323/648307",
+          "value": 2.9126987677134446
+        }
+      ]
+    }
+  },
+  "decision_inputs": {
+    "single_image": {
+      "speed": "G-DEV B=1 matched median-latency speedup",
+      "tail": "G-DEV B=1 matched p95 speedup",
+      "e2e": "G-E2E B=1 matched median-latency speedup",
+      "memory": "G-DEV B=1 peak allocated ratio"
+    },
+    "batch_throughput": {
+      "speed": "G-DEV B=32 matched throughput ratio",
+      "tail": "G-DEV B=32 matched p95 speedup",
+      "e2e": "G-E2E B=32 matched throughput ratio",
+      "memory": "G-DEV B=32 peak allocated ratio"
+    }
+  }
+}
