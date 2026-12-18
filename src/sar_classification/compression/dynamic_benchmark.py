@@ -272,6 +272,194 @@ def _rss_bytes():
     return None
 
 
+_LINUX_STATUS = Path("/proc/self/status")
+_LINUX_CLEAR_REFS = Path("/proc/self/clear_refs")
+
+
+def linux_status_memory(status=_LINUX_STATUS):
+    """Point VmRSS and lifetime VmHWM of this process, in bytes."""
+    values = {}
+    for row in status.read_text(encoding="ascii").splitlines():
+        key, _, rest = row.partition(":")
+        if key in ("VmRSS", "VmHWM"):
+            amount, unit = rest.split()
+            if unit != "kB":
+                raise ValueError(f"Unexpected {key} unit {unit}")
+            values[key] = int(amount) * 1024
+    return {"rss_bytes": values.get("VmRSS"), "hwm_bytes": values.get("VmHWM")}
+
+
+def reset_linux_hwm(clear_refs=_LINUX_CLEAR_REFS, status=_LINUX_STATUS):
+    """Reset VmHWM by writing 5 to clear_refs; report whether the reset took effect."""
+    before = linux_status_memory(status)["hwm_bytes"]
+    try:
+        clear_refs.write_text("5", encoding="ascii")
+    except OSError:
+        return False
+    after = linux_status_memory(status)
+    return (
+        before is not None
+        and after["hwm_bytes"] is not None
+        and after["hwm_bytes"] <= before
+    )
+
+
+@cache
+def _windows_memory_counters_ex():
+    from ctypes.wintypes import DWORD
+
+    class ProcessMemoryCountersEx(ctypes.Structure):
+        _fields_ = [
+            ("cb", DWORD),
+            ("PageFaultCount", DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+            ("PrivateUsage", ctypes.c_size_t),
+        ]
+
+    counters = ProcessMemoryCountersEx()
+    counters.cb = ctypes.sizeof(counters)
+    return counters
+
+
+def windows_memory_counters():
+    """PROCESS_MEMORY_COUNTERS_EX point values and lifetime high-water marks."""
+    counters = _windows_memory_counters_ex()
+    handle = ctypes.windll.kernel32.GetCurrentProcess()
+    if not ctypes.windll.psapi.GetProcessMemoryInfo(
+        ctypes.c_void_p(handle), ctypes.byref(counters), counters.cb
+    ):
+        raise OSError("Unable to read PROCESS_MEMORY_COUNTERS_EX")
+    return {
+        "working_set_bytes": counters.WorkingSetSize,
+        "private_bytes": counters.PrivateUsage,
+        "peak_working_set_bytes": counters.PeakWorkingSetSize,
+        "peak_pagefile_bytes": counters.PeakPagefileUsage,
+    }
+
+
+def evaluate_self_check(record, *, margin_ns=50_000, minimum_event_ns=1_000_000):
+    """Apply the frozen CUDA timer self-check requirements to stored samples."""
+    sync_wall = record["synchronized"]["wall_ns"]
+    sync_event = record["synchronized"]["event_ms"]
+    control_wall = record["unsynchronized_control"]["wall_ns"]
+    control_event = record["unsynchronized_control"]["event_ms"]
+    config = record["configuration"]
+    checks = {
+        "synchronized_wall_covers_event": all(
+            wall >= event * 1e6 - margin_ns
+            for wall, event in zip(sync_wall, sync_event, strict=True)
+        ),
+        "control_detects_missing_synchronization": median(control_wall)
+        < median(control_event) * 1e6 / 2,
+        "median_event_at_least_1ms": median(sync_event) * 1e6 >= minimum_event_ns
+        and median(control_event) * 1e6 >= minimum_event_ns,
+        "fp32_without_tf32": config["dtype"] == "torch.float32"
+        and config["matmul_allow_tf32"] is False
+        and config["cudnn_allow_tf32"] is False
+        and config["float32_matmul_precision"] == "highest"
+        and config["result_dtype"] == "torch.float32",
+        "registered_determinism": config["deterministic_algorithms"] is True
+        and config["cudnn_deterministic"] is True
+        and config["cudnn_benchmark"] is False
+        and config["cublas_workspace_config"] == ":4096:8",
+        "finite_result": record["finite_result"] is True,
+    }
+    return {"passed": all(checks.values()), "checks": checks}
+
+
+def tf32_flags(torch):
+    """Effective (matmul, cuDNN) TF32 permission under either PyTorch flag API.
+
+    The registered DGX image (PyTorch 2.6) has only the legacy booleans. Newer
+    releases refuse the legacy cuDNN read once conv and RNN precisions differ, so
+    the effective per-operator precision is resolved instead; cuDNN counts as
+    TF32-enabled if either operator family resolves to ``tf32``.
+    """
+    backends = torch.backends
+    try:
+        return bool(backends.cuda.matmul.allow_tf32), bool(backends.cudnn.allow_tf32)
+    except RuntimeError:
+        pass
+
+    def effective(*levels):
+        for level in levels:
+            value = getattr(level, "fp32_precision", "none")
+            if value != "none":
+                return value
+        return "none"
+
+    matmul = effective(backends.cuda.matmul, backends) == "tf32"
+    cudnn = any(
+        effective(family, backends.cudnn, backends) == "tf32"
+        for family in (backends.cudnn.conv, backends.cudnn.rnn)
+    )
+    return matmul, cudnn
+
+
+def cuda_self_check(torch, device, synchronize, plan):
+    """Synthetic chained FP32 products timed by the worker timer, events in check only."""
+    size, products = plan["matrix_size"], plan["chained_products"]
+    warmup, measured = plan["warmup_executions"], plan["measured_executions_per_mode"]
+    generator = torch.Generator().manual_seed(9_254)
+    left = torch.randn(size, size, generator=generator).to(device)
+    right = (torch.randn(size, size, generator=generator) / math.sqrt(size)).to(device)
+    state = {}
+
+    def chain():
+        value = left
+        for _ in range(products):
+            value = value @ right
+        state["result"] = value
+
+    events = [
+        (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+        for _ in range(2 * measured)
+    ]
+
+    def bracketed(index):
+        start, end = events[index]
+        start.record()
+        chain()
+        end.record()
+
+    with torch.inference_mode():
+        for _ in range(warmup):
+            chain()
+            synchronize()
+        synchronized = synchronized_durations(bracketed, range(measured), synchronize)
+        synchronize()
+        control = synchronized_durations(
+            bracketed, range(measured, 2 * measured), lambda: None
+        )
+        synchronize()
+        finite = bool(torch.isfinite(state["result"]).all().item())
+    timings = [start.elapsed_time(end) for start, end in events]
+    record = {
+        "executions": warmup + 2 * measured,
+        "synchronized": {"wall_ns": synchronized, "event_ms": timings[:measured]},
+        "unsynchronized_control": {"wall_ns": control, "event_ms": timings[measured:]},
+        "finite_result": finite,
+        "configuration": {
+            "dtype": str(torch.get_default_dtype()),
+            "result_dtype": str(state["result"].dtype),
+            **dict(zip(("matmul_allow_tf32", "cudnn_allow_tf32"), tf32_flags(torch))),
+            "float32_matmul_precision": torch.get_float32_matmul_precision(),
+            "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+            "cudnn_deterministic": torch.backends.cudnn.deterministic,
+            "cudnn_benchmark": torch.backends.cudnn.benchmark,
+            "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        },
+    }
+    return {**record, **evaluate_self_check(record)}
+
+
 def latency_summary(durations_ns, batch_size=None, *, processed_images=None):
     elapsed = sum(durations_ns)
     if processed_images is None:
@@ -386,21 +574,60 @@ def _measure(torch, forward, images, size):
     return _measure_batches(torch, forward, workload, [size] * len(workload))
 
 
-def _measure_batches(torch, forward, workload, image_counts, *, record_counts=False):
-    """Run the same timer on prepared tensors or a callable starting from paths."""
+def synchronized_durations(forward, batches, synchronize, after=None):
+    """Host wall-clock timer with explicit synchronization at both timer edges.
+
+    The timer starts after ``synchronize`` returns and stops after the
+    ``synchronize`` that follows the forward. No CUDA event is recorded here. The
+    synthetic self-check passes a no-op callback as its unsynchronized control.
+    """
+    clock = time.perf_counter_ns
+    durations = []
+    for batch in batches:
+        synchronize()
+        start = clock()
+        forward(batch)
+        synchronize()
+        durations.append(clock() - start)
+        if after is not None:
+            after()
+    return durations
+
+
+def _measure_batches(
+    torch, forward, workload, image_counts, *, record_counts=False, synchronize=None
+):
+    """Run the same timer on prepared tensors or a callable starting from paths.
+
+    Without ``synchronize`` (every CPU worker) the timed loop is unchanged. With it
+    (CUDA workers) warm-up batches synchronize after each forward and the timed
+    batches use ``synchronized_durations``.
+    """
     durations = []
     rss_baseline = _rss_bytes()
     rss = [rss_baseline]
     clock = time.perf_counter_ns
     with torch.inference_mode():
-        for batch in workload[:_WARMUP]:
-            forward(batch)
-            rss.append(_rss_bytes())
-        for batch in workload[_WARMUP:]:
-            start = clock()
-            forward(batch)
-            durations.append(clock() - start)
-            rss.append(_rss_bytes())
+        if synchronize is None:
+            for batch in workload[:_WARMUP]:
+                forward(batch)
+                rss.append(_rss_bytes())
+            for batch in workload[_WARMUP:]:
+                start = clock()
+                forward(batch)
+                durations.append(clock() - start)
+                rss.append(_rss_bytes())
+        else:
+            for batch in workload[:_WARMUP]:
+                forward(batch)
+                synchronize()
+                rss.append(_rss_bytes())
+            durations = synchronized_durations(
+                forward,
+                workload[_WARMUP:],
+                synchronize,
+                after=lambda: rss.append(_rss_bytes()),
+            )
     processed = sum(image_counts[_WARMUP:])
     record = {
         **latency_summary(durations, processed_images=processed),

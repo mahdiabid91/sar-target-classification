@@ -153,3 +153,45 @@ def test_launcher_usage_errors(launcher, args):
     run, _, _ = launcher
     result = run(*args)
     assert result.returncode == 2 and "Usage:" in result.stderr
+
+
+def test_class_aware_archive_mount_is_read_only_and_independent(launcher, tmp_path):
+    run, output, _ = launcher
+    archive = tmp_path / "class aware archives"
+    archive.mkdir()
+    result = run("gpu", "python", SAR_DGX_CLASS_AWARE_ARCHIVE=archive.as_posix())
+    assert result.returncode == 19, result.stderr
+    assert "class aware archives,dst=/class-aware-archive,readonly" in result.stdout
+    # Unlike the original pruning mount, no output directory name is required.
+    assert "/original-pruning" not in result.stdout
+    result = run("gpu", "python", SAR_DGX_CLASS_AWARE_ARCHIVE=output.as_posix())
+    assert result.returncode == 1 and "class-aware archive" in result.stderr
+
+
+def test_host_release_and_backup_mounts(launcher, tmp_path):
+    run, output, _ = launcher
+    release = tmp_path / "dgx-release"
+    release.write_text('DGX_OTA_VERSION="7.3.1"\n')
+    backups = tmp_path / "efficiency backups"
+    result = run(
+        "gpu",
+        "python",
+        SAR_DGX_HOST_RELEASE_FILE=release.as_posix(),
+        SAR_DGX_BACKUPS=backups.as_posix(),
+    )
+    assert result.returncode == 19, result.stderr
+    assert "dgx-release,dst=/host-release/dgx-release,readonly" in result.stdout
+    assert "efficiency backups,dst=/backups" in result.stdout
+    assert "efficiency backups,dst=/backups,readonly" not in result.stdout
+    assert backups.is_dir()
+    missing = run("gpu", "python", SAR_DGX_HOST_RELEASE_FILE="absent-release")
+    assert missing.returncode == 1 and "release file is missing" in missing.stderr
+    inside = run("gpu", "python", SAR_DGX_BACKUPS=f"{output.name}/backups")
+    assert inside.returncode == 1 and "Backup mount overlaps" in inside.stderr
+
+
+def test_launcher_without_new_variables_is_unchanged(launcher):
+    run, _, _ = launcher
+    result = run("gpu", "python")
+    for target in ("/class-aware-archive", "/host-release", "/backups"):
+        assert target not in result.stdout
