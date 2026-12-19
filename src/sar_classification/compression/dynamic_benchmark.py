@@ -595,13 +595,25 @@ def synchronized_durations(forward, batches, synchronize, after=None):
 
 
 def _measure_batches(
-    torch, forward, workload, image_counts, *, record_counts=False, synchronize=None
+    torch,
+    forward,
+    workload,
+    image_counts,
+    *,
+    record_counts=False,
+    synchronize=None,
+    final_output=None,
 ):
     """Run the same timer on prepared tensors or a callable starting from paths.
 
     Without ``synchronize`` (every CPU worker) the timed loop is unchanged. With it
     (CUDA workers) warm-up batches synchronize after each forward and the timed
     batches use ``synchronized_durations``.
+
+    ``final_output`` (CPU only, opt-in; default None leaves the loop unchanged) is
+    a list that receives the output of the last timed forward, appended after its
+    duration is read. Earlier outputs are discarded as in the default loop, so no
+    output is retained across forwards and no forward is added.
     """
     durations = []
     rss_baseline = _rss_bytes()
@@ -612,10 +624,24 @@ def _measure_batches(
             for batch in workload[:_WARMUP]:
                 forward(batch)
                 rss.append(_rss_bytes())
-            for batch in workload[_WARMUP:]:
+            if final_output is None:
+                for batch in workload[_WARMUP:]:
+                    start = clock()
+                    forward(batch)
+                    durations.append(clock() - start)
+                    rss.append(_rss_bytes())
+            else:
+                timed = workload[_WARMUP:]
+                for batch in timed[:-1]:
+                    start = clock()
+                    forward(batch)
+                    durations.append(clock() - start)
+                    rss.append(_rss_bytes())
                 start = clock()
-                forward(batch)
+                output = forward(timed[-1])
                 durations.append(clock() - start)
+                final_output.append(output)
+                del output
                 rss.append(_rss_bytes())
         else:
             for batch in workload[:_WARMUP]:

@@ -1,6 +1,6 @@
 # OpenSARShip definitive efficiency execution (DGX)
 
-This runbook executes the DGX campaign of the frozen definitive efficiency protocol (Revision 3, LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`). It measures C2-FP32, C2-P25-W and L0-FP32 on NVIDIA GB10 (`cuda:0`) for seeds 57–61 in the registered image. The DGX campaign is complete and verified offline. [Completed DGX campaign](#completed-dgx-campaign) · [DGX results](opensarship_definitive_efficiency_dgx_results.md). The Windows campaign, Windows memory, the historical L0 import, the drift sentinel and the conditional L0 rerun remain pending: their implementation is Task 9.2.5d and their execution is Task 9.2.5e. [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX launcher](../scripts/dgx_run.sh)
+This runbook executes the DGX campaign of the frozen definitive efficiency protocol (Revision 3, LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`). It measures C2-FP32, C2-P25-W and L0-FP32 on NVIDIA GB10 (`cuda:0`) for seeds 57–61 in the registered image. The DGX campaign is complete and verified offline. [Completed DGX campaign](#completed-dgx-campaign) · [DGX results](opensarship_definitive_efficiency_dgx_results.md). The Windows campaign, Windows memory, the historical L0 import, the drift sentinel and the conditional L0 rerun remain pending: their implementation is Task 9.2.5d and their execution is Task 9.2.5e. [Windows runbook](opensarship_definitive_efficiency_windows_execution.md) [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX launcher](../scripts/dgx_run.sh)
 
 ## Status and prerequisites
 
@@ -446,4 +446,4 @@ An independent reviewer reconstructed the definitive evidence with standard-libr
 
 ### Remaining work
 
-The Windows efficiency implementation (Task 9.2.5d) and execution (Task 9.2.5e) are pending. No Windows result, drift-sentinel outcome, L0 import decision or cross-platform comparison exists. DGX measurements never substitute for Windows measurements. The combined publication of platform selections (Task 9.2.5f) follows the Windows campaign.
+The Windows efficiency implementation (Task 9.2.5d) has been qualified locally with synthetic records only and awaits independent review. Its execution (Task 9.2.5e) follows the [Windows runbook](opensarship_definitive_efficiency_windows_execution.md). No Windows result, drift-sentinel outcome, L0 import decision or cross-platform comparison exists. DGX measurements never substitute for Windows measurements. The combined publication of platform selections (Task 9.2.5f) follows the Windows campaign.

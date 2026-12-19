@@ -19,13 +19,15 @@ from pathlib import Path, PurePosixPath
 from .._campaign_artifacts import fingerprint, record_sha256
 from ..training.corrected_artifacts import require
 from . import efficiency_matrix as matrix
+from . import efficiency_windows_matrix as windows
 from .class_aware_history import expand_backup, inventory, safe_name
 from .combined_ledger import identity, publish, read
 
-KINDS = ("invocation", "self-check", "admission", "timing", "memory")
+KINDS = ("invocation", "self-check", "probe", "admission", "timing", "memory")
 UNIT_KINDS = ("admission", "timing", "memory")
 TECHNICAL = ("technical", "interrupted")
-BLOCKING = ("runtime_contract", "self_check", "source_identity")
+# ``oracle`` is the Windows production dynamic numerical oracle; DGX never uses it.
+BLOCKING = ("runtime_contract", "self_check", "source_identity", "oracle")
 FAILURE_CATEGORIES = TECHNICAL + BLOCKING
 EXECUTION_COMMANDS = ("self-check", "plan", "admit", "pilot", "continue")
 PREPLAN_COMMANDS = ("self-check", "plan")
@@ -56,6 +58,8 @@ def attempt_dir(root, charge):
     path = PurePosixPath("invocations", f"{charge['invocation']:03d}")
     if charge["kind"] == "self-check":
         path = path / "self-check"
+    elif charge["kind"] == "probe":
+        path = path.joinpath("probes", *charge["probe"].split("/"))
     else:
         path = path / charge["unit"] / f"attempt-{charge['attempt']}"
     return root.joinpath(*path.parts)
@@ -129,11 +133,123 @@ def _totals(charges, units):
     return totals
 
 
+def platform_of(charges):
+    """``windows`` when the charges carry the Windows platform field, else ``dgx``.
+
+    DGX charges carry no platform field, so the DGX ledger is unchanged. A
+    ledger mixing the two is invalid.
+    """
+    platforms = {c.get("platform", matrix.DGX_PLATFORM) for c in charges}
+    require(len(platforms) <= 1, "Ledger mixes platform campaigns")
+    return next(iter(platforms), matrix.DGX_PLATFORM)
+
+
 def totals(charges):
+    if platform_of(charges) == windows.PLATFORM:
+        return windows_totals(charges)
     return _totals(charges, matrix.dgx_units())
 
 
+PER_ITEM_CEILINGS = (
+    "timing_block_retries_per_block",
+    "l0_pair_retries_per_pair",
+    "memory_worker_retries_per_cell",
+    "admission_launches_per_model_seed",
+    "invocation_probes_per_invocation",
+)
+
+
+def windows_totals(charges):
+    """Windows usage against the frozen ceilings (protocol: matrix and budget)."""
+    units = windows.units()
+    ceilings = windows.EXPECTED_WINDOWS_BUDGET["ceilings"]
+    totals = {k: 0 for k in ceilings if k not in PER_ITEM_CEILINGS}
+    for c in charges:
+        kind = c["kind"]
+        if kind == "invocation":
+            totals["execution_invocations"] += 1
+        elif kind == "probe":
+            totals["probes"] += 1
+            name = "memory_group_probes" if c["group"] else "invocation_probes"
+            totals[name] += 1
+        elif kind in UNIT_KINDS:
+            unit = units[c["unit"]]
+            if kind == "admission":
+                totals["admission_launches"] += 1
+            elif c["attempt"] > 1:
+                if kind == "memory":
+                    totals["memory_worker_retries"] += 1
+                elif unit["family"] == "L0":
+                    totals["l0_pair_retries"] += 1
+                else:
+                    totals["timing_block_retries"] += 1
+            totals["in_worker_oracle_checks"] += windows.unit_oracle_checks(unit)
+            for key, value in windows.unit_forward_batches(unit).items():
+                totals[key] += value
+        else:
+            raise ValueError(f"Charge kind {kind} is not part of the Windows campaign")
+    totals["model_forward_batches"] = sum(
+        totals[k]
+        for k in (
+            "timed_batches",
+            "timing_warmup_batches",
+            "memory_warmup_batches",
+            "memory_observed_batches",
+            "admission_forward_batches",
+        )
+    )
+    totals["l0_model_forward_batches"] = (
+        totals["l0_timed_batches"] + totals["l0_timing_warmup_batches"]
+    )
+    return totals
+
+
+def check_windows_caps(charges):
+    used = windows_totals(charges)
+    ceilings = windows.EXPECTED_WINDOWS_BUDGET["ceilings"]
+    over = {k: (v, ceilings[k]) for k, v in used.items() if v > ceilings[k]}
+    if over:
+        raise CapExceeded(f"Frozen ceiling exceeded: {over}")
+    per_unit, per_model_seed, probes, groups = {}, {}, {}, {}
+    units = windows.units()
+    for c in charges:
+        if c["kind"] in UNIT_KINDS:
+            per_unit[c["unit"]] = per_unit.get(c["unit"], 0) + 1
+            if c["kind"] == "admission":
+                unit = units[c["unit"]]
+                key = (unit["model"], unit["seed"])
+                per_model_seed[key] = per_model_seed.get(key, 0) + 1
+        elif c["kind"] == "probe":
+            if c["group"]:
+                key = (c["invocation"], c["group"])
+                groups[key] = groups.get(key, 0) + 1
+            else:
+                probes.setdefault(c["invocation"], []).append(c["threads"])
+    if any(n > 2 for n in per_unit.values()):
+        raise CapExceeded("A unit exceeded its single technical retry")
+    if any(
+        n > ceilings["admission_launches_per_model_seed"]
+        for n in per_model_seed.values()
+    ):
+        raise CapExceeded(
+            "A model-seed exceeded its single technical admission retry, shared "
+            "across its thread workers"
+        )
+    if any(
+        len(t) > ceilings["invocation_probes_per_invocation"] or len(set(t)) != len(t)
+        for t in probes.values()
+    ):
+        raise CapExceeded(
+            "More than one oracle probe per thread count in an invocation"
+        )
+    if any(n > 1 for n in groups.values()):
+        raise CapExceeded("More than one memory-group probe per group in an invocation")
+    return used
+
+
 def check_caps(charges):
+    if platform_of(charges) == windows.PLATFORM:
+        return check_windows_caps(charges)
     used = totals(charges)
     ceilings = matrix.EXPECTED_DGX_BUDGET["ceilings"]
     over = {k: (v, ceilings[k]) for k, v in used.items() if v > ceilings[k]}
@@ -162,7 +278,15 @@ def _publish_charge(root, body):
     return body
 
 
-def charge_invocation(root, command, operator, plan):
+def _platform(body, platform):
+    """Windows charges carry their platform; DGX charges stay byte-identical."""
+    if platform is not None:
+        require(platform == windows.PLATFORM, f"Unknown platform {platform}")
+        body["platform"] = platform
+    return body
+
+
+def charge_invocation(root, command, operator, plan, platform=None):
     require(command in EXECUTION_COMMANDS, f"{command} is not execution-capable")
     require(
         isinstance(operator, str) and operator.strip(), "Operator identity required"
@@ -171,15 +295,39 @@ def charge_invocation(root, command, operator, plan):
     count = sum(c["kind"] == "invocation" for c in charges)
     body = _publish_charge(
         root,
-        {
-            "kind": "invocation",
-            "invocation": count + 1,
-            "command": command,
-            "operator": operator,
-            "plan": plan,
-            "utc": utc_now(),
-        },
+        _platform(
+            {
+                "kind": "invocation",
+                "invocation": count + 1,
+                "command": command,
+                "operator": operator,
+                "plan": plan,
+                "utc": utc_now(),
+            },
+            platform,
+        ),
     )
+    return body
+
+
+def charge_probe(root, invocation, plan, probe, threads, group=None):
+    """Charge one disposable Windows oracle probe before it is launched."""
+    body = _publish_charge(
+        root,
+        _platform(
+            {
+                "kind": "probe",
+                "probe": probe,
+                "threads": threads,
+                "group": group,
+                "invocation": invocation["invocation"],
+                "plan": plan,
+                "utc": utc_now(),
+            },
+            windows.PLATFORM,
+        ),
+    )
+    attempt_dir(root, body).mkdir(parents=True)
     return body
 
 
@@ -197,7 +345,7 @@ def charge_self_check(root, invocation, plan):
     return body
 
 
-def charge_unit(root, invocation, plan, unit, phase, retry_of=None):
+def charge_unit(root, invocation, plan, unit, phase, retry_of=None, platform=None):
     charges = read_charges(root)
     prior = [c for c in charges if c.get("unit") == unit["id"]]
     require(
@@ -206,16 +354,19 @@ def charge_unit(root, invocation, plan, unit, phase, retry_of=None):
     )
     body = _publish_charge(
         root,
-        {
-            "kind": unit["kind"],
-            "unit": unit["id"],
-            "attempt": len(prior) + 1,
-            "phase": phase,
-            "invocation": invocation["invocation"],
-            "plan": plan,
-            "retry_of": retry_of,
-            "utc": utc_now(),
-        },
+        _platform(
+            {
+                "kind": unit["kind"],
+                "unit": unit["id"],
+                "attempt": len(prior) + 1,
+                "phase": phase,
+                "invocation": invocation["invocation"],
+                "plan": plan,
+                "retry_of": retry_of,
+                "utc": utc_now(),
+            },
+            platform,
+        ),
     )
     attempt_dir(root, body).mkdir(parents=True)
     return body
@@ -293,7 +444,7 @@ def scan(root, *, recover=False):
     """Per-unit attempt history, invocations and totals from the sealed ledger."""
     charges = read_charges(root)
     used = check_caps(charges)
-    units, invocations, self_checks = {}, [], []
+    units, invocations, self_checks, probes = {}, [], [], []
     for c in charges:
         if c["kind"] == "invocation":
             invocations.append(c)
@@ -301,6 +452,8 @@ def scan(root, *, recover=False):
             self_checks.append(
                 {"charge": c, **attempt_status(root, c, recover=recover)}
             )
+        elif c["kind"] == "probe":
+            probes.append({"charge": c, **attempt_status(root, c, recover=recover)})
         else:
             units.setdefault(c["unit"], []).append(
                 {"charge": c, **attempt_status(root, c, recover=recover)}
@@ -313,13 +466,17 @@ def scan(root, *, recover=False):
                 and later["charge"]["retry_of"] == earlier["failure"],
                 f"Retry of {unit} is not bound to a sealed technical failure",
             )
-    return {
+    result = {
         "charges": charges,
         "invocations": invocations,
         "self_checks": self_checks,
         "units": units,
         "totals": used,
     }
+    # DGX scans keep their historical shape; Windows scans add the probes.
+    if probes or platform_of(charges) == windows.PLATFORM:
+        result["probes"] = probes
+    return result
 
 
 def unit_state(attempts):

@@ -13,6 +13,7 @@ attributed to a phase it was not taken in.
 """
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -178,13 +179,87 @@ class MemoryOperations:
     observed: int = 20
 
 
-def run_phases(ops, events=None):
+class PairPhaseSampler(PhaseSampler):
+    """Windows sampler: one reading holds ``WorkingSetSize`` and ``PrivateUsage``.
+
+    Both values come from one ``GetProcessMemoryInfo`` call, so they belong to the
+    same instant and the same phase tag. Log entries are
+    ``["sample", phase, working_set, private]``.
+
+    The pause between readings uses ``time.sleep``, which on Windows (Python 3.11
+    and later) waits on a high-resolution timer. ``threading.Event.wait`` follows
+    the system timer tick (15.6 ms by default), which would make the nominal
+    1 ms sampler about 15 times coarser. The nominal interval is 1 ms; no 1 ms
+    resolution is guaranteed. Measured on the registered laptop: about
+    1.6-1.7 ms between readings during ordinary operation and during PyTorch
+    forward passes, and coarser (about 18 ms) while the process runs
+    Python-heavy sections that hold the interpreter lock.
+    """
+
+    def _run(self):
+        while not self._stop.is_set():
+            with self._lock:
+                if self._phase is not None:
+                    try:
+                        working_set, private = self._reader()
+                    except OSError:
+                        self.log.append(["error", self._phase])
+                    else:
+                        self.log.append(["sample", self._phase, working_set, private])
+            time.sleep(self._interval)
+
+
+PAIR_METRICS = ("working_set", "private")
+
+
+def summarize_pair_samples(log):
+    """Validate a Windows sampler log and reconstruct per-metric maxima and counts."""
+    maxima = {m: dict.fromkeys(SAMPLED) for m in PAIR_METRICS}
+    counts = dict.fromkeys(SAMPLED, 0)
+    errors = dict.fromkeys(SAMPLED, 0)
+    single = []
+    if type(log) is not list:
+        raise ValueError("Sampler log must be a list")
+    for entry in log:
+        if type(entry) is not list or not entry:
+            raise ValueError("Malformed sampler log entry")
+        if entry[0] == "sample":
+            if len(entry) != 4:
+                raise ValueError("A Windows sample holds working set and private bytes")
+            values = entry[2:]
+            if any(type(v) is not int or v < 0 for v in values):
+                raise ValueError("Memory samples must be non-negative integer bytes")
+            single.append(["sample", entry[1], 0])
+            phase = entry[1]
+            for metric, value in zip(PAIR_METRICS, values, strict=True):
+                current = maxima[metric].get(phase)
+                if phase in maxima[metric]:
+                    maxima[metric][phase] = (
+                        value if current is None else max(current, value)
+                    )
+        else:
+            single.append(entry)
+    # The phase order, tags and error placement follow the single-metric rules.
+    ordered = summarize_samples(single)
+    counts, errors = ordered["sample_counts"], ordered["sampler_errors"]
+    return {
+        "sampled_maximum": maxima,
+        "sample_counts": counts,
+        "sampler_errors": errors,
+    }
+
+
+def run_phases(ops, events=None, *, sampler_type=None, summarize=None):
     """Execute M0-M4 in the frozen order and return raw point and peak readings.
 
     Each sampled phase is opened immediately before its work and closed after its
     work has been synchronized, before the boundary point values are read and the
     peak counters are reset. The last observed output is released only after M4.
+    ``sampler_type`` and ``summarize`` default to the single-metric DGX sampler;
+    Windows passes ``PairPhaseSampler`` and ``summarize_pair_samples``.
     """
+    sampler_type = sampler_type or PhaseSampler
+    summarize = summarize or summarize_samples
     events = events if events is not None else []
 
     def read(phase):
@@ -209,7 +284,7 @@ def run_phases(ops, events=None):
         sampler.close()
         events.append(("end", phase))
 
-    sampler = PhaseSampler(ops.rss, ops.sampler_interval)
+    sampler = sampler_type(ops.rss, ops.sampler_interval)
     points = {"M0": read("M0")}
     ops.inputs()
     points["M1"] = read("M1")
@@ -243,7 +318,7 @@ def run_phases(ops, events=None):
         events.append(("release_output", None))
     finally:
         sampler.stop()
-    summary = summarize_samples(sampler.log)
+    summary = summarize(sampler.log)
     return {
         "points": points,
         "observation_start_host": observation_start,
@@ -345,6 +420,83 @@ def derive(raw, *, rss_key="rss_bytes", hwm_key="hwm_bytes"):
         "free_bytes": {k: p[k]["system"].get("free_bytes") for k in PHASES},
         "total_bytes": p["M0"]["system"].get("total_bytes"),
         "free_delta_M0_to_M4_mib": _diff(free[0], free[1]),
+    }
+    return result
+
+
+WINDOWS_METRICS = {
+    "working_set": ("working_set_bytes", "peak_working_set_bytes"),
+    "private_commit": ("private_bytes", "peak_pagefile_bytes"),
+}
+
+
+def derive_windows(raw):
+    """Windows ``PROCESS_MEMORY_COUNTERS_EX`` quantities (protocol: Windows metrics).
+
+    For each metric the loading and observation phase peaks are the sampled
+    maxima, including their two bounding point values, raised to the lifetime
+    counter at the phase end only if the counter rose during the phase.
+    ``PeakWorkingSetSize`` pairs with working-set samples and
+    ``PeakPagefileUsage`` with ``PrivateUsage`` samples. Windows cannot reset the
+    lifetime counters. Sampled maxima are reconstructed from the stored log.
+    """
+    p = raw["points"]
+    sampling = summarize_pair_samples(raw["sampler_log"])
+    result = {}
+    for (name, (point_key, life_key)), sampled_name in zip(
+        WINDOWS_METRICS.items(), PAIR_METRICS, strict=True
+    ):
+        point = {k: p[k]["host"][point_key] for k in PHASES}
+        life = {k: p[k]["host"][life_key] for k in PHASES}
+        sampled = sampling["sampled_maximum"][sampled_name]
+        loading = phase_peak(
+            sampled_maximum(sampled["loading"], point["M1"], point["M2"]),
+            life["M1"],
+            life["M2"],
+        )
+        observation = phase_peak(
+            sampled_maximum(sampled["observation"], point["M3"], point["M4"]),
+            raw["observation_start_host"][life_key],
+            life["M4"],
+        )
+        result[name] = {
+            "unit": "bytes",
+            "point_values": point,
+            "lifetime_high_water": life,
+            "sampled_phase_maximum": sampled,
+            "loading_phase_peak": loading,
+            "observation_phase_peak": observation,
+            "derived_mib": {
+                "model_residency": _diff(point["M2"], point["M1"]),
+                "loading_transient": _diff(loading["peak"], point["M1"]),
+                "steady_state_increment": _diff(point["M3"], point["M2"]),
+                "inference_increment": _diff(observation["peak"], point["M2"]),
+            },
+        }
+    result["sampling"] = {
+        "sample_counts": sampling["sample_counts"],
+        "sampler_errors": sampling["sampler_errors"],
+        "lifetime_counter_reset": "not supported on Windows (never reset)",
+        "limitation": "A transient between samples that stays below an earlier "
+        "high-water mark can be missed",
+    }
+    result["baselines"] = {
+        k: {m: p[k]["host"][WINDOWS_METRICS[m][0]] for m in WINDOWS_METRICS}
+        for k in ("M0", "M1")
+    }
+    result["system_level"] = {
+        "label": "GlobalMemoryStatusEx context; not process memory",
+        "M0": p["M0"]["system"],
+        "M4": p["M4"]["system"],
+    }
+    peak = result["working_set"]["observation_phase_peak"]["peak"]
+    result["primary_metric"] = {
+        "name": "observation-phase peak working set",
+        "bytes": peak,
+    }
+    result["secondary_metric"] = {
+        "name": "observation-phase peak private commit",
+        "bytes": result["private_commit"]["observation_phase_peak"]["peak"],
     }
     return result
 
