@@ -3,18 +3,29 @@
 The real ``efficiency_windows_execution`` code runs for oracle probes, timing
 triplets and memory workers: runtime configuration and contract, the oracle, the
 pre-M0 operator audit, the historical timed loop with exact summaries, the
-finite-logit check, and memory phases M0-M4 with the 1 ms working-set sampler
-(real process counters). Only host readers, model restoration and input
-preparation are replaced: tiny untrained ``nn.Linear`` models and random tensors
-that follow the plan's schedules. No registered checkpoint, image or TIFF is read.
-The records are judged by the unchanged aggregate validators and by offline
-``verify --pilot``. Admission uses the synthetic records of the campaign test,
-because an untrained model cannot reproduce the registered predictions.
+finite-logit check, and memory phases M0-M4 with the 1 ms working-set sampler.
+Only host readers, model restoration and input preparation are replaced: tiny
+untrained ``nn.Linear`` models and random tensors that follow the plan's
+schedules. No registered checkpoint, image or TIFF is read. The records are judged
+by the unchanged aggregate validators and by offline ``verify --pilot``. Admission
+uses the synthetic records of the campaign test, because an untrained model cannot
+reproduce the registered predictions.
+
+Process memory counters: on Windows the memory workers read the real
+``PROCESS_MEMORY_COUNTERS_EX`` of the test process through the production
+``windows_memory_counters``. Elsewhere that reader does not exist (it calls
+``ctypes.windll``), so ``worker_host`` injects ``SimulatedWindowsCounters``:
+deterministic values with the same four fields. The memory worker body, sampler,
+phase order, power checks, retries and offline validators still run unchanged;
+only the counter values are simulated, and ``counter_source()`` names the source.
 """
 
+import itertools
 import subprocess
 import sys
+import traceback
 from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -36,6 +47,7 @@ from torch import nn
 
 from sar_classification.compression import efficiency_ledger as ledger
 from sar_classification.compression import efficiency_matrix as matrix
+from sar_classification.compression import efficiency_memory as memory
 from sar_classification.compression import efficiency_windows_aggregate as aggregate
 from sar_classification.compression import efficiency_windows_execution as execution
 from sar_classification.compression import efficiency_windows_import as history
@@ -54,6 +66,55 @@ SYSTEM = {
 }
 
 
+#: True: the real Windows process counters; False: ``SimulatedWindowsCounters``.
+NATIVE_COUNTERS = sys.platform == "win32"
+
+
+class SimulatedWindowsCounters:
+    """Deterministic stand-in for ``windows_memory_counters`` off Windows.
+
+    Not process memory. Every call returns the next point of a fixed ramp with the
+    production schema (``working_set_bytes``, ``private_bytes``,
+    ``peak_working_set_bytes``, ``peak_pagefile_bytes``): point values grow by
+    ``STEP`` per reading and the lifetime high-water marks equal them, so the
+    peaks never fall below a sampled value, as on Windows. The values are odd, so
+    they can never equal the page-granular real counters. The call index is drawn
+    atomically, because the 1 ms sampler thread reads concurrently.
+    """
+
+    WORKING_SET = 64 * 2**20 + 1
+    PRIVATE = 48 * 2**20 + 1
+    STEP = 4096
+
+    def __init__(self):
+        self.calls = itertools.count()
+
+    def __call__(self):
+        n = next(self.calls)
+        working_set = self.WORKING_SET + self.STEP * n
+        private = self.PRIVATE + self.STEP * n
+        return {
+            "working_set_bytes": working_set,
+            "private_bytes": private,
+            "peak_working_set_bytes": working_set,
+            "peak_pagefile_bytes": private,
+        }
+
+    @classmethod
+    def produced(cls, working_set, private):
+        """Whether a (working set, private) pair lies on the simulated ramp."""
+        n, rest = divmod(working_set - cls.WORKING_SET, cls.STEP)
+        return n >= 0 and rest == 0 and private == cls.PRIVATE + cls.STEP * n
+
+
+def counter_source():
+    return (
+        "real Windows PROCESS_MEMORY_COUNTERS_EX (windows_memory_counters)"
+        if NATIVE_COUNTERS
+        else "simulated deterministic counters (SimulatedWindowsCounters)"
+    )
+
+
 def worker_host(threads, **overrides):
     readers = {
         "configure": lambda t: None,
@@ -65,8 +126,19 @@ def worker_host(threads, **overrides):
         "system": lambda: dict(SYSTEM),
         "oracle": lambda: None,
     }
+    if not NATIVE_COUNTERS:
+        # The production default (the native reader) stays in place on Windows.
+        readers["counters"] = SimulatedWindowsCounters()
     readers.update(overrides)
     return execution.WindowsHost(**readers)
+
+
+def worker_failures(workers):
+    """In-process worker exceptions, for assertion messages."""
+    lines = [f"counters: {counter_source()}"]
+    for kind, name, member, text in workers.failures:
+        lines.append(f"--- {kind} {name} member={member}\n{text}")
+    return "\n".join(lines)
 
 
 def tiny_model(model, seed):
@@ -119,6 +191,7 @@ class InProcessWorkers(FakeWorkers):
         self.kinds = kinds
         self.overrides = overrides
         self.real = []
+        self.failures = []
 
     def __call__(self, command, log, lock, env):
         args = dict(zip(command[3::2], command[4::2], strict=False))
@@ -153,6 +226,16 @@ class InProcessWorkers(FakeWorkers):
             except BaseException as exc:
                 if isinstance(exc, KeyboardInterrupt):
                     raise
+                # A real worker's traceback reaches its log through stderr; keep
+                # it here so that an unexpected failure is visible in assertions.
+                self.failures.append(
+                    (
+                        charge["kind"],
+                        charge.get("unit") or charge["probe"],
+                        member,
+                        "".join(traceback.format_exception(exc)),
+                    )
+                )
                 return WINDOWS_EXIT_CODES.get(category(exc), 1)
         self.real.append(charge["kind"])
         return 0
@@ -171,11 +254,19 @@ def piloted(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("inprocess")
     workers = InProcessWorkers()
     host = make_host(tmp_path, workers)
-    with history_patch(False), synthetic_models():
-        root = plan_campaign(tmp_path, host)
-        admitted = cli(tmp_path, host, "admit", "--operator", OPERATOR)
-        piloted = cli(tmp_path, host, "pilot", "--operator", OPERATOR)
-        verified = cli(tmp_path, host, "verify", "--pilot", "--no-condition-recompute")
+    try:
+        with history_patch(False), synthetic_models():
+            root = plan_campaign(tmp_path, host)
+            admitted = cli(tmp_path, host, "admit", "--operator", OPERATOR)
+            piloted = cli(tmp_path, host, "pilot", "--operator", OPERATOR)
+            verified = cli(
+                tmp_path, host, "verify", "--pilot", "--no-condition-recompute"
+            )
+    except Exception as exc:
+        raise AssertionError(
+            f"Pilot through real worker bodies failed: {type(exc).__name__}: {exc}\n"
+            + worker_failures(workers)
+        ) from exc
     return {
         "root": root,
         "workers": workers,
@@ -189,10 +280,13 @@ def piloted(tmp_path_factory):
 
 
 def test_real_worker_bodies_complete_and_verify_the_pilot(piloted):
-    assert "stopped" not in piloted["admitted"]
-    assert "stopped" not in piloted["piloted"], piloted["piloted"]
-    assert "stopped" not in piloted["verified"], piloted["verified"]
-    kinds = piloted["workers"].real
+    workers = piloted["workers"]
+    for stage in ("admitted", "piloted", "verified"):
+        assert "stopped" not in piloted[stage], (
+            f"{stage}: {piloted[stage]}\n{worker_failures(workers)}"
+        )
+    assert not workers.failures, worker_failures(workers)
+    kinds = workers.real
     assert kinds.count("timing") == 36
     assert kinds.count("memory") == 60
     # 2 probes for each of the plan, admit and pilot invocations, 4 group probes,
@@ -221,7 +315,7 @@ def test_timing_records_hold_the_historical_loop_and_exact_summaries(piloted):
             assert cell["position"] == [1, 8, 32].index(int(size))
 
 
-def test_memory_records_hold_real_working_set_samples(piloted):
+def test_memory_records_hold_working_set_samples(piloted):
     _, _, scan, _, _, completed = aggregate.collect(piloted["root"])
     unit = windows.memory_units((57,))[0]
     record = completed[unit["id"]]["records"]["record.json"]
@@ -233,9 +327,17 @@ def test_memory_records_hold_real_working_set_samples(piloted):
     opened = [row[1] for row in raw["sampler_log"] if row[0] == "open"]
     assert opened == ["loading", "warmup", "observation"]
     # Tiny synthetic phases can end before the first reading; the samples that do
-    # exist carry real (working set, private) process counters.
+    # exist carry (working set, private) counters: the real process counters on
+    # Windows, the simulated ramp elsewhere (never a mixture of the two).
     samples = [row for row in raw["sampler_log"] if row[0] == "sample"]
     assert all(row[1] in opened and row[2] > 0 and row[3] > 0 for row in samples)
+    points = [record["raw"]["points"][k]["host"] for k in memory.PHASES]
+    pairs = [(p["working_set_bytes"], p["private_bytes"]) for p in points]
+    pairs += [(row[2], row[3]) for row in samples]
+    simulated = [SimulatedWindowsCounters.produced(*pair) for pair in pairs]
+    assert all(simulated) if not NATIVE_COUNTERS else not any(simulated), (
+        counter_source()
+    )
     derived = record["derived"]
     assert derived["primary_metric"]["name"] == "observation-phase peak working set"
     assert derived["primary_metric"]["bytes"] > 0
@@ -249,10 +351,15 @@ def test_memory_records_hold_real_working_set_samples(piloted):
 
 def pilot_with(tmp_path, workers):
     host = make_host(tmp_path, workers)
-    with history_patch(False), synthetic_models():
-        root = plan_campaign(tmp_path, host)
-        cli(tmp_path, host, "admit", "--operator", OPERATOR)
-        return root, cli(tmp_path, host, "pilot", "--operator", OPERATOR)
+    try:
+        with history_patch(False), synthetic_models():
+            root = plan_campaign(tmp_path, host)
+            cli(tmp_path, host, "admit", "--operator", OPERATOR)
+            return root, cli(tmp_path, host, "pilot", "--operator", OPERATOR)
+    except Exception as exc:
+        raise AssertionError(
+            f"Pilot failed: {type(exc).__name__}: {exc}\n" + worker_failures(workers)
+        ) from exc
 
 
 def test_oracle_failure_in_real_probe_blocks_with_exit_six(tmp_path):
@@ -364,31 +471,47 @@ def test_operator_recorder_sees_dispatch_and_pre_m0_audit_rejects_it(monkeypatch
 
 
 AUDIT = """
-import json, sys
+import json, sys, traceback
 from sar_classification.compression import efficiency_windows_execution as execution
 import torch
-with execution.operator_recorder() as seen:
-    execution._configure(int(sys.argv[1]))
-    execution._environment()
-    execution._isa()
-    execution._topology()
+readers = {
+    "_configure": lambda: execution._configure(int(sys.argv[1])),
+    "_environment": execution._environment,
+    "_isa": execution._isa,
+    "_topology": execution._topology,
+}
+results = {}
+for name in sys.argv[2].split(","):
+    with execution.operator_recorder() as seen:
+        try:
+            readers[name]()
+            error = None
+        except Exception:
+            error = traceback.format_exc()
+    results[name] = {"dispatched": list(seen), "error": error}
 probe = []
 with execution.operator_recorder() as probe:
     torch.ones(2) + 1
-print(json.dumps({"seen": seen, "probe": len(probe),
+print(json.dumps({"readers": results, "probe": len(probe),
                   "threads": torch.get_num_threads(),
                   "interop": torch.get_num_interop_threads()}))
 """
 
+#: Pre-M0 steps that run on any CPU host: the real ``configure_cpu`` (threads,
+#: interop, oneDNN engine, determinism) and the environment and ISA readers.
+PORTABLE_READERS = ("_configure", "_environment", "_isa")
+#: Windows only: the topology reader calls GetLogicalProcessorInformationEx
+#: through ``ctypes.WinDLL``, which does not exist on other platforms.
+WINDOWS_READERS = ("_topology",)
 
-@pytest.mark.parametrize("threads", [1, 4])
-def test_pre_m0_production_configuration_dispatches_no_operator(threads):
-    """In a fresh process, the real ``configure_cpu`` and runtime readers run no
-    PyTorch operator, while the recorder does see an ordinary tensor operation."""
+
+@cache
+def pre_m0_audit_run(threads):
+    """One fresh process per thread count; each reader under its own recorder."""
     import json
     import os
-    import sys
 
+    readers = PORTABLE_READERS + (WINDOWS_READERS if sys.platform == "win32" else ())
     src = Path(execution.__file__).resolve().parents[2]
     env = {
         **os.environ,
@@ -397,15 +520,46 @@ def test_pre_m0_production_configuration_dispatches_no_operator(threads):
         "MKL_NUM_THREADS": str(threads),
     }
     result = subprocess.run(
-        [sys.executable, "-c", AUDIT, str(threads)],
+        [sys.executable, "-c", AUDIT, str(threads), ",".join(readers)],
         env=env,
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
-    body = json.loads(result.stdout.strip().splitlines()[-1])
-    assert body["seen"] == [] and body["probe"] > 0
+    assert result.returncode == 0, (
+        f"audit process exited {result.returncode}\nstderr:\n{result.stderr}"
+    )
+    return json.loads(result.stdout.strip().splitlines()[-1]), result.stderr
+
+
+def require_silent_readers(threads, names):
+    body, stderr = pre_m0_audit_run(threads)
+    for name in names:
+        row = body["readers"][name]
+        assert row["error"] is None, f"{name} failed:\n{row['error']}\n{stderr}"
+        assert row["dispatched"] == [], f"{name} dispatched {row['dispatched']}"
+    return body
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_pre_m0_cpu_configuration_dispatches_no_operator(threads):
+    """In a fresh process, the real ``configure_cpu`` and the portable runtime
+    readers run no PyTorch operator, while the recorder does see an ordinary
+    tensor operation."""
+    body = require_silent_readers(threads, PORTABLE_READERS)
+    assert body["probe"] > 0
     assert body["threads"] == threads and body["interop"] == 1
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32",
+    reason="the topology reader uses GetLogicalProcessorInformationEx (Windows)",
+)
+@pytest.mark.parametrize("threads", [1, 4])
+def test_pre_m0_windows_topology_reader_dispatches_no_operator(threads):
+    """The native Windows topology reader, after the real configuration in the
+    same fresh process, runs no PyTorch operator either."""
+    require_silent_readers(threads, WINDOWS_READERS)
 
 
 def schedule(counts_warm, counts_timed):
@@ -666,7 +820,10 @@ def test_memory_power_change_after_the_workload_is_retried(tmp_path, monkeypatch
     monkeypatch.setattr(memory, "run_phases", run_phases)
     workers = InProcessWorkers(power=power)
     root, piloted = pilot_with(tmp_path, workers)
-    assert "stopped" not in piloted, piloted
+    assert "stopped" not in piloted, f"{piloted}\n{worker_failures(workers)}"
+    # Exactly the one induced failure: the power change after the workload.
+    assert len(workers.failures) == 1, worker_failures(workers)
+    assert "AC power or the fixed power plan changed" in workers.failures[0][3]
     scan = ledger.scan(root)
     retried = {
         uid: attempts
