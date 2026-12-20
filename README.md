@@ -214,10 +214,31 @@ selection. The study did not isolate the cause of that memory increase. C2-FP32
 is also the storage selection, despite a **42.63% smaller** C2-P25-W checkpoint,
 because the frozen storage rule requires passing the guards in every runtime
 profile. L0-FP32 is selected in all three L0 profiles. Batch size 8 and the
-host-boundary timings are descriptive. The Windows efficiency implementation and
-execution remain pending under Tasks 9.2.5d and 9.2.5e, so no Windows or
-cross-platform conclusion exists yet.
+host-boundary timings are descriptive.
 [DGX results](docs/opensarship_definitive_efficiency_dgx_results.md) · [Offline verification](docs/opensarship_definitive_efficiency_execution.md#completed-dgx-campaign) · [Machine-readable results](docs/results/opensarship_definitive_efficiency/dgx/manifest.json)
+
+The definitive Windows CPU campaign measured C2-FP32, C2-DYN-LIN, C2-P25-W,
+L0-FP32 and L0-DYN-LIN for seeds 57–61 at 1 and 4 intra-op threads. All 410
+required units completed, one interrupted admission launch was re-run once, and
+the sealed aggregate was verified offline and by an independent recomputation.
+The L0 timing was imported from the historical benchmark after all 36 drift
+sentinel comparisons passed, and the L0 memory was measured fresh. These are
+separate campaigns and no ratio is formed between them. **C2-P25-W is the
+selection in all four C2 runtime profiles and for C2 storage.** Its five-seed
+mean matched pure-inference speed ratio over C2-FP32 was **1.4831×** and **1.5126×** at B = 1
+(1 and 4 threads) and **1.5197×** and **1.5622×** at B = 32, with five-seed mean
+peak working-set ratios of 0.9626 and 0.9295 at B = 1 and 0.8694 and 0.8677 at
+B = 32. C2-DYN-LIN passed every guard but showed no meaningful benefit under
+the frozen thresholds. L0-DYN-LIN was slower at
+B = 1, and L0-FP32 is selected in every L0 profile. The L0 storage selection is
+negative because the rule requires the guards to pass in every runtime profile,
+although the dynamic INT8 archive is 25.5% smaller.
+[Windows results](docs/opensarship_definitive_efficiency_windows_results.md) · [Machine-readable results](docs/results/opensarship_definitive_efficiency/windows/manifest.json)
+
+The two platforms yield different selections: C2-P25-W for every Windows C2
+profile, but for DGX single-image inference only. No ratio, difference or
+ranking is formed across platforms, architectures or campaigns.
+[Combined selections and interpretation](docs/opensarship_definitive_efficiency_results.md) · [Consolidated tables](docs/results/opensarship_definitive_efficiency/consolidated/manifest.json)
 
 ## Reproducibility
 

@@ -1,0 +1,361 @@
+{
+  "candidates": {
+    "C2-DYN-LIN": {
+      "1": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "Cargo F1": true,
+            "Cargo true positives": true,
+            "Container Ship F1": true,
+            "Container Ship true positives": true,
+            "balanced_accuracy": true,
+            "macro_f1": true,
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "eligible": true,
+          "inherited": {
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "means": {
+            "Cargo F1": 0.08602150537634412,
+            "Cargo minimum TP delta": 0,
+            "Container Ship F1": 0.0,
+            "Container Ship minimum TP delta": 0,
+            "balanced_accuracy": 0.07936507936507908,
+            "macro_f1": 0.07025928021966443
+          },
+          "status": "evaluated"
+        }
+      },
+      "4": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "Cargo F1": true,
+            "Cargo true positives": true,
+            "Container Ship F1": true,
+            "Container Ship true positives": true,
+            "balanced_accuracy": true,
+            "macro_f1": true,
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "eligible": true,
+          "inherited": {
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "means": {
+            "Cargo F1": 0.08602150537634412,
+            "Cargo minimum TP delta": 0,
+            "Container Ship F1": 0.0,
+            "Container Ship minimum TP delta": 0,
+            "balanced_accuracy": 0.07936507936507908,
+            "macro_f1": 0.07025928021966443
+          },
+          "status": "evaluated"
+        }
+      }
+    },
+    "C2-P25-W": {
+      "1": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "each_seed_Cargo_tp": true,
+            "each_seed_Container Ship_tp": true,
+            "fewer_macs": true,
+            "fewer_parameters": true,
+            "five_valid_pairs": true,
+            "mean_Cargo_f1": true,
+            "mean_Container Ship_f1": true,
+            "mean_balanced_accuracy": true,
+            "mean_macro_f1": true,
+            "strict_reload_and_input_replay": true,
+            "structural_verification": true
+          },
+          "eligible": true,
+          "exact_deltas": [
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "2/49",
+              "balanced_accuracy": "1/78",
+              "macro_f1": "2/147"
+            },
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "-1/100",
+              "balanced_accuracy": "-1/78",
+              "macro_f1": "-9557/1547100"
+            },
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "-1/204",
+              "balanced_accuracy": "4/819",
+              "macro_f1": "-2731/474912"
+            },
+            {
+              "Cargo_f1": "3/154",
+              "Container Ship_f1": "-5/196",
+              "balanced_accuracy": "-29/3276",
+              "macro_f1": "-15817/5724180"
+            },
+            {
+              "Cargo_f1": "14/215",
+              "Container Ship_f1": "68/2115",
+              "balanced_accuracy": "46/1575",
+              "macro_f1": "91105984/2209690665"
+            }
+          ],
+          "status": "evaluated",
+          "tp_deltas": {
+            "57": {
+              "Cargo": 0,
+              "Container Ship": 1
+            },
+            "58": {
+              "Cargo": 0,
+              "Container Ship": -1
+            },
+            "59": {
+              "Cargo": 0,
+              "Container Ship": 1
+            },
+            "60": {
+              "Cargo": 0,
+              "Container Ship": -1
+            },
+            "61": {
+              "Cargo": 1,
+              "Container Ship": 0
+            }
+          }
+        }
+      },
+      "4": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "each_seed_Cargo_tp": true,
+            "each_seed_Container Ship_tp": true,
+            "fewer_macs": true,
+            "fewer_parameters": true,
+            "five_valid_pairs": true,
+            "mean_Cargo_f1": true,
+            "mean_Container Ship_f1": true,
+            "mean_balanced_accuracy": true,
+            "mean_macro_f1": true,
+            "strict_reload_and_input_replay": true,
+            "structural_verification": true
+          },
+          "eligible": true,
+          "exact_deltas": [
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "2/49",
+              "balanced_accuracy": "1/78",
+              "macro_f1": "2/147"
+            },
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "-1/100",
+              "balanced_accuracy": "-1/78",
+              "macro_f1": "-9557/1547100"
+            },
+            {
+              "Cargo_f1": "0/1",
+              "Container Ship_f1": "-1/204",
+              "balanced_accuracy": "4/819",
+              "macro_f1": "-2731/474912"
+            },
+            {
+              "Cargo_f1": "3/154",
+              "Container Ship_f1": "-5/196",
+              "balanced_accuracy": "-29/3276",
+              "macro_f1": "-15817/5724180"
+            },
+            {
+              "Cargo_f1": "14/215",
+              "Container Ship_f1": "68/2115",
+              "balanced_accuracy": "46/1575",
+              "macro_f1": "91105984/2209690665"
+            }
+          ],
+          "status": "evaluated",
+          "tp_deltas": {
+            "57": {
+              "Cargo": 0,
+              "Container Ship": 1
+            },
+            "58": {
+              "Cargo": 0,
+              "Container Ship": -1
+            },
+            "59": {
+              "Cargo": 0,
+              "Container Ship": 1
+            },
+            "60": {
+              "Cargo": 0,
+              "Container Ship": -1
+            },
+            "61": {
+              "Cargo": 1,
+              "Container Ship": 0
+            }
+          }
+        }
+      }
+    },
+    "L0-DYN-LIN": {
+      "1": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "Cargo F1": true,
+            "Cargo true positives": true,
+            "Container Ship F1": true,
+            "Container Ship true positives": true,
+            "balanced_accuracy": true,
+            "macro_f1": true,
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "eligible": true,
+          "inherited": {
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "means": {
+            "Cargo F1": -0.9747899159663864,
+            "Cargo minimum TP delta": -1,
+            "Container Ship F1": 0.0,
+            "Container Ship minimum TP delta": 0,
+            "balanced_accuracy": -0.26666666666666616,
+            "macro_f1": -0.3543228258511988
+          },
+          "status": "evaluated"
+        }
+      },
+      "4": {
+        "primary_compatible_all_seeds": true,
+        "singleton": {
+          "checks": {
+            "Cargo F1": true,
+            "Cargo true positives": true,
+            "Container Ship F1": true,
+            "Container Ship true positives": true,
+            "balanced_accuracy": true,
+            "macro_f1": true,
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "eligible": true,
+          "inherited": {
+            "restricted_reload": true,
+            "smaller_archive": true
+          },
+          "means": {
+            "Cargo F1": -0.9747899159663864,
+            "Cargo minimum TP delta": -1,
+            "Container Ship F1": 0.0,
+            "Container Ship minimum TP delta": 0,
+            "balanced_accuracy": -0.26666666666666616,
+            "macro_f1": -0.3543228258511988
+          },
+          "status": "evaluated"
+        }
+      }
+    }
+  },
+  "configuration_specific_failures": [],
+  "hard_failures": [],
+  "platform": "windows",
+  "profiles": {
+    "C2": {
+      "batch_throughput/threads-1": {
+        "complete": true,
+        "eligible": {
+          "C2-DYN-LIN": true,
+          "C2-P25-W": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 1
+      },
+      "batch_throughput/threads-4": {
+        "complete": true,
+        "eligible": {
+          "C2-DYN-LIN": true,
+          "C2-P25-W": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 4
+      },
+      "single_image/threads-1": {
+        "complete": true,
+        "eligible": {
+          "C2-DYN-LIN": true,
+          "C2-P25-W": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 1
+      },
+      "single_image/threads-4": {
+        "complete": true,
+        "eligible": {
+          "C2-DYN-LIN": true,
+          "C2-P25-W": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 4
+      }
+    },
+    "L0": {
+      "batch_throughput/threads-1": {
+        "complete": true,
+        "eligible": {
+          "L0-DYN-LIN": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 1
+      },
+      "batch_throughput/threads-4": {
+        "complete": true,
+        "eligible": {
+          "L0-DYN-LIN": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 4
+      },
+      "single_image/threads-1": {
+        "complete": true,
+        "eligible": {
+          "L0-DYN-LIN": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 1
+      },
+      "single_image/threads-4": {
+        "complete": true,
+        "eligible": {
+          "L0-DYN-LIN": true
+        },
+        "ineligible_reasons": {},
+        "reference_admitted": true,
+        "threads": 4
+      }
+    }
+  },
+  "reference_admitted_every_profile": true,
+  "schedule": "135 singleton batches"
+}

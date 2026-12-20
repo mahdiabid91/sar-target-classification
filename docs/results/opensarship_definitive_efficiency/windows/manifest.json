@@ -1,0 +1,115 @@
+{
+  "description": "Machine-readable projections of the sealed Windows definitive efficiency aggregate and its per-worker records. No raw evidence, checkpoint or dataset is included, and memory_workers.csv summarizes each memory worker rather than republishing its complete raw phase records, which remain in the verified backup. Imported historical L0 timing and fresh isolated L0 memory are distinct campaigns, and no ratio crosses platforms, architectures or campaigns.",
+  "files": {
+    "admission_workers.csv": {
+      "bytes": 18672,
+      "sha256": "ae71bb19c6bf19716537e5044c188e28c858ce375387eb1aab7a65f6fd259846"
+    },
+    "direct_ratios_blocks.csv": {
+      "bytes": 27971,
+      "sha256": "d85d9d7089e6359f85e642be8c34b592c236245ddbe977ac403ed19395d77913"
+    },
+    "direct_ratios_seed_level.csv": {
+      "bytes": 13923,
+      "sha256": "69e019562eae5a20e4469b1c9860766281f9f59dc1adecce935b2b427faadb76"
+    },
+    "direct_ratios_summary.csv": {
+      "bytes": 4013,
+      "sha256": "9e9c07307517823fe27f1fd20d060385bd886efbe05030554f96d205b1ace821"
+    },
+    "execution_accounting.json": {
+      "bytes": 4176,
+      "sha256": "b2b1d88f43e819cb41fa74914d0dfbcfd81a6b207efa8052568230d39b6a8592"
+    },
+    "footprint_and_complexity.csv": {
+      "bytes": 3765,
+      "sha256": "6c7989eabdefd46af6c7114119de7151846613ccbf0fad6da498ae4845cb60e4"
+    },
+    "guards_and_benefits.csv": {
+      "bytes": 11588,
+      "sha256": "05d4ef6464d942ece1675ac8e062d3a19b66ec36d3c3a93f215bed95fd472fbf"
+    },
+    "matched_ratios_blocks.csv": {
+      "bytes": 89178,
+      "sha256": "9e9db359536dae9f0746a2c56d23288276355432f3b03c8d1522c6d79489ebf6"
+    },
+    "matched_ratios_seed_level.csv": {
+      "bytes": 49912,
+      "sha256": "7a065279d821e361ced5a2aeb240400502af265c2b7be1be63ea80c9538a29e1"
+    },
+    "matched_ratios_summary.csv": {
+      "bytes": 14817,
+      "sha256": "5cfcfd8d75f954afef4bf377fd81c983c8e79d566c5d0c70812751b3448601c9"
+    },
+    "memory_ratios_seed_level.csv": {
+      "bytes": 7586,
+      "sha256": "0300db1e1fc49737769f0e9770318bb26914c4e992a4f2382893111aec702534"
+    },
+    "memory_ratios_summary.csv": {
+      "bytes": 3285,
+      "sha256": "6a25dcbb04a4496849e64493f041a6424ca2052c59c1a49ab887b425e04dfe5b"
+    },
+    "memory_summary.csv": {
+      "bytes": 10040,
+      "sha256": "f7d4c516ff89cdc94edfe1b400195a1119432bb703ea60e1fc6476563436d949"
+    },
+    "memory_workers.csv": {
+      "bytes": 88006,
+      "sha256": "ee54ab04e29f99a34bec0f8000ccd94831aff6e6c92f26317bec396021d1c1f1"
+    },
+    "pareto_view.csv": {
+      "bytes": 1212,
+      "sha256": "75c70b90c7ecf880b38b2b1af47b1e4c91fe81fd16eb4f9b89aed667c4703833"
+    },
+    "selection_decisions.csv": {
+      "bytes": 1497,
+      "sha256": "263338f849a8e51168027802dc7bd9e9de65e65f4e65c3e16e081473525ba5a9"
+    },
+    "selection_decisions.json": {
+      "bytes": 27585,
+      "sha256": "61798d5df3d708d4af8e73afc444db6f76a1e3b7ec947f236e5e049dac09737f"
+    },
+    "sentinel_comparisons.csv": {
+      "bytes": 9697,
+      "sha256": "a7b54bc9083b9b7608ed97ed5b9910c3a6527883a8621d52d02393b662d2a00a"
+    },
+    "singleton_eligibility.json": {
+      "bytes": 10265,
+      "sha256": "bf3d133b481e0cc5ac6c6af4bd5651877109ee0922fe79ee4ed62fd1bbccbde0"
+    },
+    "timing_absolute.csv": {
+      "bytes": 15719,
+      "sha256": "d67886620e6e758ab47d9b5cf5026a7c14a9a7f024035ffd5c86214bb7a981b7"
+    },
+    "timing_repetitions.csv": {
+      "bytes": 36057,
+      "sha256": "9c220630f774095a97a2472cf9945f1cf0b311afc138f9d109bf3dffa244a3ae"
+    },
+    "timing_seed_level.csv": {
+      "bytes": 31430,
+      "sha256": "057423bb9cc309d37e6c3f7244fc68dc4098781eb44161e96acb3fb5fc38c835"
+    }
+  },
+  "platform": "windows",
+  "sources": {
+    "admission_canonical_sha256": "4c00026168fd5ab3f7023d167a26c548473afa3305fd7629eb292b1f9e1e2d9d",
+    "aggregate_canonical_sha256": "b394332519e8d13f99cef10451f1eb1686876d66ce7df1e3da9ceb868f7a6f88",
+    "aggregate_file_sha256": "bec1bedf4a89b30c8ca6049fd9f190e9579cd308dab6f8ba77378e2d743d16ed",
+    "definitive_backup": {
+      "directory": "20261220T141840Z",
+      "members": 2490,
+      "transfer_inventory_sha256": "1bbb91cba51acbe3bdd7a89cb917a6720aac3a65d49352ca16ece2dfdf831a37"
+    },
+    "historical_l0_evidence": {
+      "benchmark_json_sha256": "5b29ccb54ba957a35b5c97cff6e0a841196e2d5ea10d8a1ff76a3b8475674238",
+      "benchmark_plan_sha256": "acbccb9cd76b9ad359562c7484719e6f45b52030096fa635b81dd6b4a55f4f05",
+      "inventory_sha256": "f187212644649eb41b9bf48011566c1016dae5112616a4ebcdefb9f3441e50c8",
+      "revision": "04ad82e3b7d39473717b6e6ed6bd3db0078fd080"
+    },
+    "l0_branch_decision_canonical_sha256": "fbd30802e52bc57b1be5c38a6d2842aaa75015c1cf5f29594f89edb6cee8c7c6",
+    "plan_canonical_sha256": "359f47d45ac86603e56e1f8946fdce8c9d09eb4e30829de3ca5411ee28bff6dc",
+    "protocol_lf_sha256": "2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0",
+    "reviewed_revision": "7bf2a40af48570435f498f68c95d59f31275a6ad"
+  },
+  "task": "9.2.5f"
+}

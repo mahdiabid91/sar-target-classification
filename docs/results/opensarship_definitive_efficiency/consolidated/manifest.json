@@ -1,0 +1,56 @@
+{
+  "description": "Consolidated deployment selections and figure data derived only from the committed per-platform result tables. Every ratio is a within-platform, within-campaign matched ratio. No ratio is formed across platforms, architectures or campaigns.",
+  "figure_environment": {
+    "freetype": "2.14.3",
+    "freetype_build": "local",
+    "layout_font": {
+      "family": "DejaVu Sans",
+      "file": "DejaVuSans.ttf",
+      "matplotlib_bundled": true,
+      "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22"
+    },
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "operating_system": "Windows",
+    "python": "3.13.5",
+    "reproducibility": "Byte-identical regeneration was observed only in this environment. A different Matplotlib, FreeType or font changes text extents and therefore the tight bounding box and the file bytes, while the plotted values come from the committed tables and do not change.",
+    "svg_text": "svg.fonttype none: text stays text and glyphs are drawn by the viewer"
+  },
+  "figures": {
+    "deployment_decision_plane.svg": {
+      "bytes": 59326,
+      "sha256": "7d453787b74c2407aaafd80bde7af179e2d3ea0ca59464ea313bcd907fc4b484"
+    },
+    "windows_matched_speed.svg": {
+      "bytes": 41841,
+      "sha256": "c014e8bac51aa707971afa2995864d3d110259e3d2b50658eb3c0bc4b3dcccad"
+    },
+    "windows_memory_ratios.svg": {
+      "bytes": 38928,
+      "sha256": "31a56f6b33ad5fac180c4f402c08d624413aa91cae5dd9a82e0908d92391f999"
+    }
+  },
+  "files": {
+    "absolute_timing_descriptive.csv": {
+      "bytes": 4318,
+      "sha256": "326785e21a6a0f461bfd98a1988e01bc864df3fcb117fe3915db07146809c969"
+    },
+    "candidate_outcomes.csv": {
+      "bytes": 2801,
+      "sha256": "7fd3fde2e4762fd0b69faf4dd34860632ced1c0cd2012c46cb6487fbf07bc221"
+    },
+    "decision_plane_points.csv": {
+      "bytes": 5310,
+      "sha256": "e919f90de17b778c823a4e8b38c2bf9fe97924817cf7d760d33f7d12977690b7"
+    },
+    "deployment_selections.csv": {
+      "bytes": 2759,
+      "sha256": "987cf62dc314996545666a7b2ab809b5fa606d28ab31c893fd12816b9cf61f1d"
+    }
+  },
+  "sources": {
+    "dgx_manifest_sha256": "8aa1d63e9833a4bbcb87be4a6fb54734c3c8f46af2830a02160115fa2cc37ee1",
+    "windows_manifest_sha256": "00470301b9bf625071c0bc10f346df9f2bac88884083d76a8810b704a5323062"
+  },
+  "task": "9.2.5f"
+}

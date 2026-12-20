@@ -2,7 +2,7 @@
 
 This runbook executes the Windows campaign of the frozen definitive efficiency protocol (Revision 3, LF SHA-256 `2deba5cc12be9eee7904f1b85859c3b85b4c053076f8ff0d42a514ba769228d0`). It covers five variants: C2-FP32, C2-DYN-LIN, C2-P25-W, L0-FP32 and L0-DYN-LIN. These run on the registered Windows laptop for seeds 57–61, with 1 and 4 intra-op threads, one inter-op thread and affinity to logical CPUs 0, 2, 4 and 6. It also covers the sealed L0 branch decision and the conditional L0 rerun.
 
-Task 9.2.5d implemented and qualified this path with synthetic records only. **No real Windows admission, predictive outcome, L0 reuse decision or efficiency measurement has been run or verified.** Execution is Task 9.2.5e. It requires an independent review of 9.2.5d and a clean reviewed commit. [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX runbook](opensarship_definitive_efficiency_execution.md)
+Task 9.2.5d implemented and qualified this path with synthetic records only. Task 9.2.5e then executed it on the registered laptop, and the definitive campaign is complete and verified offline. See [Completed Windows campaign](#completed-windows-campaign) and the [Windows results](opensarship_definitive_efficiency_windows_results.md). [Frozen protocol](opensarship_definitive_efficiency_protocol.md) · [DGX runbook](opensarship_definitive_efficiency_execution.md)
 
 | Component | Role |
 | --- | --- |
@@ -208,3 +208,32 @@ Measurement notes:
 
 - **Timed path.** The timer receives the historical timed callable directly, with no wrapper. The frozen protocol requires a final-logit check, which uses the timer's opt-in `final_output`. That keeps only the last timed output, stored after its duration is read, and the check runs outside the timer. The default timer loop, used by schema 3 and the DGX campaign, is unchanged. Condition 5 projects the opt-in branch out and also compares the timed callable with the historical worker's.
 - **Memory sampler.** Its nominal interval is 1 ms, implemented with `time.sleep`; no 1 ms resolution is guaranteed. The measured interval was about 1.6–1.7 ms during ordinary operation and PyTorch forward passes, and coarser (about 18 ms) during Python-heavy sections.
+
+## Completed Windows campaign
+
+The definitive campaign ran from the independently reviewed clean revision `7bf2a40af48570435f498f68c95d59f31275a6ad` on December 19 and 20, 2026. All 410 required units completed (50 admission workers, 60 timing blocks and 300 memory workers) in seven orchestrating invocations. The sealed L0 branch decision selected **import**: all 36 drift-sentinel comparisons passed, so the 60 historical L0 matched pairs were imported and no L0 timing worker ran. The L0 memory workers (100) were measured fresh. One admission launch (C2-FP32, seed 59, 1 thread) was interrupted and re-run once. No timing block, memory worker or L0 pair needed a retry. The continuation after the pilot ran as two `continue` invocations.
+
+| Evidence | Identity |
+| --- | --- |
+| Definitive backup | `20261220T141840Z`, transfer inventory SHA-256 `1bbb91cba51acbe3bdd7a89cb917a6720aac3a65d49352ca16ece2dfdf831a37` (2,490 members) |
+| Pilot backup | `20261219T142742Z`, transfer inventory SHA-256 `b63b71fa7225641231ad73c3a5e9b9091c233887269bc6a6e6581ce749cb8ccf` (746 members) |
+| Sealed aggregate | canonical SHA-256 `b394332519e8d13f99cef10451f1eb1686876d66ce7df1e3da9ceb868f7a6f88` |
+| Plan | canonical SHA-256 `359f47d45ac86603e56e1f8946fdce8c9d09eb4e30829de3ca5411ee28bff6dc` |
+
+### Offline verification
+
+Run from a clean checkout of the reviewed revision. The command reads the transfer inventory, checks every member, replays the evidence and rebuilds the branch decision. It runs no model inference.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+$parent = Join-Path $env:USERPROFILE 'sar_experiment_backups/opensarship-efficiency'
+& .venv/Scripts/python.exe -m sar_classification.compression.efficiency_windows_campaign verify-backup `
+  --backup (Join-Path $parent '20261220T141840Z') `
+  --transfer-sha256 1bbb91cba51acbe3bdd7a89cb917a6720aac3a65d49352ca16ece2dfdf831a37
+```
+
+It exited with status 0, reported 410 of 410 units, and the stored aggregate equalled the recomputed aggregate. The decision verification was complete with no limitations. The pilot backup verifies with the same command plus `--pilot` (122 units, `incomplete` by design).
+
+### Publication
+
+The published tables are derived from the verified backup and the historical evidence by [opensarship_efficiency_windows_results.py](../scripts/opensarship_efficiency_windows_results.py). [opensarship_efficiency_consolidated_results.py](../scripts/opensarship_efficiency_consolidated_results.py) derives the consolidated tables and figures from the committed tables only, and [verify_efficiency_publication.py](../scripts/verify_efficiency_publication.py) recomputes the published values independently from the raw records using the standard library. The commands are in [Machine-readable results and regeneration](opensarship_definitive_efficiency_windows_results.md#machine-readable-results-and-regeneration).

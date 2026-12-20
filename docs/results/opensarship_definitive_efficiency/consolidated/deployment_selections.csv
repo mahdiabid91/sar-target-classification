@@ -1,0 +1,17 @@
+platform,architecture,profile,configuration,reference,candidates_evaluated,selected,candidate_selected,recorded_reason,evidence_campaigns
+Windows x86-64 CPU,C2,single_image,"B = 1, 1 intra-op thread",C2-FP32,C2-DYN-LIN C2-P25-W,C2-P25-W,yes,single beneficial candidate,fresh Windows campaign
+Windows x86-64 CPU,C2,batch_throughput,"B = 32, 1 intra-op thread",C2-FP32,C2-DYN-LIN C2-P25-W,C2-P25-W,yes,single beneficial candidate,fresh Windows campaign
+Windows x86-64 CPU,C2,single_image,"B = 1, 4 intra-op threads",C2-FP32,C2-DYN-LIN C2-P25-W,C2-P25-W,yes,single beneficial candidate,fresh Windows campaign
+Windows x86-64 CPU,C2,batch_throughput,"B = 32, 4 intra-op threads",C2-FP32,C2-DYN-LIN C2-P25-W,C2-P25-W,yes,single beneficial candidate,fresh Windows campaign
+Windows x86-64 CPU,C2,storage,all runtime profiles,C2-FP32,C2-DYN-LIN C2-P25-W,C2-P25-W,yes,single qualified candidate,not applicable
+Windows x86-64 CPU,L0,single_image,"B = 1, 1 intra-op thread",L0-FP32,L0-DYN-LIN,L0-FP32,no,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+Windows x86-64 CPU,L0,batch_throughput,"B = 32, 1 intra-op thread",L0-FP32,L0-DYN-LIN,L0-FP32,no,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+Windows x86-64 CPU,L0,single_image,"B = 1, 4 intra-op threads",L0-FP32,L0-DYN-LIN,L0-FP32,no,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+Windows x86-64 CPU,L0,batch_throughput,"B = 32, 4 intra-op threads",L0-FP32,L0-DYN-LIN,L0-FP32,no,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+Windows x86-64 CPU,L0,storage,all runtime profiles,L0-FP32,L0-DYN-LIN,L0-FP32,no,no candidate qualifies,not applicable
+DGX Spark CUDA (GB10),C2,single_image,"B = 1, 2 intra-op threads",C2-FP32,C2-P25-W,C2-P25-W,yes,single beneficial candidate,fresh DGX campaign
+DGX Spark CUDA (GB10),C2,batch_throughput,"B = 32, 2 intra-op threads",C2-FP32,C2-P25-W,C2-FP32,no,no eligible candidate is beneficial,fresh DGX campaign
+DGX Spark CUDA (GB10),C2,storage,all runtime profiles,C2-FP32,C2-P25-W,C2-FP32,no,no candidate qualifies,fresh DGX campaign
+DGX Spark CUDA (GB10),L0,single_image,"B = 1, 2 intra-op threads",L0-FP32,,L0-FP32,no,no eligible candidate is beneficial,fresh DGX campaign (descriptive; FP32 by construction)
+DGX Spark CUDA (GB10),L0,batch_throughput,"B = 32, 2 intra-op threads",L0-FP32,,L0-FP32,no,no eligible candidate is beneficial,fresh DGX campaign (descriptive; FP32 by construction)
+DGX Spark CUDA (GB10),L0,storage,all runtime profiles,L0-FP32,,L0-FP32,no,no candidate qualifies,fresh DGX campaign (descriptive; FP32 by construction)

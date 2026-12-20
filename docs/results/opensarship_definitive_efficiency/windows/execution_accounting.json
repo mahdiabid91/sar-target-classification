@@ -1,0 +1,141 @@
+{
+  "admission_interrupted_attempts": [
+    {
+      "category": "interrupted",
+      "reason": "Reservation found without completion or failure by a later invocation",
+      "unit": "invocations/003/admission/C2-FP32/seed-0059/threads-1/attempt-1"
+    }
+  ],
+  "admission_launches": 51,
+  "admission_workers_accepted": 50,
+  "aggregate_totals": {
+    "admission_forward_batches": 7140,
+    "admission_launches": 51,
+    "execution_invocations": 7,
+    "in_worker_oracle_checks": 231,
+    "invocation_probes": 14,
+    "l0_model_forward_batches": 0,
+    "l0_pair_retries": 0,
+    "l0_timed_batches": 0,
+    "l0_timing_warmup_batches": 0,
+    "memory_group_probes": 21,
+    "memory_observed_batches": 6000,
+    "memory_warmup_batches": 6000,
+    "memory_worker_retries": 0,
+    "model_forward_batches": 83940,
+    "probes": 35,
+    "timed_batches": 54000,
+    "timing_block_retries": 0,
+    "timing_warmup_batches": 10800
+  },
+  "archive_bytes": 132170572,
+  "archive_members": 2490,
+  "blocking_failures": 0,
+  "branch": "import",
+  "campaign_state": "complete",
+  "ceilings": {
+    "admission_forward_batches": 10500,
+    "admission_launches": 75,
+    "admission_launches_per_model_seed": 3,
+    "execution_invocations": 24,
+    "in_worker_oracle_checks": 405,
+    "invocation_probes": 48,
+    "invocation_probes_per_invocation": 2,
+    "l0_model_forward_batches": 47520,
+    "l0_pair_retries": 6,
+    "l0_pair_retries_per_pair": 1,
+    "l0_timed_batches": 39600,
+    "l0_timing_warmup_batches": 7920,
+    "memory_group_probes": 43,
+    "memory_observed_batches": 6600,
+    "memory_warmup_batches": 6600,
+    "memory_worker_retries": 30,
+    "memory_worker_retries_per_cell": 1,
+    "model_forward_batches": 94980,
+    "probes": 91,
+    "timed_batches": 59400,
+    "timing_block_retries": 6,
+    "timing_block_retries_per_block": 1,
+    "timing_warmup_batches": 11880
+  },
+  "completed_units": 410,
+  "exhausted_units": 0,
+  "hard_admission_failures": 0,
+  "imported_l0_pairs": 60,
+  "invocations": [
+    {
+      "charges": 3,
+      "command": "self-check",
+      "first_charge_utc": "2026-12-19T09:32:38.160823Z",
+      "invocation": 1,
+      "last_charge_utc": "2026-12-19T09:32:44.148783Z"
+    },
+    {
+      "charges": 3,
+      "command": "plan",
+      "first_charge_utc": "2026-12-19T09:33:12.973440Z",
+      "invocation": 2,
+      "last_charge_utc": "2026-12-19T09:33:23.323458Z"
+    },
+    {
+      "charges": 24,
+      "command": "admit",
+      "first_charge_utc": "2026-12-19T09:36:52.684127Z",
+      "invocation": 3,
+      "last_charge_utc": "2026-12-19T09:45:56.191939Z"
+    },
+    {
+      "charges": 33,
+      "command": "admit",
+      "first_charge_utc": "2026-12-19T12:05:20.977032Z",
+      "invocation": 4,
+      "last_charge_utc": "2026-12-19T12:13:01.633281Z"
+    },
+    {
+      "charges": 79,
+      "command": "pilot",
+      "first_charge_utc": "2026-12-19T12:27:52.088234Z",
+      "invocation": 5,
+      "last_charge_utc": "2026-12-19T14:15:59.397457Z"
+    },
+    {
+      "charges": 256,
+      "command": "continue",
+      "first_charge_utc": "2026-12-19T15:36:34.567401Z",
+      "invocation": 6,
+      "last_charge_utc": "2026-12-19T22:21:21.151005Z"
+    },
+    {
+      "charges": 55,
+      "command": "continue",
+      "first_charge_utc": "2026-12-20T13:34:12.056123Z",
+      "invocation": 7,
+      "last_charge_utc": "2026-12-20T13:54:36.571645Z"
+    }
+  ],
+  "l0_timing_workers_run": 0,
+  "ledger_entries": 453,
+  "ledger_entries_by_kind_and_phase": {
+    "admission/admission": 51,
+    "invocation/None": 7,
+    "memory/pilot": 60,
+    "memory/remaining": 240,
+    "probe/None": 35,
+    "timing/pilot": 12,
+    "timing/remaining": 48
+  },
+  "memory_sampler_readings": 2813432,
+  "memory_workers": 300,
+  "note": "Invocation spans are the first and last ledger charge times. They are not measurements of inference latency and exclude command time after the last charge.",
+  "required_measurement_units": 360,
+  "technical_retries": {
+    "admission_launches_beyond_one_per_worker": 1,
+    "l0_pairs": 0,
+    "memory_workers": 0,
+    "timing_blocks": 0
+  },
+  "timed_images": 734760,
+  "timing_blocks": 60,
+  "timing_cells": 540,
+  "timing_workers": 180
+}

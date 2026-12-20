@@ -1,0 +1,11 @@
+architecture,profile,threads,reference,candidates,selected,decision,reasons,evidence_campaigns
+C2,single_image/threads-1,1,C2-FP32,"C2-DYN-LIN,C2-P25-W",C2-P25-W,selected,single beneficial candidate,fresh Windows campaign
+C2,batch_throughput/threads-1,1,C2-FP32,"C2-DYN-LIN,C2-P25-W",C2-P25-W,selected,single beneficial candidate,fresh Windows campaign
+C2,single_image/threads-4,4,C2-FP32,"C2-DYN-LIN,C2-P25-W",C2-P25-W,selected,single beneficial candidate,fresh Windows campaign
+C2,batch_throughput/threads-4,4,C2-FP32,"C2-DYN-LIN,C2-P25-W",C2-P25-W,selected,single beneficial candidate,fresh Windows campaign
+C2,storage,all,C2-FP32,"C2-DYN-LIN,C2-P25-W",C2-P25-W,selected,single qualified candidate,not applicable
+L0,single_image/threads-1,1,L0-FP32,L0-DYN-LIN,L0-FP32,selected,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+L0,batch_throughput/threads-1,1,L0-FP32,L0-DYN-LIN,L0-FP32,selected,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+L0,single_image/threads-4,4,L0-FP32,L0-DYN-LIN,L0-FP32,selected,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+L0,batch_throughput/threads-4,4,L0-FP32,L0-DYN-LIN,L0-FP32,selected,no eligible candidate is beneficial,imported historical L0 pairs (timing); fresh isolated workers (memory)
+L0,storage,all,L0-FP32,L0-DYN-LIN,L0-FP32,selected,no candidate qualifies,not applicable

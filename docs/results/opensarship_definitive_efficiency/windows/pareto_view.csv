@@ -1,0 +1,13 @@
+profile,threads,boundary_and_batch,model,five_seed_mean_speed_metric,speed_metric,peak_working_set_mean_mib,artifact_bytes,nondominated
+single_image,1,W-MO B=1,C2-FP32,43.74427,median_ms,356.9046875,14856530,false
+single_image,1,W-MO B=1,C2-DYN-LIN,42.65984,median_ms,356.353125,14364533,false
+single_image,1,W-MO B=1,C2-P25-W,29.51417,median_ms,343.55234375,8522770,true
+batch_throughput,1,W-MO B=32,C2-FP32,22.723526069139083,images_per_second,604.68125,14856530,false
+batch_throughput,1,W-MO B=32,C2-DYN-LIN,22.682325802217605,images_per_second,610.33671875,14364533,false
+batch_throughput,1,W-MO B=32,C2-P25-W,34.56549664326767,images_per_second,525.709375,8522770,true
+single_image,4,W-MO B=1,C2-FP32,13.57513,median_ms,366.1921875,14856530,false
+single_image,4,W-MO B=1,C2-DYN-LIN,13.80781,median_ms,359.209375,14364533,false
+single_image,4,W-MO B=1,C2-P25-W,8.97395,median_ms,340.37421875,8522770,true
+batch_throughput,4,W-MO B=32,C2-FP32,66.356676571323,images_per_second,606.08515625,14856530,false
+batch_throughput,4,W-MO B=32,C2-DYN-LIN,66.23155753670619,images_per_second,607.47890625,14364533,false
+batch_throughput,4,W-MO B=32,C2-P25-W,103.96816603583011,images_per_second,525.9234375,8522770,true

@@ -9,3 +9,10 @@ docs/results/opensarship_final_fitting/** -text
 # Preserve exact bytes of fingerprinted scientific-synthesis outputs
 docs/results/opensarship_scientific_synthesis/** -text
 docs/results/opensarship_scientific_synthesis/figures/*.svg whitespace=cr-at-eol,-blank-at-eol
+
+# Preserve exact bytes of the published definitive efficiency results, whose
+# manifests record raw-byte SHA-256 identities
+docs/results/opensarship_definitive_efficiency/dgx/** -text
+docs/results/opensarship_definitive_efficiency/windows/** -text
+docs/results/opensarship_definitive_efficiency/consolidated/** -text
+docs/results/opensarship_definitive_efficiency/consolidated/figures/*.svg whitespace=-blank-at-eol
