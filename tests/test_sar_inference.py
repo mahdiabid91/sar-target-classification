@@ -1009,8 +1009,11 @@ def test_invalid_images_fail_without_partial_results(predictors, tmp_path):
         :96
     ]  # the historical swapped-axis padding cannot reach 128
     small = write_tiff(tmp_path / "small.tif", rectangle)
-    wrong_channels = write_tiff(
-        tmp_path / "one_channel.tif", np.zeros((140, 140, 1), dtype=np.float32)
+    # A conventional single-band float32 grayscale TIFF, shape (140, 140). No
+    # explicit planar configuration: older tifffile rejects "contig" for one sample.
+    wrong_channels = tmp_path / "one_channel.tif"
+    tifffile.imwrite(
+        wrong_channels, np.zeros((140, 140), dtype=np.float32), photometric="minisblack"
     )
     wrong_dtype = write_tiff(
         tmp_path / "uint8.tif", np.zeros((140, 140, 2), dtype=np.uint8)
