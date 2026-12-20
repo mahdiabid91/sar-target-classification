@@ -9,6 +9,68 @@ runs and 15 new DGX Spark runs per architecture, using the recovered
 image-level split and final training protocols. FUSAR-Ship, MSTAR and other
 architectures are outside this reproduction scope. [Original paper](https://doi.org/10.3390/s24247954) · [Detailed results](docs/opensarship_reproduction_results.md)
 
+## About this repository
+
+This is a reproducible PyTorch implementation of the OpenSARShip ship
+classification experiments published by Toumi et al. in *Sensors* (2024), with
+two architectures: a traditional CNN and a hybrid CNN-LSTM. It was written by
+Mahdi Abid, the last author of that paper. The publication was based on the
+original research implementation that he developed at ENSTA Bretagne. That
+original archive is not distributed here. This repository rebuilds the
+pipeline from it with traceable data handling, configuration-driven runs and
+offline verification of the published results.
+
+It goes beyond reproduction in three ways: a controlled ablation of the
+historical fitting and evaluation rules, staged architecture selection with
+fixed-budget refitting, and compression studies (structured pruning and
+post-training INT8 quantization) with CPU and GPU efficiency benchmarks.
+
+**Scope.** The repository serves research and reproducibility. It is not an
+operational ship classifier. The reported accuracy is about 70% on a fixed
+169-image test set whose 22 acquisition scenes also appear in training, the
+comparisons are descriptive, and some studies use few seeds
+([limitations](#scientific-limitations)). It does not contain the OpenSARShip
+dataset or any trained checkpoints. See [Licence, data and
+attribution](#licence-data-and-attribution). A guide to the documentation is in
+[docs/README.md](docs/README.md).
+
+## Quick start
+
+Use Python 3.10 or newer and a full Git checkout. These commands install the
+CPU wheels used by the project's continuous integration and check that the
+command-line tools start. The Windows x64 commands are those used on the
+author's machine, and the Linux x64 commands are those exercised in CI. Other
+platforms are untested.
+
+```powershell
+# Windows x64 (PowerShell)
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu -r .github/ci-cpu-constraints.txt
+.venv/Scripts/python.exe -m pip install -c .github/ci-cpu-constraints.txt -e ".[dev,test,analysis]"
+.venv/Scripts/python.exe -m sar_classification.train --help
+```
+
+```bash
+# Linux x64
+python3 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu -r .github/ci-cpu-constraints.txt
+.venv/bin/python -m pip install -c .github/ci-cpu-constraints.txt -e ".[dev,test,analysis]"
+.venv/bin/python -m sar_classification.train --help
+```
+
+The full list of checks, including linting and the test suite, is in
+[Install and check the project on CPU](#install-and-check-the-project-on-cpu).
+The complete test suite is long, and [CONTRIBUTING.md](CONTRIBUTING.md) lists
+quicker checks. Training and evaluation need the OpenSARShip data, which you
+obtain from its providers (see [NOTICE](NOTICE)).
+
+**Historical documents.** The protocols, execution records and results in
+`docs/` are preserved exactly as they were frozen. They therefore keep the
+machine-specific paths (for example `C:/Users/...` and `/home/...`) and the
+references to the original archive that were in use when the experiments ran.
+These are evidence, not instructions for your machine. Use the commands above
+and in the sections below instead. See [PRESERVATION.md](PRESERVATION.md).
+
 ## Results
 
 | OpenSARShip group | Runs | Mean accuracy ± sample SD | Median accuracy | Trainable parameters | Total epochs | Training time (s) |

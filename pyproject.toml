@@ -1,14 +1,43 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sar-target-classification"
 version = "0.1.0"
-description = "Traceable reproduction of historical SAR ship classification experiments"
+description = "Reproducible PyTorch ship classification on OpenSARShip SAR chips: CNN and CNN-LSTM experiments, a controlled ablation and model-compression studies"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mahdi Abid" }]
+keywords = [
+    "synthetic aperture radar",
+    "SAR",
+    "ship classification",
+    "OpenSARShip",
+    "CNN",
+    "LSTM",
+    "reproducibility",
+    "model compression",
+    "PyTorch",
+]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
 dependencies = ["torch", "torchvision", "numpy", "imageio", "tifffile"]
+
+[project.urls]
+Repository = "https://github.com/mahdiabid91/sar-target-classification"
+Issues = "https://github.com/mahdiabid91/sar-target-classification/issues"
+Documentation = "https://github.com/mahdiabid91/sar-target-classification/blob/main/docs/README.md"
+Citation = "https://github.com/mahdiabid91/sar-target-classification/blob/main/CITATION.cff"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
