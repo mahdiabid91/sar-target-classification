@@ -17,6 +17,8 @@ code, so they must not be edited at all.
 - [Reproduction results](opensarship_reproduction_results.md): the headline
   comparison of historical and reproduced runs, and the scientific
   limitations.
+- [CPU inference interface](inference.md): the `sar-predict` command, the
+  model bundle format, the input contract and the research limitations.
 - [Licence scope and attribution](../NOTICE) and
   [citation metadata](../CITATION.cff).
 

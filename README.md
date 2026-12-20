@@ -71,6 +71,24 @@ references to the original archive that were in use when the experiments ran.
 These are evidence, not instructions for your machine. Use the commands above
 and in the sections below instead. See [PRESERVATION.md](PRESERVATION.md).
 
+### CPU inference
+
+After installation, the `sar-predict` command (also `python -m sar_inference`)
+classifies OpenSARShip chips from a local, unpacked model bundle. It needs no
+dataset for a first check:
+
+```bash
+sar-predict --smoke-test                          # random weights; checks the install only
+sar-predict --bundle path/to/bundle --verify-only # verify size, SHA-256 and tensors
+sar-predict --bundle path/to/bundle chip.tif      # logits, probabilities, class name
+```
+
+The smoke test uses seeded **random weights** and says so in every line. It
+never reports a trained prediction. Trained bundles are not stored in the
+source tree. Load bundles only from sources you trust. The exact input
+contract, the historical preprocessing, the checkpoint verification and the
+research limitations are in [docs/inference.md](docs/inference.md).
+
 ## Results
 
 | OpenSARShip group | Runs | Mean accuracy ± sample SD | Median accuracy | Trainable parameters | Total epochs | Training time (s) |
@@ -387,6 +405,7 @@ src/sar_classification/
   analysis/                Offline validation, statistics and plotting
   train.py, evaluate.py,
   campaign.py              CLI entry points
+src/sar_inference/         CPU inference: model bundles, Predictor, sar-predict
 tests/                     Automated CPU-compatible tests
 docs/                      Protocols, historical references and results
 ```
