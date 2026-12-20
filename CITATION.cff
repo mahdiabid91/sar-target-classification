@@ -1,0 +1,101 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it as below. If you use the
+  OpenSARShip dataset, please also cite the dataset paper listed under
+  references.
+title: "sar-target-classification: OpenSARShip ship classification in SAR imagery"
+type: software
+authors:
+  - family-names: Abid
+    given-names: Mahdi
+repository-code: "https://github.com/mahdiabid91/sar-target-classification"
+license: MIT
+abstract: >-
+  PyTorch implementation, experiment protocols and offline analysis for
+  ship classification on OpenSARShip chips with a traditional CNN and a hybrid
+  CNN-LSTM. It reproduces the experiments of the 2024 Sensors study and
+  extends them with a controlled ablation, architecture selection,
+  fixed-budget refitting, structured pruning, post-training quantization and
+  an efficiency benchmark. The OpenSARShip dataset is not included.
+keywords:
+  - synthetic aperture radar
+  - ship classification
+  - OpenSARShip
+  - Sentinel-1
+  - CNN
+  - LSTM
+  - reproducibility
+references:
+  - type: article
+    title: "A Combined CNN-LSTM Network for Ship Classification on SAR Images"
+    authors:
+      - family-names: Toumi
+        given-names: Abdelmalek
+      - family-names: Cexus
+        given-names: Jean-Christophe
+      - family-names: Khenchaf
+        given-names: Ali
+      - family-names: Abid
+        given-names: Mahdi
+    journal: Sensors
+    volume: 24
+    issue: 24
+    start: 7954
+    year: 2024
+    month: 12
+    doi: "10.3390/s24247954"
+    publisher:
+      name: MDPI
+    notes: >-
+      The original study that this repository reproduces and extends.
+  - type: article
+    title: "OpenSARShip: A Dataset Dedicated to Sentinel-1 Ship Interpretation"
+    authors:
+      - family-names: Huang
+        given-names: Lanqing
+      - family-names: Liu
+        given-names: Bin
+      - family-names: Li
+        given-names: Boying
+      - family-names: Guo
+        given-names: Weiwei
+      - family-names: Yu
+        given-names: Wenhao
+      - family-names: Zhang
+        given-names: Zenghui
+      - family-names: Yu
+        given-names: Wenxian
+    journal: "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing"
+    volume: 11
+    issue: 1
+    start: 195
+    end: 208
+    year: 2018
+    month: 1
+    doi: "10.1109/JSTARS.2017.2755672"
+    publisher:
+      name: IEEE
+    notes: >-
+      Dataset paper cited by the OpenSARShip website for users of the
+      archive.
+  - type: data
+    title: "OpenSARShip"
+    authors:
+      - family-names: Huang
+        given-names: Lanqing
+      - family-names: Liu
+        given-names: Bin
+      - family-names: Li
+        given-names: Boying
+      - family-names: Guo
+        given-names: Weiwei
+      - family-names: Yu
+        given-names: Wenhao
+      - family-names: Zhang
+        given-names: Zenghui
+      - family-names: Yu
+        given-names: Wenxian
+    url: "https://opensar.sjtu.edu.cn/DataAndCodes.html"
+    notes: >-
+      Official download page. The dataset is obtained from its providers and
+      is not distributed with this repository. See NOTICE.

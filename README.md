@@ -338,6 +338,21 @@ comparisons are descriptive. Formal statistical equivalence, exact
 full-duration repeatability and generalization to unseen scenes remain
 unestablished. [Full limitations and evidence boundaries](docs/opensarship_reproduction_results.md#scientific-limitations)
 
+## Licence, data and attribution
+
+The code, configurations and documentation in this repository are released
+under the [MIT License](LICENSE). The licence does not cover the OpenSARShip
+dataset, which is not distributed here, or other third-party material.
+[NOTICE](NOTICE) defines the scope and gives the attributions. The frozen
+protocols, results and Git history are preserved under the
+[preservation policy](PRESERVATION.md). To cite this repository, use
+[CITATION.cff](CITATION.cff).
+
+Obtain OpenSARShip from the
+[official download page](https://opensar.sjtu.edu.cn/DataAndCodes.html) and
+cite the dataset paper listed below. The experiments use 22 Sentinel-1A scenes
+(Contains modified Copernicus Sentinel data 2015-2016).
+
 ## Citation
 
 Toumi, A., Cexus, J.-C., Khenchaf, A., and Abid, M. (2024).
@@ -356,3 +371,10 @@ Sensors, 24(24), 7954. [DOI 10.3390/s24247954](https://doi.org/10.3390/s24247954
   doi     = {10.3390/s24247954}
 }
 ```
+
+OpenSARShip dataset:
+
+Huang, L., Liu, B., Li, B., Guo, W., Yu, W., Zhang, Z., and Yu, W. (2018).
+*OpenSARShip: A Dataset Dedicated to Sentinel-1 Ship Interpretation*.
+IEEE Journal of Selected Topics in Applied Earth Observations and Remote
+Sensing, 11(1), 195-208. [DOI 10.1109/JSTARS.2017.2755672](https://doi.org/10.1109/JSTARS.2017.2755672)
