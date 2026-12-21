@@ -45,7 +45,7 @@ untested.
 # Windows x64 (PowerShell), from the repository root
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu -r .github/ci-cpu-constraints.txt
-.venv/Scripts/python.exe -m pip install -c .github/ci-cpu-constraints.txt -e ".[dev,test,analysis]"
+.venv/Scripts/python.exe -m pip install -c .github/ci-cpu-constraints.txt -c .github/ci-python-constraints.txt -e ".[dev,test,analysis]"
 .venv/Scripts/python.exe -m sar_inference --smoke-test
 ```
 
@@ -53,9 +53,20 @@ python -m venv .venv
 # Linux x64, from the repository root
 python3 -m venv .venv
 .venv/bin/python -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu -r .github/ci-cpu-constraints.txt
-.venv/bin/python -m pip install -c .github/ci-cpu-constraints.txt -e ".[dev,test,analysis]"
+.venv/bin/python -m pip install -c .github/ci-cpu-constraints.txt -c .github/ci-python-constraints.txt -e ".[dev,test,analysis]"
 .venv/bin/python -m sar_inference --smoke-test
 ```
+
+The two constraints files only fix the versions that CI installs. `ci-cpu-constraints.txt` holds the
+PyTorch CPU wheels and `ci-python-constraints.txt` pins the principal numerical dependencies and the
+development tools, with separate pins for Python 3.10 and 3.13. Together they are not a complete
+lockfile: pure-Python transitive packages are not pinned. The package requirements themselves are in
+`pyproject.toml`. The built wheel
+and source distribution contain only the installable packages (`sar_classification` and
+`sar_inference`), the licence files and, in the source distribution, the tests. They contain none of the
+frozen protocols, configurations, result records, datasets or checkpoints. Scientific reproduction, the
+tests that verify those records and the provenance tests that read Git history need the full Git
+checkout above.
 
 ### CPU inference
 
@@ -94,9 +105,14 @@ From the repository root (use `.venv/Scripts/python.exe` on Windows). The full s
 
 GitHub Actions runs Ruff checks and Python 3.10 and 3.13 regression jobs that exercise the CLI help
 commands and run the full pytest suite on numerically compatible hosts, using synthetic fixtures and
-CPU wheels. Where the static INT8 oracle reproduces the documented Linear saturation signature, CI
-reports the omitted static tests, and full positive static regression on a qualified host is still
-required before accepting static changes. [Workflow](.github/workflows/ci.yml) · [Qualification](docs/opensarship_static_int8_pilot_results.md)
+CPU wheels. A Windows x64 job runs a shorter smoke test on both Python versions: installation, CLI
+help, the synthetic inference smoke test and the preprocessing and inference tests. The Windows
+efficiency-infrastructure tests run on Python 3.13 only, because the measurement sampler needs the
+high-resolution `time.sleep` of Python 3.11 and later on Windows. A packaging job builds the wheel and
+source distribution, checks their contents against the tracked files, rebuilds the wheel from the
+source distribution and runs the installed wheel outside the checkout. Where the static INT8 oracle reproduces the documented
+Linear saturation signature, CI reports the omitted static tests, and full positive static regression
+on a qualified host is still required before accepting static changes. [Workflow](.github/workflows/ci.yml) · [Qualification](docs/opensarship_static_int8_pilot_results.md)
 
 ## Trained model bundles and split manifests
 

@@ -27,9 +27,11 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: pyproject.toml
-      - name: Install Ruff
-        run: python -m pip install ruff
+          cache-dependency-path: .github/ci-python-constraints.txt
+      - name: Install the pinned Ruff
+        run: |
+          python -m pip install -c .github/ci-python-constraints.txt ruff
+          python -m ruff --version
       - name: Lint
         run: python -m ruff check .
       - name: Check formatting
@@ -59,12 +61,16 @@ jobs:
           cache-dependency-path: |
             pyproject.toml
             .github/ci-cpu-constraints.txt
+            .github/ci-python-constraints.txt
       - name: Install the CPU wheels and test dependencies
         run: |
           python -m pip install --only-binary=:all: --no-deps \
             --index-url https://download.pytorch.org/whl/cpu \
             -r .github/ci-cpu-constraints.txt
-          python -m pip install -c .github/ci-cpu-constraints.txt -e '.[test,analysis]'
+          python -m pip install \
+            -c .github/ci-cpu-constraints.txt \
+            -c .github/ci-python-constraints.txt \
+            -e '.[test,analysis]'
       - name: Check dependency consistency
         run: python -m pip check
       - name: Report versions and verify the CPU backend
@@ -110,3 +116,154 @@ jobs:
           python -m sar_classification.analysis.compare --help
       - name: Qualify oneDNN INT8 and run CPU regression
         run: python -m scripts.ci_cpu_regression
+
+  windows:
+    name: Windows CPU smoke (Python ${{ matrix.python-version }})
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.13']
+    defaults:
+      run:
+        shell: bash
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      # Hosted Windows runners default to core.autocrlf=true. Check out LF text,
+      # as on Linux, because the repository hashes some tracked files.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            .github/ci-cpu-constraints.txt
+            .github/ci-python-constraints.txt
+      - name: Install the CPU wheels and test dependencies
+        run: |
+          python -m pip install --only-binary=:all: --no-deps \
+            --index-url https://download.pytorch.org/whl/cpu \
+            -r .github/ci-cpu-constraints.txt
+          python -m pip install \
+            -c .github/ci-cpu-constraints.txt \
+            -c .github/ci-python-constraints.txt \
+            -e '.[test,analysis]'
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Report versions and verify the CPU backend
+        run: |
+          python - <<'PY'
+          import platform
+          from importlib.metadata import version
+
+          import torch
+          import torchvision
+
+          print(f"Python {platform.python_version()} on {platform.platform()}")
+          print(f"Machine: {platform.machine()}")
+          for name in ("torch", "torchvision", "numpy", "imageio", "tifffile",
+                       "Pillow", "matplotlib", "pytest"):
+              print(f"{name} {version(name)}")
+          print(f"Quantization engines: {torch.backends.quantized.supported_engines}")
+          assert platform.system() == "Windows" and platform.machine() == "AMD64"
+          assert torch.__version__.endswith("+cpu"), torch.__version__
+          assert torchvision.__version__.endswith("+cpu"), torchvision.__version__
+          assert torch.version.cuda is None and not torch.cuda.is_available()
+          assert torch.ones(2, device="cpu").sum().item() == 2
+          PY
+      - name: Smoke-test imports and CLI help
+        run: |
+          python -c "import sar_classification, sar_inference"
+          python -m sar_inference --help
+          sar-predict --help
+          python -m sar_classification.train --help
+          python -m sar_classification.final_fitting_evaluation run --help
+      - name: Run the synthetic inference smoke test
+        run: python -m sar_inference --smoke-test
+      - name: Run the preprocessing and inference tests
+        run: |
+          python -m pytest -q --durations=10 \
+            tests/test_preprocessing.py \
+            tests/test_sar_inference.py
+      # The Windows efficiency infrastructure is defined for Python 3.11 and
+      # later: its 1 ms working-set sampler relies on the high-resolution
+      # time.sleep that Windows gained in 3.11 (see efficiency_memory.py), and
+      # the definitive campaign ran on Python 3.13.5. On 3.10 the sampler
+      # test fails by design, so these tests run on 3.13 only. The campaign
+      # flows (tests/test_efficiency_windows_campaign.py) take about 20 minutes
+      # and run only in the Linux regression.
+      - name: Run the Windows efficiency infrastructure tests
+        if: matrix.python-version == '3.13'
+        run: |
+          python -m pytest -q --durations=10 \
+            tests/test_efficiency_windows_units.py \
+            tests/test_efficiency_windows_execution.py
+
+  packaging:
+    name: Package build and clean install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            .github/ci-cpu-constraints.txt
+            .github/ci-python-constraints.txt
+      - name: Install the build tools
+        run: python -m pip install -c .github/ci-python-constraints.txt build twine
+      - name: Build the sdist and the wheel
+        run: python -m build --sdist --wheel --outdir dist
+      # Validate the archives that were built before extracting or installing
+      # either of them.
+      - name: Check the built distributions
+        run: |
+          python -m twine check --strict dist/*
+          python scripts/check_distributions.py dist --source .
+      - name: Build a wheel from the sdist
+        run: |
+          mkdir sdist-tree
+          tar -xzf dist/sar_target_classification-*.tar.gz -C sdist-tree
+          python -m build --wheel --outdir wheel-from-sdist sdist-tree/sar_target_classification-*/
+      - name: Check the wheel built from the sdist
+        run: |
+          python -m twine check --strict wheel-from-sdist/*
+          python scripts/check_distributions.py dist --source . --rebuilt wheel-from-sdist
+      - name: Install the sdist-built wheel in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/python" -m pip install --only-binary=:all: --no-deps \
+            --index-url https://download.pytorch.org/whl/cpu \
+            -r .github/ci-cpu-constraints.txt
+          "$RUNNER_TEMP/clean/bin/python" -m pip install \
+            -c .github/ci-cpu-constraints.txt \
+            -c .github/ci-python-constraints.txt \
+            wheel-from-sdist/*.whl
+          "$RUNNER_TEMP/clean/bin/python" -m pip check
+      - name: Run the installed package outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          clean="$RUNNER_TEMP/clean/bin"
+          "$clean/python" - <<'PY'
+          import sar_classification
+          import sar_inference
+
+          for module in (sar_classification, sar_inference):
+              assert "site-packages" in module.__file__, module.__file__
+          PY
+          "$clean/sar-predict" --help
+          "$clean/python" -m sar_inference --smoke-test

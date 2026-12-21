@@ -1,0 +1,20 @@
+# Source distribution contents. The sdist is for installing and building the
+# package: the frozen protocols, configurations, results and scripts need a full
+# Git checkout and are left out. scripts/check_distributions.py enforces this.
+include CITATION.cff
+
+# Positive lists: only Python modules under src/ and test modules under tests/.
+recursive-exclude src/sar_classification *
+recursive-include src/sar_classification *.py
+recursive-exclude src/sar_inference *
+recursive-include src/sar_inference *.py
+recursive-exclude tests *
+include tests/test*.py
+
+# Second layer: never ship data, model weights, logs, backups or caches.
+global-exclude *.pt *.pth *.ckpt *.safetensors *.onnx *.npy *.npz *.pkl *.pickle
+global-exclude *.tif *.tiff *.xml *.csv *.json *.env *.log *.bak *.orig *.swp *.tmp
+global-exclude *.zip *.tar *.gz *.xz *.bz2 *.7z __pycache__ *.py[cod]
+prune artifacts
+prune .github
+prune .venv

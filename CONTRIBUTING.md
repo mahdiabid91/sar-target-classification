@@ -18,6 +18,14 @@ Follow the [Quick start](README.md#quick-start) in the README. Use a full Git
 checkout, not a shallow clone, because the provenance tests read frozen
 configuration blobs by commit ID.
 
+## Dependencies
+
+`pyproject.toml` lists what the package supports. The two constraints files in `.github/` fix what
+CI installs: `ci-cpu-constraints.txt` for the PyTorch CPU wheels (installed with `-r`) and
+`ci-python-constraints.txt` for the principal numerical dependencies and the development tools (used
+with `-c` only, with separate pins for Python 3.10 and 3.13). They are not a complete lockfile. Do not upgrade PyTorch or other numerical libraries only to obtain
+newer versions. A change to a pin needs its own review and a green CI run on both interpreters.
+
 ## Check your change
 
 Run these before opening a pull request:
@@ -35,6 +43,10 @@ otherwise. On hosts that fail the static INT8 numerical check, the static INT8
 tests are skipped by design (see
 [Continuous integration](README.md#continuous-integration)). If pytest cannot
 create its temporary directory, pass `--basetemp` with a writable folder.
+
+If you change `pyproject.toml`, `MANIFEST.in` or the dependency pins, also build the distributions and
+check them: `python -m build --outdir dist`, then
+`python scripts/check_distributions.py dist --source .`.
 
 Then confirm that the change only adds files, as described in section 8 of
 [PRESERVATION.md](PRESERVATION.md).

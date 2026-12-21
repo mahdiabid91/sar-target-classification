@@ -44,7 +44,7 @@ Citation = "https://github.com/mahdiabid91/sar-target-classification/blob/main/C
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
-dev = ["ruff"]
+dev = ["ruff>=0.17.6,<0.18"]
 analysis = ["matplotlib>=3.8"]
 
 [tool.ruff]

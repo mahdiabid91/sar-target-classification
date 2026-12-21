@@ -1,0 +1,38 @@
+# Reproducible CI environment for the CPU workflows (Linux and Windows).
+#
+# Use with "pip install -c" only. These lines never add a package to an
+# environment: they restrict the versions that pip may choose. The PyTorch CPU
+# wheels are pinned separately in ci-cpu-constraints.txt, which is installed
+# with "-r" from the PyTorch CPU index. Keep the two files separate.
+#
+# pyproject.toml states what the package supports. This file states what CI
+# installs. It pins the principal numerical dependencies (numpy, Pillow,
+# imageio, tifffile, matplotlib) and the development tools. It is not a
+# complete lockfile: pure-Python transitive packages are not pinned.
+#
+# Versions come from resolving "[test,analysis]" for each interpreter against
+# PyPI and the PyTorch CPU index for Linux x86-64, and from installing and
+# checking them on Windows x64. The Linux sets were resolved, not installed or
+# tested locally; hosted CI is the final cross-platform gate. NumPy 2.3 and
+# later require Python 3.11, so the two interpreters need different versions.
+# Refresh a block only with a reviewed change.
+
+# Python 3.10
+numpy==2.2.6; python_version == "3.10"
+pillow==12.3.0; python_version == "3.10"
+imageio==2.38.0; python_version == "3.10"
+tifffile==2025.5.10; python_version == "3.10"
+matplotlib==3.10.9; python_version == "3.10"
+
+# Python 3.13
+numpy==2.5.5; python_version == "3.13"
+pillow==13.0.0; python_version == "3.13"
+imageio==2.38.2; python_version == "3.13"
+tifffile==2026.12.12; python_version == "3.13"
+matplotlib==3.11.2; python_version == "3.13"
+
+# Tools used on every interpreter
+pytest==9.2.0
+ruff==0.17.6
+build==1.6.1
+twine==7.0.0
