@@ -21,6 +21,7 @@ only the counter values are simulated, and ``counter_source()`` names the source
 """
 
 import itertools
+import struct
 import subprocess
 import sys
 import traceback
@@ -45,6 +46,7 @@ from test_efficiency_windows_campaign import (
 )
 from torch import nn
 
+from sar_classification.compression import benchmark_campaign
 from sar_classification.compression import efficiency_ledger as ledger
 from sar_classification.compression import efficiency_matrix as matrix
 from sar_classification.compression import efficiency_memory as memory
@@ -551,6 +553,89 @@ def test_pre_m0_cpu_configuration_dispatches_no_operator(threads):
     assert body["threads"] == threads and body["interop"] == 1
 
 
+#: The exact refusals of the production topology reader (``benchmark_campaign``).
+#: The first is the registered-affinity contract: logical CPUs 0, 2, 4 and 6 must
+#: sit on four distinct physical cores. Hardware that cannot satisfy it, such as a
+#: small hosted CI runner, is refused by design, so the test must expect that.
+TOPOLOGY_REFUSAL = (
+    "Windows topology does not place the four requested logical CPUs on distinct cores"
+)
+SINGLE_GROUP_REFUSAL = "Campaign requires a single Windows processor group"
+REGISTERED_CPUS = frozenset(benchmark_campaign._CORES)
+
+
+def parse_core_records(data, mask_format="<QH6x"):
+    """Per-core records from a GetLogicalProcessorInformationEx(RelationProcessorCore)
+    buffer. This is deliberately not the production reader: it supplies the
+    independent evidence from which the expected outcome is derived."""
+    stride = struct.calcsize(mask_format)
+    offset, cores = 0, []
+    while offset < len(data):
+        assert offset + 32 <= len(data), "truncated core record"
+        relation, size, _flags, efficiency = struct.unpack_from("<IIBB", data, offset)
+        (groups,) = struct.unpack_from("<H", data, offset + 30)
+        assert relation == 0 and groups and size >= 32 + stride * groups
+        assert offset + size <= len(data), "truncated core record"
+        for index in range(groups):
+            mask, group = struct.unpack_from(
+                mask_format, data, offset + 32 + stride * index
+            )
+            cpus = frozenset(i for i in range(mask.bit_length()) if mask >> i & 1)
+            cores.append(
+                {"group": group, "logical_cpus": cpus, "efficiency_class": efficiency}
+            )
+        offset += size
+    assert offset == len(data)
+    return cores
+
+
+def read_native_core_records():
+    """The topology of this Windows host, read independently of the production code."""
+    import ctypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    query = kernel.GetLogicalProcessorInformationEx
+    query.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    length = ctypes.c_ulong()
+    query(0, None, ctypes.byref(length))  # sizing call: fails by design
+    data = ctypes.create_string_buffer(length.value)
+    assert query(0, data, ctypes.byref(length)), ctypes.WinError(
+        ctypes.get_last_error()
+    )
+    mask_format = "<QH6x" if ctypes.sizeof(ctypes.c_size_t) == 8 else "<IH6x"
+    return parse_core_records(data.raw[: length.value], mask_format)
+
+
+def expected_topology_refusal(cores, required=REGISTERED_CPUS):
+    """None when the topology satisfies the contract, else the exact refusal."""
+    if any(core["group"] != 0 for core in cores):
+        return SINGLE_GROUP_REFUSAL
+    selected = [core for core in cores if core["logical_cpus"] & required]
+    if len(selected) == len(required) and all(
+        len(core["logical_cpus"] & required) == 1 for core in selected
+    ):
+        return None
+    return TOPOLOGY_REFUSAL
+
+
+def check_topology_row(row, expected):
+    """Judge the audit's row for the production topology reader.
+
+    No PyTorch operator may be dispatched on either path. A topology that meets the
+    contract must be read without error. One that does not must be refused with
+    exactly the expected ValueError, so any other failure still fails the test."""
+    assert row["dispatched"] == [], f"_topology dispatched {row['dispatched']}"
+    error = row["error"]
+    if expected is None:
+        assert error is None, f"a compatible topology was refused:\n{error}"
+        return
+    assert error is not None, (
+        "the reader accepted a topology that violates the contract"
+    )
+    last_line = error.strip().splitlines()[-1]
+    assert last_line == f"ValueError: {expected}", f"unexpected failure:\n{error}"
+
+
 @pytest.mark.skipif(
     sys.platform != "win32",
     reason="the topology reader uses GetLogicalProcessorInformationEx (Windows)",
@@ -558,8 +643,133 @@ def test_pre_m0_cpu_configuration_dispatches_no_operator(threads):
 @pytest.mark.parametrize("threads", [1, 4])
 def test_pre_m0_windows_topology_reader_dispatches_no_operator(threads):
     """The native Windows topology reader, after the real configuration in the
-    same fresh process, runs no PyTorch operator either."""
-    require_silent_readers(threads, WINDOWS_READERS)
+    same fresh process, runs no PyTorch operator either, whether it reads the
+    topology (hardware meeting the registered contract, such as the benchmark
+    laptop) or refuses it with the exact expected error (any other Windows host)."""
+    expected = expected_topology_refusal(read_native_core_records())
+    body, _stderr = pre_m0_audit_run(threads)
+    check_topology_row(body["readers"]["_topology"], expected)
+    assert body["probe"] > 0
+    assert body["threads"] == threads and body["interop"] == 1
+
+
+# ------------------------------------------------ synthetic topology outcomes (any OS)
+
+
+def core_record(logical_cpus, group=0, efficiency=0):
+    mask = sum(1 << cpu for cpu in logical_cpus)
+    header = struct.pack("<IIBB", 0, 48, 0, efficiency) + bytes(20)
+    return header + struct.pack("<H", 1) + struct.pack("<QH6x", mask, group)
+
+
+def cores_of(*groups_of_cpus, group=0):
+    return parse_core_records(b"".join(core_record(c, group) for c in groups_of_cpus))
+
+
+def test_core_record_parser_reads_hyper_threaded_cores_and_groups():
+    data = core_record((0, 1), efficiency=1) + core_record((12,), group=1)
+    assert parse_core_records(data) == [
+        {"group": 0, "logical_cpus": frozenset({0, 1}), "efficiency_class": 1},
+        {"group": 1, "logical_cpus": frozenset({12}), "efficiency_class": 0},
+    ]
+    with pytest.raises(AssertionError, match="truncated"):
+        parse_core_records(data + b"\0")
+    with pytest.raises(AssertionError):
+        parse_core_records(data[:-1])
+
+
+TOPOLOGIES = {
+    # The registered laptop's shape: hyper-threaded performance cores, then single
+    # efficiency cores. Logical CPUs 0, 2, 4 and 6 sit on four distinct cores.
+    "hybrid-registered-laptop": (
+        cores_of(
+            *((2 * i, 2 * i + 1) for i in range(6)), *((c,) for c in range(12, 20))
+        ),
+        None,
+    ),
+    "eight-single-thread-cores": (cores_of(*((c,) for c in range(8))), None),
+    # Illustrative small hosted runner: four logical CPUs on two cores, so CPUs
+    # 4 and 6 do not exist and 0 and 2 are the only registered CPUs present.
+    "four-logical-cpus": (cores_of((0, 1), (2, 3)), TOPOLOGY_REFUSAL),
+    "six-logical-cpus": (cores_of((0, 1), (2, 3), (4, 5)), TOPOLOGY_REFUSAL),
+    "registered-cpus-share-a-core": (
+        cores_of((0, 2), (1, 3), (4, 5), (6, 7)),
+        TOPOLOGY_REFUSAL,
+    ),
+    "three-of-four-registered-cores-only": (
+        cores_of((0, 1), (2, 3), (4, 5), (7,)),
+        TOPOLOGY_REFUSAL,
+    ),
+    "second-processor-group": (
+        cores_of((0,), (2,), (4,), (6,)) + cores_of((0,), group=1),
+        SINGLE_GROUP_REFUSAL,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", TOPOLOGIES)
+def test_topology_contract_is_derived_from_the_core_evidence(name):
+    cores, expected = TOPOLOGIES[name]
+    assert expected_topology_refusal(cores) == expected
+
+
+def row(error=None, dispatched=()):
+    return {"error": error, "dispatched": list(dispatched)}
+
+
+def refusal_traceback(last_line):
+    # The shape of the traceback that the hosted Windows runner produced.
+    return (
+        "Traceback (most recent call last):\n"
+        '  File "<string>", line 15, in <module>\n'
+        "    readers[name]()\n"
+        '  File "benchmark_campaign.py", line 95, in _topology\n'
+        '  File "benchmark_campaign.py", line 35, in _check\n'
+        "    raise ValueError(message)\n"
+        f"{last_line}\n"
+    )
+
+
+def test_compatible_topology_must_be_read_silently():
+    check_topology_row(row(), None)
+    with pytest.raises(AssertionError, match="was refused"):
+        check_topology_row(
+            row(refusal_traceback(f"ValueError: {TOPOLOGY_REFUSAL}")), None
+        )
+    with pytest.raises(AssertionError, match="dispatched"):
+        check_topology_row(row(dispatched=["aten::add"]), None)
+
+
+def test_incompatible_topology_must_be_refused_with_the_exact_error():
+    refusal = refusal_traceback(f"ValueError: {TOPOLOGY_REFUSAL}")
+    check_topology_row(row(refusal), TOPOLOGY_REFUSAL)
+    check_topology_row(
+        row(refusal_traceback(f"ValueError: {SINGLE_GROUP_REFUSAL}")),
+        SINGLE_GROUP_REFUSAL,
+    )
+    with pytest.raises(AssertionError, match="accepted a topology"):
+        check_topology_row(row(), TOPOLOGY_REFUSAL)
+    with pytest.raises(AssertionError, match="dispatched"):
+        check_topology_row(row(refusal, ["aten::ones"]), TOPOLOGY_REFUSAL)
+
+
+@pytest.mark.parametrize(
+    "last_line",
+    [
+        "OSError: [WinError 5] Access is denied",
+        "ValueError: Invalid Windows core topology",
+        f"ValueError: {SINGLE_GROUP_REFUSAL}",
+        f"RuntimeError: {TOPOLOGY_REFUSAL}",
+        f"ValueError: {TOPOLOGY_REFUSAL} on this host",
+        "ValueError: Windows topology does not place the four requested logical CPUs",
+        "AssertionError",
+    ],
+)
+def test_unexpected_reader_failures_are_not_accepted(last_line):
+    with pytest.raises(AssertionError, match="unexpected failure"):
+        check_topology_row(row(refusal_traceback(last_line)), TOPOLOGY_REFUSAL)
+    with pytest.raises(AssertionError, match="was refused"):
+        check_topology_row(row(refusal_traceback(last_line)), None)
 
 
 def schedule(counts_warm, counts_timed):
