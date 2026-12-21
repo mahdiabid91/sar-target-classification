@@ -47,8 +47,9 @@ d. Third-party software and services used or referenced but not
    docker/Dockerfile.dgx, and the GitHub Actions used in CI. Each is governed
    by its own licence.
 
-No trained model checkpoints are included in this repository at present.
-Any future release of checkpoints will state its own scope.
+The Git repository contains no trained model checkpoints. Checkpoints and
+split manifests distributed separately as release assets are covered by
+section 5, not by section 1.
 
 3. Attribution
 
@@ -86,3 +87,26 @@ the institution.
 
 Frozen protocols, result manifests, configurations and Git history are
 preserved unchanged. See PRESERVATION.md.
+
+5. Separately distributed release assets
+
+The Git repository and the assets attached to its GitHub releases are
+distributed separately. Release v0.1.0 attaches three trained model bundles
+(C2-FP32, C2-P25-W and L0-FP32, seed 57), an archive of the original
+OpenSARShip split manifests, and checksum, manifest and usage files. These
+assets are not part of the Git repository, and section 1 does not extend to
+them. Their scope is:
+
+- Model bundles. Each bundle's weights.pt and the bundle documentation
+  written for the release (bundle.json, MODEL_CARD.md, LICENSE_SCOPE.md,
+  SHA256SUMS and INVENTORY.json) are released under the MIT License,
+  Copyright (c) 2026 Mahdi Abid. Each bundle contains a copy of LICENSE and
+  states its scope in LICENSE_SCOPE.md.
+- Split-manifest archive. The original split manifests and the supplemental
+  label CSV are dataset-derived metadata (section 2a). The archive is not
+  licensed under the MIT License.
+- Section 2 applies to the release assets as it does to the repository. The
+  weights were learned from OpenSARShip data, and using them with that
+  dataset remains subject to the dataset providers' terms.
+- The research-use cautions in README.md and in the model cards are guidance
+  on appropriate use. They add no conditions to the MIT License.

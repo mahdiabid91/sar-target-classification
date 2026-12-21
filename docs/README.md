@@ -126,10 +126,12 @@ platforms.
 
 - [CPU inference interface](inference.md): installation, the smoke test, bundle
   verification, the input contract and limitations.
-- Trained model bundles and the original split manifests are prepared outside
-  this repository and are not yet published. This index links to no release.
-  The [top-level README](../README.md#trained-model-bundles-and-split-manifests)
-  summarizes them.
+- [Model bundles](model_bundles.md): the three trained bundles and the
+  original split manifests of [release v0.1.0](https://github.com/mahdiabid91/sar-target-classification/releases/tag/v0.1.0), distributed
+  separately from the repository, with their digests, verification commands
+  and licence scope. The
+  [top-level README](../README.md#trained-model-bundles-and-split-manifests)
+  summarizes their results.
 
 ## Historical evidence and earlier reports
 
